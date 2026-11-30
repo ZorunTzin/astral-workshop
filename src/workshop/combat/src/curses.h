@@ -191,7 +191,12 @@ inline void RegisterOne(void* game, const Curse& curse, short event, short funct
 }
 inline void EnsureClock(void* game, void* owner, void* unit) noexcept;
 inline void ApplyFirePulse(void* game, void* owner, void* unit, int level) noexcept;
+inline int (*ScaleOpenWounds)(void*,int)=nullptr;
 inline void* __fastcall OnApply(void* raw) noexcept {
+    auto* wounds=static_cast<Curse*>(raw);
+    if(wounds&&wounds->state==62&&wounds->stat==74&&wounds->value<0&&ScaleOpenWounds){
+        Curse adjusted=*wounds;adjusted.value=-ScaleOpenWounds(adjusted.target,-adjusted.value);return OriginalApply(&adjusted);
+    }
     auto* c = static_cast<Curse*>(raw);
     if(c && c->skill==ExtraStackSkill && Monster(c->target)){Context context{c->target,c->state,true,Active};Active=&context;void* result=OriginalApply(raw);Active=context.previous;return result;}
     if(c && c->skill==146 && AdditionalWarCry){void* result=OriginalApply(raw);AdditionalWarCry(raw);return result;}
@@ -704,7 +709,9 @@ inline void __fastcall OnDamage(void* game, void* attacker, void* defender, void
         if (static_cast<unsigned*>(attacker)[1] == SkeletonClass && (flags & 1) && !(flags & 32))
             SkeletonHit(game, attacker, defender);
     }
+    auto watch=DamageWatch::Begin?DamageWatch::Begin(game,defender,damage,false):DamageWatch::Observation{};
     OriginalDamage(game, attacker, defender, damage);
+    if(DamageWatch::End)DamageWatch::End(game,defender,watch);
     if (AdditionalAfterDamage) AdditionalAfterDamage(game, attacker, defender, damage);
 }
 

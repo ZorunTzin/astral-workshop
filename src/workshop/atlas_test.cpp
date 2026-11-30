@@ -1,4 +1,5 @@
 #include <map>
+#include <sstream>
 #include "passives.cpp"
 #include <cassert>
 namespace {
@@ -253,8 +254,9 @@ int main(){
     assert(points(migrated)==oldPoints-5 && valid(migrated));
     assert(!(migrated[6]&(1u<<12)) && migrated.depth[retiredRoot]==0);
     selected=migrated;assert(!choose(&ctx,"Node108"));
-    for(unsigned uid=112;uid<112+std::size(extensions);uid++){
-        auto e=extensions[uid-112];
+    for(unsigned ix=0;ix<std::size(extensions);ix++){
+        unsigned uid=ix<340?112+ix:136+ix;
+        auto e=extensions[ix];
         if(number(e.region,e.node)==retiredRoot){
             std::string key="Node"+std::to_string(uid);assert(!choose(&ctx,key.c_str()));
         }
@@ -301,8 +303,8 @@ int main(){
         assert(valid(path));
         unsigned previous=minted;
         selected=path;selected.depth[n]=step.rank-1;
-        std::string action="Node"+std::to_string(112+e);
-        std::string route="WorkshopN"+std::to_string(112+e);
+        std::string action="Node"+std::to_string(e<340?112+e:136+e);
+        std::string route="WorkshopN"+std::to_string(e<340?112+e:136+e);
         SharedEvents::UiMessageEvent event{.structSize=SharedEvents::UiMessageEventSize,.target="PanelManager",.command="ClosePanel",.text=route.c_str()};
         assert(onMessage(&ctx,&event,nullptr)==SharedEvents::UiMessageAction::Consume && selected.depth[n]==step.rank);
         clickApply(selected);
@@ -351,23 +353,24 @@ int main(){
         }
         hasSigil=true;
     }
-    Build limit{};limit.fill(511);limit[6]|=14u<<12;
+    Build limit{};std::fill_n(limit.begin(),9,511);limit[6]|=14u<<12;
     for(unsigned i=0;i<3;i++)limit.depth[i]=4;
     limit.depth[3]=3;assert(points(limit)==99 && valid(limit));
     limit.depth[3]++;assert(valid(limit));
     for(unsigned i=4;i<9;i++)limit.depth[i]=4;
     assert(points(limit)==120 && valid(limit));
     limit.depth[9]=1;assert(!valid(limit));
-    for(unsigned p=0;p<9;p++)for(unsigned k=9;k<12;k++){
+    budget=120;
+    for(unsigned p=0;p<regionCount;p++)for(unsigned k=9;k<12;k++){
         Build build;build.fill(511);build[6]|=14u<<12;build[p]|=1u<<k;
-        assert(valid(build) && points(build)==85);
+        assert(valid(build) && points(build)==103);
         selected=build;level=0;unsigned n=minted;
         SharedEvents::UiMessageEvent click{.structSize=SharedEvents::UiMessageEventSize,
             .target="PanelManager",.command="ClosePanel",.text="WorkshopInscribe"};
         assert(onMessage(&ctx,&click,nullptr)==SharedEvents::UiMessageAction::Consume && pendingWork);
         pendingWork(&ctx,nullptr);pendingWork=nullptr;
         assert(minted==n+1 && forged==minted-1);
-        assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==pointRequirement && e.minimum==85;}));
+        assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==pointRequirement && e.minimum==103;}));
         Build read{};assert(readItem(&ctx,5,read) && read==build && read.depth==build.depth);
         if(p==6 && k==10)assert(std::any_of(planEffects.begin(),planEffects.end(),[&](auto e){return e.propertyId==summonCountProperty && e.minimum==2 && e.maximum==2;}));
 
@@ -386,7 +389,7 @@ int main(){
     }));
     Build classBuild{};
     unsigned tabProperty=0,classClusters=0;
-    for(unsigned p=0;p<9;p++)for(unsigned i=0;i<9;i+=3){
+    for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<9;i+=3){
         unsigned n=number(p,i);
         const auto& first=innerRanks[n][0];
         if(first.count==1&&first.effects[0].minimum==1&&first.effects[0].parameter<24&&innerRanks[n][3].count==1){
@@ -433,7 +436,7 @@ int main(){
     // attribute bundle. Grave Lore keeps its flat Energy plus percentage bonus.
     Build grave{};grave[6]=routeMask(6,10);
     unsigned gp=0,gi=0;
-    for(unsigned p=0;p<9;p++)for(unsigned i=0;i<9;i++)if(std::strcmp(stars[p][i].key,"GraveLore")==0){gp=p;gi=i;}
+    for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<9;i++)if(std::strcmp(stars[p][i].key,"GraveLore")==0){gp=p;gi=i;}
     grave[gp]|=(1u<<(gi-2))|(1u<<gi);grave.depth[number(gp,gi)]=4;
     clickApply(grave);
     assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==summonCountProperty&&e.minimum==2;}));
@@ -442,7 +445,7 @@ int main(){
     // Excel balance import: test actual minted Sigil payloads, including a
     // Keystone above native FHR capacity and the newly selected native effects.
     auto named=[](const char* key){
-        for(unsigned p=0;p<9;p++)for(unsigned i=0;i<(p==6?16u:12u);i++)
+        for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<(p==6?16u:12u);i++)
             if(!std::strcmp(stars[p][i].key,key))return std::pair{p,i};
         assert(false);return std::pair{0u,0u};
     };
@@ -518,6 +521,31 @@ int main(){
     assert(selected[0]==1); // Unlearning Side returns Outer and its Keystone.
     std::puts("PASS: straight stem prerequisites and descendant point refunds match visible edges.");
     std::puts("PASS: imported Keystone procs, +2 summons, Energy Shield, 11 Life on hit, 20% physical pierce and saved 200-FHR overflow.");
-    std::puts("PASS: all 27 keystones, Apply click without chart, level requirement, persisted receipts, 336 active cluster rank allocations and their effective properties, 120-point cap, one-sigil replacement.");
+    std::puts("PASS: all 33 keystones, Apply click without chart, level requirement, persisted receipts, 408 active cluster rank allocations and their effective properties, 120-point cap, one-sigil replacement.");
+    // Exact legacy ALP4 disk layout migrates without reinterpreting depth as masks.
+    LegacyReceipt4 v4{};v4.magic=0x34504c41;v4.allocation[0]=7;v4.allocation.depth[0]=4;
+    std::string binary(reinterpret_cast<const char*>(&v4),sizeof(v4));std::istringstream stream(binary,std::ios::binary);
+    Receipt v5{};assert(readReceipt(stream,v5)&&v5.magic==0x35504c41);
+    assert(v5.allocation[0]==7&&v5.allocation.depth[0]==4&&v5.allocation[9]==0&&v5.allocation[10]==0);
+    assert(valid(v5.allocation));
+    for(unsigned uid=0;uid<548;++uid){auto a=address(uid);assert(a.region<11&&a.node<(a.region==6?16u:12u));}
+    for(unsigned r=9;r<11;++r)for(unsigned i=0;i<12;++i){auto a=address(452+(r-9)*12+i);assert(a.region==r&&a.node==i&&!a.rank);}
+    std::puts("PASS: ALP4 migration and all 548 stable UI addresses, including both new regions.");
+    Build expansion{};expansion[9]=511|(1u<<9);expansion[10]=511|(1u<<9)|(1u<<11);
+    for(unsigned r=9;r<11;++r)for(unsigned i=0;i<9;++i)expansion.depth[number(r,i)]=4;
+    assert(points(expansion)==93&&valid(expansion));budget=120;clickApply(expansion);
+    auto channel=[&](int layer){int n=0;for(auto& effect:planEffects)if(effect.propertyId==treeProperty&&effect.parameter==layer)n+=effect.minimum;return n;};
+    const auto lines=treeBonusLines({25,40,40,25,999,85,3});
+    assert(lines.find("+25% Cooldown Recovery Rate")!=std::string::npos);
+    assert(lines.find("+40% Trap Damage")!=std::string::npos);
+    assert(lines.find("+40% Bleed Damage")!=std::string::npos);
+    assert(lines.find("+85% Melee Splash Damage")!=std::string::npos);
+    assert(lines.find("+1.5 yards Melee Splash Radius")!=std::string::npos);
+    assert(lines.find("999")==std::string::npos&&treeBonusLines({}).empty());
+    bool maximumTrap=false;
+    for(const auto& term:planEffects)if(term.propertyId==423&&term.minimum==1)maximumTrap=true;
+    assert(maximumTrap);
+    assert(channel(0)==45&&channel(1)==40&&channel(2)==40&&channel(3)==25&&channel(5)==85&&channel(6)==4);
+    std::puts("PASS: complete new branches plus Resonance/Shockwave/Tempo fit property capacity and grant exact aggregate bonuses.");
     return 0;
 }

@@ -156,9 +156,9 @@ cloak_of_shadows	153		1											1																																					2							
 recycled	154																												1	1	1			1																																								0
 weaponblock	155																																																																									0
 cloaked	156							1														1	1	1	1	1																	psychicward							skill_armor_percent																								0
-quickness	157	2				1																																					quickness							attackrate																								0
+quickness	157					1																																					quickness							attackrate																								0
 bladeshield	158																																										bladeshield																															0
-fade	159	2													1	1	1		1																								fade							poisonresist																								0
+fade	159					1									1	1	1		1																								fade							poisonresist																								0
 summonresist	160			1																																																																						0
 oaksagecontrol	161					1																																																																				0
 wolverinecontrol	162					1																																																																				0
@@ -373,3 +373,12 @@ shrine_gull_experience	370					1																																					shrine_expe
 ws_gull_amplifier	371					1																																																																1				0
 ws_poe_display	372					1																																																																				0
 ws_prototype_aura	373					1																																																																				0
+sc2_ground_Slow	374																																																																									0
+sc2_ground_Root	375																																																																									0
+sc2_ground_Charge	376																																																																									0
+sc2_ground_Cloak	377																														1																																											0
+sc2_ground_HostBurrow	378				1						1																																																					1	1801									0
+sc2_ground_LurkerBurrow	379				1						1																																																					1	1802									0
+workshop_sc_guardian_shield	380					1																																																																				0
+workshop_sc_ultra_speed	381																																																																									0
+ws_sc2_items	382					1							1																																																													0

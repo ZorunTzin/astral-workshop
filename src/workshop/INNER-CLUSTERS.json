@@ -1506,5 +1506,365 @@
         ]
       }
     ]
+  },
+  "Harmonics": {
+    "title": "Harmonics",
+    "ranks": [
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "6% Aura effect / +2% to maximum Magic Resistances",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 6,
+            "maximum": 6,
+            "bonus": false
+          },
+          {
+            "code": "res-mag-max",
+            "parameter": 0,
+            "minimum": 2,
+            "maximum": 2,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Trapcraft": {
+    "title": "Trapcraft",
+    "ranks": [
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+16% Trap damage / +1 Maximum Traps",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 16,
+            "maximum": 16,
+            "bonus": false
+          },
+          {
+            "code": "extra_traps",
+            "parameter": 0,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Barbed Edge": {
+    "title": "Barbed Edge",
+    "ranks": [
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "8% chance to Impale / 20% Enhanced damage",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          },
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 20,
+            "maximum": 20,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Aftershock": {
+    "title": "Aftershock",
+    "ranks": [
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+10% Melee splash damage / +3 Life on hit",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "healperhit",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Demonbane": {
+    "title": "Demonbane",
+    "ranks": [
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "75% Damage to demons / +5 Life after each kill",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 75,
+            "maximum": 75,
+            "bonus": false
+          },
+          {
+            "code": "heal-kill",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Recovery": {
+    "title": "Recovery",
+    "ranks": [
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+10% Cooldown recovery rate / 10% Faster cast rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "cast2",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": true
+          }
+        ]
+      }
+    ]
   }
 }

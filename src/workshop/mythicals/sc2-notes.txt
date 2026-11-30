@@ -1,0 +1,12 @@
+SC2 Mythicals â€” installed test build, 2026-11-29
+Items Y92â€“Y95, markers 46â€“49 in existing stat258, original inventory artwork.
+Summon Zerglings uses audited unreferenced skill355 (former ShamanFireEx): native oskill parameter is nine bits. Do not move above511 or change save widths.
+Counter stat299 reuses unused 22-bit time-of-day AR storage without changing width. Native property503 appends to saved item magic list. Counts are bounded at4194303.
+Aiur: 100 frames without damage, cap maxmana/2, refresh not stacking. Incoming hit absorption; periodic HP-loss observation resets recharge. Poison-over-time absorption is not independently implemented.
+Zerglings: native friendly spiritwolf AI with SC2 model, 3000 physical passive damage on zero-damage base, native minion damage/speed/life formulas, invulnerable, 750-frame lifetime, 1500-frame cooldown; count9+ws_pet_count.
+Evolution: kill attribution recorded on physical nonspell attack, one increment per victim death; both claws in active hand slots4/5 are captured at the damaging hit; each gains one kill, duplicate death notifications ignored. Inventory and inactive swap-slot claws excluded. In-flight weapon-swap attribution still follows equipment at impact. Evolution bonuses currently temporary player ED/lifesteal/IAS while equipped, not local weapon ED; do not present as fully verified per-weapon damage scaling.
+Tests: native combat/aura and SC2 regression tests passed; dedicated mana/shield/cooldown/kill-dispatch tests passed; 96-item full generator verification and idempotence passed. Existing saved stat widths unchanged. No in-game validation performed; actual save/reload of counter and pet behavior require testing.
+Deployment manifest: build/workshop-clusters/workshop/mythicals/sc2-deployment.json. Guaranteed Blood Moor/Cold Plains SC2 event tests preserved. Nexus5%, Nydus1% mythical roll multiplied by current Trial loot modifier unchanged.
+
+Revision: Overmind damage35–50%, life50–75%; Claw all attributes25–40 instead of strength. Corpsefire guaranteed four-item SC2 test drop enabled via sc2-test-drops.json, all difficulties. Dual-wield counting and combined evolution bonus regression tests pass.
+Startup fix: use Poe SummonOverride instead of a second table119 patch; accept the loader E9 rel32 Forge hook as well as FF25. Real Workshop startup verified: 8 plugins loaded, workshop-curses0.20.2 active, SC2 item handlers enabled, native ABI probe PASS. Test launcher closed without entering a character.

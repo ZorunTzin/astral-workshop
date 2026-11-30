@@ -21,6 +21,8 @@ struct Fake:Host {
  int count(Skill s)const{return int(std::count_if(hits.begin(),hits.end(),[&](auto h){return h.skill==s;}));}
 };
 int main(){
+ assert(GravityTaken(1)==11&&GravityTaken(20)==30&&GravityDuration(1)==225&&GravityDuration(20)==700);
+ assert(GravityRadius(1)==6&&GravityRadius(2)==6&&GravityRadius(3)==7&&GravityRadius(20)==12);
  // The patch reaches exactly two yards, but not beyond its damage boundary.
  {Fake h;h.enemies={{2,{2,0},1000,1000},{3,{2.01,0},1000,1000}};Engine e(h);e.reset(1);e.toggle(1,Skill::Spikes,20,0);e.tick(1,0);e.tick(1,25);assert(h.count(Skill::Spikes)==1&&h.hits[0].target==2);}
 
@@ -47,7 +49,7 @@ int main(){
  {Fake h;Engine e(h);h.engine=&e;h.recurse=true;e.reset(1);e.toggle(1,Skill::Afterimage,20,0);e.onHit(1,2,123,100,0);e.tick(1,5);assert(h.hits.empty());e.tick(1,6);assert(h.hits.size()==1&&h.hits[0].weaponPercent==90&&h.hits[0].attackRating==123);e.tick(1,30);assert(h.hits.size()==1);e.onHit(1,2,123,100,31,true);e.tick(1,40);assert(h.hits.size()==1);}
  {Fake h;Engine e(h);e.reset(1);e.toggle(1,Skill::DeathMark,20,0);e.onHit(1,2,0,100,0);e.onHit(1,2,0,200,100);e.tick(1,124);assert(h.hits.empty());e.tick(1,125);assert(h.hits.size()==2);for(auto r:h.hits)assert(r.flatPhysical==300&&r.weaponPercent==0);e.tick(1,126);assert(h.hits.size()==2);}
  {Fake h;Engine e(h);e.reset(1);e.toggle(1,Skill::DeathMark,20,0);e.onHit(1,2,0,100,0);h.enemies[0].hp=0;e.tick(1,1);assert(h.hits.size()==1&&h.hits[0].target==3&&h.hits[0].flatPhysical==100);}
- {Fake h;Engine e(h);e.reset(1);e.place(1,Skill::Gravity,20,{},0);for(Tick t=0;t<=200;++t)e.tick(1,t);assert(h.pulls==6);e.tick(1,225);assert(h.pulls==6);}
+ {Fake h;Engine e(h);e.reset(1);e.place(1,Skill::Gravity,20,{},0);for(Tick t=0;t<=700;++t)e.tick(1,t);assert(h.pulls==20);e.tick(1,750);assert(h.pulls==20);}
  {Fake h;Engine e(h);e.reset(1);h.budget=100;assert(e.toggle(1,Skill::Queen,20,0));assert(!e.toggle(1,Skill::Afterimage,20,0));h.budget=200;assert(e.toggle(1,Skill::Afterimage,20,0));assert(h.reserved==150);h.budget=100;e.reconcile(1,0);assert(h.reserved==75);h.living=false;e.tick(1,1);assert(h.reserved==0);}
  {Fake h;Engine e(h);e.reset(1);e.toggle(1,Skill::Queen,20,0);e.tick(2,0);assert(h.reserved==0);e.tick(2,100);assert(h.hits.empty());}
  std::cout<<"Assassin staged engine: all 20 scenario groups passed.\n";

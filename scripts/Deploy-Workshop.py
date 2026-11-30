@@ -93,6 +93,15 @@ docs += ['workshop/mercenary_skills.py','workshop/mercenary_skills_verify.py']
 modfiles += ['d2rloader/patches/workshop-keep-equipment.json']
 
 def sha(p):return sha256(p.read_bytes()).hexdigest() if p.exists() else None
+assets += json.loads((repo/'src/workshop/model_import/ultralisk-assets.json').read_text())
+assets += json.loads((repo/'src/workshop/model_import/zerg-assets.json').read_text())
+assets += json.loads((repo/'src/workshop/model_import/ground-assets.json').read_text())
+assets += json.loads((repo/'src/workshop/sc2_ground/fx-deploy-assets.json').read_text())
+assets += json.loads((repo/'src/workshop/sc2_ground/gameplay-assets.json').read_text())
+assets += ['data/global/ui/layouts/'+p+'advancedstatspanelhd.json' for p in ('','controller/')]
+docs += ['workshop/sc2_ground/'+p.name for p in (repo/'src/workshop/sc2_ground').iterdir() if p.suffix in ('.h','.cpp','.json','.py')]
+
+
 backup=repo/"archive/local/backups/workshop"/datetime.now().strftime("%Y%m%d-%H%M%S")
 jobs=[]
 for rel in assets+plugins+modfiles:

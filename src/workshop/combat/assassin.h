@@ -24,6 +24,13 @@ struct Pet {Id id=Invalid,owner=Invalid;unsigned cls=0,born=0,last=0,next=0,cred
 inline std::array<Pet,512> Pets{};
 
 inline std::array<std::pair<Id,int>,16> Areas{};
+inline void GravityIncoming(void* game,void* target,void* packet){
+ if(!target||!packet||!Ramp::OriginalList||!Curses::ListLevel)return;
+ if(void* list=Ramp::OriginalList(target,GravitySlow)){
+  int level=Curses::ListLevel(list);
+  if(level>0)AuraFeatures::ScaleResolvedDamage(packet,100+GravityTaken(level),100);
+ }
+}
 inline int Public(Skill s){switch(s){case Skill::Queen:return 277;case Skill::ATMG:return 266;case Skill::Spikes:return 257;case Skill::Afterimage:return 263;case Skill::DeathMark:return 278;case Skill::Gravity:return 256;case Skill::Overclock:return 276;case Skill::Omnislash:return 275;default:return 265;}}
 inline Skill Kind(int sid){switch(sid){case 277:return Skill::Queen;case 266:return Skill::ATMG;case 257:return Skill::Spikes;case 263:return Skill::Afterimage;case 278:return Skill::DeathMark;case 256:return Skill::Gravity;case 276:return Skill::Overclock;case 275:return Skill::Omnislash;default:return Skill::Expose;}}
 inline int Level(void* g,void* u,int sid){for(auto& p:Levels)if(p[0]==sid)return std::clamp(Curses::EvalCalc4(g,u,p[1],1,0),0,1000);return 0;}
@@ -51,6 +58,7 @@ inline int Finish(void* game,void* attacker,void* target,int level){
  SetTarget(attacker,previous);return result;
 }
 struct NativeHost:Host {
+ Tick cooldown(Id id,Tick base)override{return TreeStats::Duration(owner(id),base);}
  void* owner(Id id){return Curses::Find(Game,0,id);}
  bool alive(Id id)override{return AuraFeatures::Alive(owner(id));}
  Point position(Id id)override{auto* u=owner(id);return u?Position(u):Point{};}
@@ -137,8 +145,8 @@ inline void Projectile(void* game,void* raw,void* missile)noexcept{
  if(p.missile!=HitMissile||!ActiveHit)return;
  const auto& h=*ActiveHit;
  // Read the exact same hard-point formula used by the character sheet.
- const int percent=h.skill==Skill::Omnislash&&p.owner
-  ? Curses::EvalCalc4(game,p.owner,275,p.level,h.weaponPercent):h.weaponPercent;
+ const int percent=(h.skill==Skill::Omnislash||h.skill==Skill::ATMG)&&p.owner
+  ? Curses::EvalCalc4(game,p.owner,Public(h.skill),p.level,h.weaponPercent):h.weaponPercent;
  for(int stat:{21,22,48,49,50,51,52,53,54,55,57,58,316,317}){
   std::int64_t v=h.flatPhysical?((stat==21||stat==22)?h.flatPhysical:0):std::int64_t{Ramp::GetUnit(missile,stat,0)}*percent/100;
   Ramp::SetUnit(missile,stat,int(std::clamp<std::int64_t>(v,0,0x3fffffff)),0);
@@ -225,13 +233,13 @@ inline void PetsFrame(void* game){
    }else if(list)AuraBuffs::Expire(game,pet,SpeedState);
    continue;
   }
-  if(now>=t.born+(t.cls==GravityClass?200U:750U)||t.shots<=0){Retire(game,t);continue;}
+  if(now>=t.born+(t.cls==GravityClass?GravityDuration(t.level):750U)||t.shots<=0){Retire(game,t);continue;}
   const Point center=Position(pet);
   if(t.cls==GravityClass){
    if(now<t.next)continue;t.next=now+75;
    VisualOrigin=pet;HostAdapter.visual(Skill::Gravity,t.owner,center,15);VisualOrigin=nullptr;
    VisualOrigin=pet;
-   for(auto& target:HostAdapter.targets(t.owner,center,6))HostAdapter.pullSlow(t.owner,target.id,center,std::min(60,20+t.level),now+75);
+   for(auto& target:HostAdapter.targets(t.owner,center,GravityRadius(t.level)))HostAdapter.pullSlow(t.owner,target.id,center,std::min(60,20+t.level),now+75);
    VisualOrigin=nullptr;
   }else{
    t.credit+=std::min(now-t.last,5U)*8*(100+speed);t.last=now;

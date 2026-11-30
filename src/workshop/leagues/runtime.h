@@ -27,8 +27,10 @@ inline bool readTest(){
  wchar_t path[32768]{};auto mod=GetModuleHandleW(L"d2rl-workshop-combat.dll");if(!mod||!GetModuleFileNameW(mod,path,32768))return false;
  std::ifstream f(std::filesystem::path(path).parent_path().parent_path()/"config"/"workshop-leagues-test.txt");int v=0;return (f>>v)&&v==1;
 }
+inline void (*AdditionalDeath)(void*,unsigned,int,unsigned)=nullptr;
 inline void __cdecl death(const D2RL::PluginContext*,const D2RL::Lifecycle::MonsterDeathEvent* e,void*) noexcept {
  if(!Game||!e||e->structSize<D2RL::Lifecycle::MonsterDeathEventRequiredSize||Deaths.size()>=512)return;
+ if(AdditionalDeath)AdditionalDeath(Game,e->monster.id,int(e->monster.classId),Ramp::Frame(Game));
  // Observation-only callback; spawning/removal is deferred to the next game tick.
  auto* unit=Curses::Find(Game,1,e->monster.id);if(!unit)return;
  LeagueTraits::Death(e->monster.id,int(e->monster.classId));
@@ -105,7 +107,7 @@ inline bool place(void* player,int kind,unsigned now,int direction){
   if(!clear||(!Testing&&!awayFromEntry(Arena::Level(player),at)))continue;
   std::vector<Point> rifts;
   if(kind==1){
-   rifts.push_back(at);const unsigned desired=4+random(Seed)%7;
+   rifts.push_back(at);const unsigned desired=5+random(Seed)%7;
    for(int probe=0;probe<192&&rifts.size()<desired;++probe){
     const double angle=(random(Seed)%6283)/1000.;const int radius=48+random(Seed)%89;
     Point q{at.x+int(std::cos(angle)*radius),at.y+int(std::sin(angle)*radius)};
@@ -117,7 +119,7 @@ inline bool place(void* player,int kind,unsigned now,int direction){
      if(!FreePosition(rr,&test,&test,1,0x3e01,0xc01,0)||distance2(want,test)){free=false;break;}}
     if(free)rifts.push_back(found);
    }
-   if(rifts.size()<4)continue;
+   if(rifts.size()<5)continue;
   }
   auto* pillar=Allocate(2,Pillars[kind],at.x,at.y,Game,room,1,0,0,nullptr);if(!pillar)continue;
   if(Arena::Level(pillar)!=Arena::Level(player)){remove(pillar);continue;}

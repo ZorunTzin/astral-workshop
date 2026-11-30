@@ -723,49 +723,49 @@
   "Warden": {
     "ranks": [
       {
-        "label": "+12% to Lightning Resistances",
+        "label": "+15% to Lightning Resistances",
         "effects": [
           {
             "code": "res-ltng",
             "parameter": 0,
-            "minimum": 12,
-            "maximum": 12,
+            "minimum": 15,
+            "maximum": 15,
             "bonus": false
           }
         ]
       },
       {
-        "label": "+12% to Fire Resistances",
+        "label": "+15% to Fire Resistances",
         "effects": [
           {
             "code": "res-fire",
             "parameter": 0,
-            "minimum": 12,
-            "maximum": 12,
+            "minimum": 15,
+            "maximum": 15,
             "bonus": false
           }
         ]
       },
       {
-        "label": "+12% to Cold Resistances",
+        "label": "+15% to Cold Resistances",
         "effects": [
           {
             "code": "res-cold",
             "parameter": 0,
-            "minimum": 12,
-            "maximum": 12,
+            "minimum": 15,
+            "maximum": 15,
             "bonus": false
           }
         ]
       },
       {
-        "label": "+12% to All Resistances / +1% to maximum All Resistances",
+        "label": "+15% to All Resistances / +1% to maximum All Resistances",
         "effects": [
           {
             "code": "res-all",
             "parameter": 0,
-            "minimum": 12,
-            "maximum": 12,
+            "minimum": 15,
+            "maximum": 15,
             "bonus": false
           },
           {
@@ -898,61 +898,13 @@
     ]
   },
   "Exorcist": {
-    "ranks": [
+    "keystone_extra": [
       {
-        "label": "37% Damage to undead",
-        "effects": [
-          {
-            "code": "dmg-undead",
-            "parameter": 0,
-            "minimum": 37,
-            "maximum": 37,
-            "bonus": false
-          }
-        ]
-      },
-      {
-        "label": "37% Damage to undead",
-        "effects": [
-          {
-            "code": "dmg-undead",
-            "parameter": 0,
-            "minimum": 37,
-            "maximum": 37,
-            "bonus": false
-          }
-        ]
-      },
-      {
-        "label": "37% Damage to undead",
-        "effects": [
-          {
-            "code": "dmg-undead",
-            "parameter": 0,
-            "minimum": 37,
-            "maximum": 37,
-            "bonus": false
-          }
-        ]
-      },
-      {
-        "label": "75% Damage to undead / +15 Life after each kill",
-        "effects": [
-          {
-            "code": "dmg-undead",
-            "parameter": 0,
-            "minimum": 75,
-            "maximum": 75,
-            "bonus": false
-          },
-          {
-            "code": "heal-kill",
-            "parameter": 0,
-            "minimum": 15,
-            "maximum": 15,
-            "bonus": true
-          }
-        ]
+        "code": "dmg-undead",
+        "parameter": 0,
+        "minimum": 150,
+        "maximum": 150,
+        "bonus": false
       }
     ]
   },
@@ -1199,6 +1151,1150 @@
         "parameter": "Battle Command",
         "minimum": 1,
         "maximum": 1
+      }
+    ]
+  },
+  "Deflection": {
+    "ranks": [
+      {
+        "label": "7% Increased chance of blocking",
+        "effects": [
+          {
+            "code": "block",
+            "parameter": 0,
+            "minimum": 7,
+            "maximum": 7,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "7% Increased chance of blocking",
+        "effects": [
+          {
+            "code": "block",
+            "parameter": 0,
+            "minimum": 7,
+            "maximum": 7,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "7% Increased chance of blocking",
+        "effects": [
+          {
+            "code": "block",
+            "parameter": 0,
+            "minimum": 7,
+            "maximum": 7,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "15% Increased chance of blocking / +10 Magic damage reduced",
+        "effects": [
+          {
+            "code": "block",
+            "parameter": 0,
+            "minimum": 15,
+            "maximum": 15,
+            "bonus": false
+          },
+          {
+            "code": "red-mag",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Harmonics": {
+    "ranks": [
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Aura effect",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "6% Aura effect / +2% to maximum Magic Resistances",
+        "effects": [
+          {
+            "code": "ws-aura-effect",
+            "parameter": 0,
+            "minimum": 6,
+            "maximum": 6,
+            "bonus": false
+          },
+          {
+            "code": "res-mag-max",
+            "parameter": 0,
+            "minimum": 2,
+            "maximum": 2,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Attunement": {
+    "ranks": [
+      {
+        "label": "3% Reservation efficiency",
+        "effects": [
+          {
+            "code": "ws-reservation-efficiency",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Reservation efficiency",
+        "effects": [
+          {
+            "code": "ws-reservation-efficiency",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "3% Reservation efficiency",
+        "effects": [
+          {
+            "code": "ws-reservation-efficiency",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "6% Reservation efficiency / +50 Mana",
+        "effects": [
+          {
+            "code": "ws-reservation-efficiency",
+            "parameter": 0,
+            "minimum": 6,
+            "maximum": 6,
+            "bonus": false
+          },
+          {
+            "code": "mana",
+            "parameter": 0,
+            "minimum": 50,
+            "maximum": 50,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Reservoir": {
+    "ranks": [
+      {
+        "label": "5% Maximum mana",
+        "effects": [
+          {
+            "code": "mana%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Maximum mana",
+        "effects": [
+          {
+            "code": "mana%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Maximum mana",
+        "effects": [
+          {
+            "code": "mana%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Maximum mana / 25% Regenerate Mana",
+        "effects": [
+          {
+            "code": "mana%",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "regen-mana",
+            "parameter": 0,
+            "minimum": 25,
+            "maximum": 25,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Resonance": {
+    "keystone_extra": [
+      {
+        "code": "ws-reservation-efficiency",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      }
+    ]
+  },
+  "Trapcraft": {
+    "ranks": [
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Trap damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+16% Trap damage / +1 Maximum Traps",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 1,
+            "minimum": 16,
+            "maximum": 16,
+            "bonus": false
+          },
+          {
+            "code": "extra_traps",
+            "parameter": 0,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Weaponcraft": {
+    "ranks": [
+      {
+        "label": "15% Enhanced damage",
+        "effects": [
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 15,
+            "maximum": 15,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "15% Enhanced damage",
+        "effects": [
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 15,
+            "maximum": 15,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "15% Enhanced damage",
+        "effects": [
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 15,
+            "maximum": 15,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "30% Enhanced damage / 5% Deadly strike",
+        "effects": [
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 30,
+            "maximum": 30,
+            "bonus": false
+          },
+          {
+            "code": "deadly",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Precision": {
+    "ranks": [
+      {
+        "label": "5% Dexterity",
+        "effects": [
+          {
+            "code": "dex%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Dexterity",
+        "effects": [
+          {
+            "code": "dex%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Dexterity",
+        "effects": [
+          {
+            "code": "dex%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Dexterity / 5% chance to avoid damage",
+        "effects": [
+          {
+            "code": "dex%",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "ws-orb-avoid",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Expose Weakness": {
+    "keystone_extra": []
+  },
+  "Barbed Edge": {
+    "ranks": [
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to Impale",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "8% chance to Impale / 20% Enhanced damage",
+        "effects": [
+          {
+            "code": "ws-impale",
+            "parameter": 0,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          },
+          {
+            "code": "dmg%",
+            "parameter": 0,
+            "minimum": 20,
+            "maximum": 20,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Bloodletting": {
+    "ranks": [
+      {
+        "label": "4% chance to cause Bleeding",
+        "effects": [
+          {
+            "code": "ws-bleed",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to cause Bleeding",
+        "effects": [
+          {
+            "code": "ws-bleed",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "4% chance to cause Bleeding",
+        "effects": [
+          {
+            "code": "ws-bleed",
+            "parameter": 0,
+            "minimum": 4,
+            "maximum": 4,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "8% chance to cause Bleeding / +5 Life after each kill",
+        "effects": [
+          {
+            "code": "ws-bleed",
+            "parameter": 0,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          },
+          {
+            "code": "heal-kill",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Hemorrhage": {
+    "ranks": [
+      {
+        "label": "+8% Bleed damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 2,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Bleed damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 2,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+8% Bleed damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 2,
+            "minimum": 8,
+            "maximum": 8,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+16% Bleed damage / +25% Bleed duration",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 2,
+            "minimum": 16,
+            "maximum": 16,
+            "bonus": false
+          },
+          {
+            "code": "ws-tree",
+            "parameter": 3,
+            "minimum": 25,
+            "maximum": 25,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Skewer": {
+    "keystone_extra": []
+  },
+  "Aftershock": {
+    "ranks": [
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+10% Melee splash damage / +3 Life on hit",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "healperhit",
+            "parameter": 0,
+            "minimum": 3,
+            "maximum": 3,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Might": {
+    "ranks": [
+      {
+        "label": "5% Strength",
+        "effects": [
+          {
+            "code": "str%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Strength",
+        "effects": [
+          {
+            "code": "str%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Strength",
+        "effects": [
+          {
+            "code": "str%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Strength / 5% Chance of crushing blow",
+        "effects": [
+          {
+            "code": "str%",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "crush",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Wide Arc": {
+    "ranks": [
+      {
+        "label": "+0.5 yards Melee splash radius",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 6,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+0.5 yards Melee splash radius",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 6,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+0.5 yards Melee splash radius",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 6,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+0.5 yards Melee splash radius / +10% Melee splash damage",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 6,
+            "minimum": 1,
+            "maximum": 1,
+            "bonus": false
+          },
+          {
+            "code": "ws-tree",
+            "parameter": 5,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Shockwave": {
+    "keystone_extra": []
+  },
+  "Demonbane": {
+    "ranks": [
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to demons",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "75% Damage to demons / +5 Life after each kill",
+        "effects": [
+          {
+            "code": "dmg-demon",
+            "parameter": 0,
+            "minimum": 75,
+            "maximum": 75,
+            "bonus": false
+          },
+          {
+            "code": "heal-kill",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Constitution": {
+    "ranks": [
+      {
+        "label": "5% Vitality",
+        "effects": [
+          {
+            "code": "vit%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Vitality",
+        "effects": [
+          {
+            "code": "vit%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Vitality",
+        "effects": [
+          {
+            "code": "vit%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Vitality / +50 Life",
+        "effects": [
+          {
+            "code": "vit%",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "hp",
+            "parameter": 0,
+            "minimum": 50,
+            "maximum": 50,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Recovery": {
+    "ranks": [
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+5% Cooldown recovery rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "+10% Cooldown recovery rate / 10% Faster cast rate",
+        "effects": [
+          {
+            "code": "ws-tree",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "cast2",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Insight": {
+    "ranks": [
+      {
+        "label": "5% Energy",
+        "effects": [
+          {
+            "code": "enr%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Energy",
+        "effects": [
+          {
+            "code": "enr%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Energy",
+        "effects": [
+          {
+            "code": "enr%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Energy / 5% Maximum mana",
+        "effects": [
+          {
+            "code": "enr%",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "mana%",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Spellcraft": {
+    "ranks": [
+      {
+        "label": "5% Spell damage",
+        "effects": [
+          {
+            "code": "ws-orb-spell",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Spell damage",
+        "effects": [
+          {
+            "code": "ws-orb-spell",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "5% Spell damage",
+        "effects": [
+          {
+            "code": "ws-orb-spell",
+            "parameter": 0,
+            "minimum": 5,
+            "maximum": 5,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "10% Spell damage / +50 Mana",
+        "effects": [
+          {
+            "code": "ws-orb-spell",
+            "parameter": 0,
+            "minimum": 10,
+            "maximum": 10,
+            "bonus": false
+          },
+          {
+            "code": "mana",
+            "parameter": 0,
+            "minimum": 50,
+            "maximum": 50,
+            "bonus": true
+          }
+        ]
+      }
+    ]
+  },
+  "Tempo": {
+    "keystone_extra": []
+  },
+  "Undead Bane": {
+    "ranks": [
+      {
+        "label": "37% Damage to undead",
+        "effects": [
+          {
+            "code": "dmg-undead",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to undead",
+        "effects": [
+          {
+            "code": "dmg-undead",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "37% Damage to undead",
+        "effects": [
+          {
+            "code": "dmg-undead",
+            "parameter": 0,
+            "minimum": 37,
+            "maximum": 37,
+            "bonus": false
+          }
+        ]
+      },
+      {
+        "label": "75% Damage to undead / +15 Life after each kill",
+        "effects": [
+          {
+            "code": "dmg-undead",
+            "parameter": 0,
+            "minimum": 75,
+            "maximum": 75,
+            "bonus": false
+          },
+          {
+            "code": "heal-kill",
+            "parameter": 0,
+            "minimum": 15,
+            "maximum": 15,
+            "bonus": true
+          }
+        ]
       }
     ]
   }

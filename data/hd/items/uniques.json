@@ -3869,5 +3869,33 @@
       "uber": "armor/workshopmythical91",
       "ultra": "armor/workshopmythical91"
     }
+  },
+  {
+    "workshopmythical92": {
+      "normal": "sc2/workshopmythical92",
+      "uber": "sc2/workshopmythical92",
+      "ultra": "sc2/workshopmythical92"
+    }
+  },
+  {
+    "workshopmythical93": {
+      "normal": "sc2/workshopmythical93",
+      "uber": "sc2/workshopmythical93",
+      "ultra": "sc2/workshopmythical93"
+    }
+  },
+  {
+    "workshopmythical94": {
+      "normal": "sc2/workshopmythical94",
+      "uber": "sc2/workshopmythical94",
+      "ultra": "sc2/workshopmythical94"
+    }
+  },
+  {
+    "workshopmythical95": {
+      "normal": "sc2/workshopmythical95",
+      "uber": "sc2/workshopmythical95",
+      "ultra": "sc2/workshopmythical95"
+    }
   }
 ]

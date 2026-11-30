@@ -1,0 +1,20 @@
+[
+  "data/global/excel/base/levels.txt",
+  "data/global/excel/base/monstats.txt",
+  "data/global/excel/levels.txt",
+  "data/global/excel/monstats.txt",
+  "data/hd/character/enemy/ultralisk_test.json",
+  "data/hd/character/enemy/ultralisk_test/animation/combined.animations",
+  "data/hd/character/enemy/ultralisk_test/skeleton/ultralisk_test.skeleton",
+  "data/hd/character/enemy/ultralisk_test/textures/alb.texture",
+  "data/hd/character/enemy/ultralisk_test/textures/mask.texture",
+  "data/hd/character/enemy/ultralisk_test/textures/nrm.texture",
+  "data/hd/character/enemy/ultralisk_test/textures/orm.texture",
+  "data/hd/character/enemy/ultralisk_test/torso_lod0.model",
+  "data/hd/character/enemy/ultralisk_test/ultralisk_test_state_machine.json",
+  "data/hd/character/monsters.json",
+  "data/hd/model_lod_desc.bin",
+  "data/hd/model_lod_desc.json",
+  "data/hd/texture_desc_cache.json",
+  "data/local/lng/strings/monsters.json"
+]

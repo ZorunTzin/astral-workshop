@@ -1,0 +1,476 @@
+{
+  "dependencies": {
+    "particles": [],
+    "models": [
+      {
+        "path": "data/hd/character/enemy/roach_test/torso.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/roach_test/skeleton/roach_test.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/character/enemy/roach_test/textures/alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/roach_test/textures/nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/roach_test/textures/orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/roach_test/textures/mask.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/roach_test/roach_test_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/fireball.json"
+      },
+      {
+        "path": "data/hd/missiles/lightning_strike.json"
+      },
+      {
+        "path": "data/hd/missiles/poison_sparks.json"
+      },
+      {
+        "path": "data/hd/missiles/sand_maggot_goo_spit.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_burrow.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_echo.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_phase.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_plasma.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_shield.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_spines.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_storm_cloud.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_thermal.json"
+      },
+      {
+        "path": "data/hd/missiles/spike_fiend_missle.json"
+      },
+      {
+        "path": "data/hd/missiles/workshop_sc_hydra.json"
+      },
+      {
+        "path": "data/hd/overlays/common/workshop_sc_guardian_shield.json"
+      },
+      {
+        "path": "data/hd/missiles/corpse_explode_guts_poison.json"
+      },
+      {
+        "path": "data/hd/missiles/expansion_shock_field.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_a.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_b.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_c.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_d.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_e.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_f.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_g.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_h.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_i.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_j.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_k.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_l.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_m.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_n.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_o.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_p.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_q.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_r.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_s.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_beam_t.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_cannon.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_storm_area.json"
+      },
+      {
+        "path": "data/hd/missiles/exp_arrow_explode.json"
+      },
+      {
+        "path": "data/hd/missiles/ground_fire_big.json"
+      }
+    ],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "UnitDefinition",
+  "name": "roach_test",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1726594725,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "data/hd/character/enemy/roach_test/roach_test_state_machine.json",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0.0,
+            "y": 0.3826834,
+            "z": 0.0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        },
+        {
+          "type": "SkeletonDefinitionComponent",
+          "name": "component_skeleton",
+          "filename": "data/hd/character/enemy/roach_test/skeleton/roach_test.skeleton",
+          "enableWeaponAttachInertialization": false
+        },
+        {
+          "type": "MoveAnimationSelectComponent",
+          "name": "entity_root_MoveAnimationSelect",
+          "animationOptions": [
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_0",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 2.0,
+              "maxMoveSpeed": 5.0,
+              "baseMoveSpeed": 3.0,
+              "animationName": "Walk"
+            },
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_1",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 6.0,
+              "maxMoveSpeed": 99.0,
+              "baseMoveSpeed": 7.0,
+              "animationName": "Run"
+            }
+          ],
+          "defaultAnimationName": "Walk"
+        },
+        {
+          "type": "DeadAnimationSpeedOverrideComponent",
+          "name": "entity_root_DeadAnimationSpeedOverride",
+          "speed": 1.0
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "workshop_sc_size",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.7,
+            "y": 0.7,
+            "z": 0.7
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "workshop_sc_preload",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_0",
+              "filename": "data/hd/missiles/exp_arrow_explode.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_1",
+              "filename": "data/hd/missiles/fireball.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_2",
+              "filename": "data/hd/missiles/ground_fire_big.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_3",
+              "filename": "data/hd/missiles/lightning_strike.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_4",
+              "filename": "data/hd/missiles/poison_sparks.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_5",
+              "filename": "data/hd/missiles/sand_maggot_goo_spit.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_6",
+              "filename": "data/hd/missiles/sc2_beam_a.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_7",
+              "filename": "data/hd/missiles/sc2_beam_b.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_8",
+              "filename": "data/hd/missiles/sc2_beam_c.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_9",
+              "filename": "data/hd/missiles/sc2_beam_d.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_10",
+              "filename": "data/hd/missiles/sc2_beam_e.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_11",
+              "filename": "data/hd/missiles/sc2_beam_f.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_12",
+              "filename": "data/hd/missiles/sc2_beam_g.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_13",
+              "filename": "data/hd/missiles/sc2_beam_h.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_14",
+              "filename": "data/hd/missiles/sc2_beam_i.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_15",
+              "filename": "data/hd/missiles/sc2_beam_j.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_16",
+              "filename": "data/hd/missiles/sc2_beam_k.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_17",
+              "filename": "data/hd/missiles/sc2_beam_l.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_18",
+              "filename": "data/hd/missiles/sc2_beam_m.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_19",
+              "filename": "data/hd/missiles/sc2_beam_n.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_20",
+              "filename": "data/hd/missiles/sc2_beam_o.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_21",
+              "filename": "data/hd/missiles/sc2_beam_p.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_22",
+              "filename": "data/hd/missiles/sc2_beam_q.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_23",
+              "filename": "data/hd/missiles/sc2_beam_r.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_24",
+              "filename": "data/hd/missiles/sc2_beam_s.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_25",
+              "filename": "data/hd/missiles/sc2_beam_t.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_26",
+              "filename": "data/hd/missiles/sc2_burrow.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_27",
+              "filename": "data/hd/missiles/sc2_cannon.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_28",
+              "filename": "data/hd/missiles/sc2_echo.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_29",
+              "filename": "data/hd/missiles/sc2_phase.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_30",
+              "filename": "data/hd/missiles/sc2_plasma.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_31",
+              "filename": "data/hd/missiles/sc2_shield.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_32",
+              "filename": "data/hd/missiles/sc2_spines.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_33",
+              "filename": "data/hd/missiles/sc2_storm_area.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_34",
+              "filename": "data/hd/missiles/sc2_thermal.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_35",
+              "filename": "data/hd/missiles/spike_fiend_missle.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "projectile_36",
+              "filename": "data/hd/missiles/workshop_sc_hydra.json"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "OverlayDefinitionListEntry",
+              "name": "guardian_bubble",
+              "filename": "data/hd/overlays/common/workshop_sc_guardian_shield.json"
+            }
+          ],
+          "minions": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_torso",
+      "id": 2581918558,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "component_part_torso",
+          "part": "torso",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "component_model_torso",
+          "filename": "data/hd/character/enemy/roach_test/torso.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    }
+  ]
+}

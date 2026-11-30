@@ -20,7 +20,7 @@ for folder in ('data/global/excel','data/global/excel/base'):
   assert s[sid]['srvdofunc']=='45' and s[sid]['pettype']=='assassintrap'
   assert s[sid]['petmax']==s[271]['petmax']
  assert s[260]['srvdofunc']=='52' and s[260]['finishing']=='1'
- assert s[275]['finishing']=='1' and s[275]['localdelay']=='250'
+ assert not any(s[275][k] for k in ('warp','Kick','SearchEnemyNear','finishing')) and s[275]['localdelay']=='250'
  omni=d[s[275]['skilldesc']]
  assert s[275]['SrcDam']=='128' and "skill('Cobra Strike'.blvl)" in s[275]['calc4']
  assert omni['descdam']=='25' and omni['ddam calc1']==omni['ddam calc2']=='clc4-100'

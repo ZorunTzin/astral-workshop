@@ -1,0 +1,70 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/sc2/fanatic_cyan.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/meshes/FX_Mesh_Diskmesh_wide_subdiv_Fanaticism.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapCurve_blinkfix.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/fanatic_cyan___________________________.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/fanatic_dim_______.texture"
+      }
+    ],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "OverlayDefinition",
+  "name": "workshop_sc_guardian_shield",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "sc2_native_fanatic",
+      "id": 2354711090,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_root_VfxDefinition",
+          "filename": "data/hd/vfx/sc2/fanatic_cyan.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "sentry_fanatic_transform",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1.5,
+            "y": 1.5,
+            "z": 1.5
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    }
+  ]
+}

@@ -142,6 +142,8 @@ def install(root):
  from leagues.effects_data import install as effects
  assets+=effects(root)
  from leagues.crafting import install as crafting
+ from leagues.sc2_currencies import install as sc2_currencies
+ assets+=sc2_currencies(root)
  assets+=crafting(root)
  from leagues.stash import install as stash
  assets+=stash(root)

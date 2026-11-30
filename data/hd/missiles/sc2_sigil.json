@@ -1,0 +1,563 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/character/hit_react/vfx_AttackSuccess_Point_Dust.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/character/hit_react/vfx_AttackSuccess_Slash_Dust.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/sc2/solid_sigil.model"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/torso.model"
+      },
+      {
+        "path": "data/hd/vfx/meshes/fx_mesh_polarDiscLump.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/skeleton/willowisp1.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/sc2/solid_sigil_alb.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/solid_sigil_nrm.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/solid_sigil_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_orm.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/FX_T_alphaRemap_tight_shockwave.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/mask/T_FX_radialGradient_Mask_soft_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/volumetric/T_FX_Vol_ChunkyCloud_Atlas_2x2.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/willowisp1_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/lightning_strike.json"
+      },
+      {
+        "path": "data/hd/overlays/common/lightning.json"
+      },
+      {
+        "path": "data/hd/overlays/sorceress/light_cast_1.json"
+      }
+    ],
+    "variantdata": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/willowisp1_variant.json"
+      }
+    ],
+    "objecteffects": [
+      {
+        "path": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_objectFX.particles",
+        "dependency": ""
+      }
+    ],
+    "other": []
+  },
+  "type": "UnitDefinition",
+  "name": "sc2_sigil",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 3301666762,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0.0,
+            "y": 0.3826834,
+            "z": 0.0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_model",
+      "id": 2694118616,
+      "components": [
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "entity_model_ModelDefinition",
+          "filename": "data/hd/vfx/sc2/solid_sigil.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 0,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "entity_model_TransformDefinition",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_0",
+      "id": 2900000000,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 60.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_1",
+      "id": 2900000001,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 51.96152422706632,
+            "y": 1.5,
+            "z": 29.999999999999996
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_2",
+      "id": 2900000002,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 30.000000000000007,
+            "y": 1.5,
+            "z": 51.96152422706631
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_3",
+      "id": 2900000003,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 3.67394039744206e-15,
+            "y": 1.5,
+            "z": 60.0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_4",
+      "id": 2900000004,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -29.999999999999986,
+            "y": 1.5,
+            "z": 51.96152422706632
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_5",
+      "id": 2900000005,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -51.96152422706632,
+            "y": 1.5,
+            "z": 29.999999999999996
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_6",
+      "id": 2900000006,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -60.0,
+            "y": 1.5,
+            "z": 7.34788079488412e-15
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_7",
+      "id": 2900000007,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -51.96152422706633,
+            "y": 1.5,
+            "z": -29.999999999999982
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_8",
+      "id": 2900000008,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -30.00000000000003,
+            "y": 1.5,
+            "z": -51.961524227066306
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_9",
+      "id": 2900000009,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": -1.1021821192326178e-14,
+            "y": 1.5,
+            "z": -60.0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_10",
+      "id": 2900000010,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 30.000000000000007,
+            "y": 1.5,
+            "z": -51.96152422706631
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "sigil_glow_11",
+      "id": 2900000011,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 51.961524227066306,
+            "y": 1.5,
+            "z": -30.00000000000003
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.12,
+            "y": 0.12,
+            "z": 0.12
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    }
+  ]
+}

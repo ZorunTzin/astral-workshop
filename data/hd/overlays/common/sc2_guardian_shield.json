@@ -1,0 +1,46 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/sc2/shield.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/sc2/guardian_bubble.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/sc2/white.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/burrow_dirt.texture"
+      }
+    ],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "OverlayDefinition",
+  "name": "sc2_guardian_shield",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "sc2_fx",
+      "id": 641619353,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "sc2_fx",
+          "filename": "data/hd/vfx/sc2/shield.particles",
+          "hardKillOnDestroy": true
+        }
+      ]
+    }
+  ]
+}

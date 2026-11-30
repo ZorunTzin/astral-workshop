@@ -5368,7 +5368,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4Nearby enemies magic resistance is zeroÿc3\nÿc4All your damage becomes magicÿc3"
+      "All your damage becomes magic\nNearby enemies magic resistance is zero"
     ]
   },
   {
@@ -5424,7 +5424,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4-10%% to Maximum Block Chanceÿc3\nÿc4Chance to Block is Lucky (rolls twice)ÿc3"
+      "Chance to Block is Lucky (rolls twice)\n-10% to Maximum Block Chance"
     ]
   },
   {
@@ -5486,7 +5486,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4per 100 Defenseÿc3\nÿc41%% increased Physical Attack Damageÿc3"
+      "1% increased Physical Attack Damage\nper 100 Defense"
     ]
   },
   {
@@ -5542,7 +5542,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4Spells cost 10%% of current lifeÿc3\nÿc43%% increased Spell Damage per 100 Maximum Lifeÿc3"
+      "3% increased Spell Damage per 100 Maximum Life\nSpells cost 10% of current life"
     ]
   },
   {
@@ -5598,7 +5598,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4Barrier absorbs Damage equal to 2%% of Defenseÿc3\nÿc4Blocking refreshes a 5-second Damage Barrierÿc3"
+      "Blocking refreshes a 5-second Damage Barrier\nBarrier absorbs Damage equal to 2% of Defense"
     ]
   },
   {
@@ -5660,7 +5660,7 @@
       ]
     ],
     "adaptations": [
-      "ÿc4which return to youÿc3\nÿc4Shoot additional projectiles in a random directionÿc3"
+      "Shoot additional projectiles in a random direction\nwhich return to you"
     ]
   },
   {
@@ -5909,6 +5909,296 @@
     ],
     "adaptations": [
       "Nearby enemies have poison resistance equal to yours"
+    ]
+  },
+  {
+    "id": 92,
+    "uniqueId": 1577,
+    "key": "WorkshopMythical92",
+    "code": "Y92",
+    "name": "Psionic Blade",
+    "base": "7cr",
+    "source": "Original SC2-inspired Workshop design",
+    "properties": [
+      [
+        "ws-mythical-power",
+        "46",
+        "1",
+        "1"
+      ],
+      [
+        "dmg%",
+        "",
+        "180",
+        "240"
+      ],
+      [
+        "swing2",
+        "",
+        "30",
+        "40"
+      ],
+      [
+        "mana",
+        "",
+        "200",
+        "300"
+      ],
+      [
+        "mana%",
+        "",
+        "20",
+        "30"
+      ],
+      [
+        "enr",
+        "",
+        "35",
+        "50"
+      ],
+      [
+        "manasteal",
+        "",
+        "5",
+        "8"
+      ],
+      [
+        "allskills",
+        "",
+        "2",
+        "2"
+      ],
+      [
+        "droponly",
+        "",
+        "1",
+        "1"
+      ]
+    ],
+    "adaptations": [
+      "Gain Flat Magic damage to attacks equal to 100% of your maximum mana"
+    ]
+  },
+  {
+    "id": 93,
+    "uniqueId": 1578,
+    "key": "WorkshopMythical93",
+    "code": "Y93",
+    "name": "Shield of Aiur",
+    "base": "uit",
+    "source": "Original SC2-inspired Workshop design",
+    "properties": [
+      [
+        "ws-mythical-power",
+        "47",
+        "1",
+        "1"
+      ],
+      [
+        "ac%",
+        "",
+        "180",
+        "240"
+      ],
+      [
+        "mana",
+        "",
+        "200",
+        "300"
+      ],
+      [
+        "mana%",
+        "",
+        "20",
+        "30"
+      ],
+      [
+        "enr",
+        "",
+        "30",
+        "40"
+      ],
+      [
+        "block2",
+        "",
+        "30",
+        "30"
+      ],
+      [
+        "block",
+        "",
+        "15",
+        "20"
+      ],
+      [
+        "res-all",
+        "",
+        "30",
+        "40"
+      ],
+      [
+        "allskills",
+        "",
+        "2",
+        "2"
+      ],
+      [
+        "droponly",
+        "",
+        "1",
+        "1"
+      ]
+    ],
+    "adaptations": [
+      "Every 4 seconds without taking damage, gain a shield which absorbs 50% of your maximum mana"
+    ]
+  },
+  {
+    "id": 94,
+    "uniqueId": 1579,
+    "key": "WorkshopMythical94",
+    "code": "Y94",
+    "name": "The Overmind",
+    "base": "buc",
+    "source": "Original SC2-inspired Workshop design",
+    "properties": [
+      [
+        "ws-mythical-power",
+        "48",
+        "1",
+        "1"
+      ],
+      [
+        "ac",
+        "",
+        "250",
+        "350"
+      ],
+      [
+        "ws-pet-count",
+        "",
+        "1",
+        "1"
+      ],
+      [
+        "ws-pet-damage",
+        "",
+        "35",
+        "50"
+      ],
+      [
+        "ws-pet-speed",
+        "",
+        "20",
+        "30"
+      ],
+      [
+        "ws-pet-life",
+        "",
+        "50",
+        "75"
+      ],
+      [
+        "allskills",
+        "",
+        "2",
+        "2"
+      ],
+      [
+        "res-all",
+        "",
+        "25",
+        "35"
+      ],
+      [
+        "hp",
+        "",
+        "100",
+        "150"
+      ],
+      [
+        "oskill",
+        "Summon Zerglings",
+        "1",
+        "1"
+      ],
+      [
+        "droponly",
+        "",
+        "1",
+        "1"
+      ]
+    ],
+    "adaptations": [
+      "+1 Maximum Summons"
+    ]
+  },
+  {
+    "id": 95,
+    "uniqueId": 1580,
+    "key": "WorkshopMythical95",
+    "code": "Y95",
+    "name": "Kerrigan's Claw",
+    "base": "7cr",
+    "source": "Original SC2-inspired Workshop design",
+    "properties": [
+      [
+        "ws-mythical-power",
+        "49",
+        "1",
+        "1"
+      ],
+      [
+        "dmg%",
+        "",
+        "250",
+        "350"
+      ],
+      [
+        "dmg-norm",
+        "",
+        "100",
+        "150"
+      ],
+      [
+        "swing2",
+        "",
+        "30",
+        "40"
+      ],
+      [
+        "lifesteal",
+        "",
+        "8",
+        "12"
+      ],
+      [
+        "att%",
+        "",
+        "100",
+        "150"
+      ],
+      [
+        "deadly",
+        "",
+        "20",
+        "30"
+      ],
+      [
+        "all-stats",
+        "",
+        "25",
+        "40"
+      ],
+      [
+        "droponly",
+        "",
+        "1",
+        "1"
+      ]
+    ],
+    "adaptations": [
+      "Count every kill made with this weapon\nEvery 500 kills grant 10% enhanced damage, 1% lifesteal and 1% attackspeed"
     ]
   }
 ]

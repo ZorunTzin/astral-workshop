@@ -31,6 +31,9 @@ inline int (*LeaguePrepareClass)(int)=nullptr;
 inline void (*LeagueSpawned)(void*)=nullptr;
 inline void (*PrepareLeagueWave)()=nullptr;
 inline bool (*LeagueBusy)()=nullptr;
+inline void (*SpawnSC2Wave)(void*,unsigned)=nullptr;
+inline bool (*SC2WaveBusy)()=nullptr;
+inline bool SC2Wave(const Run& run){return run.bonuses[int(Mod::LeagueWave)]>=4;}
 inline bool LeagueWave(const Run& run){return run.bonuses[int(Mod::LeagueWave)]!=0;}
 inline bool GoblinWave(const Run& run){return run.bonuses[int(Mod::LootGoblinWave)]!=0;}
 inline void (*SpawnGoblinWave)(void*,unsigned)=nullptr;
@@ -149,7 +152,7 @@ inline void End(bool death){if(!Current.finish(death))return;ClearBuff(Player())
 inline void StartWave(unsigned now){
  std::array<int,sizeof(MonsterClasses)/sizeof(int)> pool{};std::copy(std::begin(MonsterClasses),std::end(MonsterClasses),pool.begin());
  for(int i=0;i<3;++i){int j=i+(Current.random()>>8)%(pool.size()-i);std::swap(pool[i],pool[j]);WaveClasses[i]=pool[i];}
- if(LeagueWave(Current)&&PrepareLeagueWave)PrepareLeagueWave();
+ if(LeagueWave(Current)&&!SC2Wave(Current)&&PrepareLeagueWave)PrepareLeagueWave();
  ChampionPack=NaturalRanks&&((Current.random()>>8)%100)<8;
  NextRegen=now+25;NextProc=now;NextWaveDiagnostic=now+250;
 Current.phase=Phase::Countdown;Pending=WaveCount(Current);Attempt=0;ReadyAt=now+75;SpawnDeadline=now+400;Enemies.clear();SpawnRecords.clear();ConfirmedDead.clear();Command=0;}
@@ -194,6 +197,7 @@ inline void* SpawnInside(void* player,int x,int y,int cls){
 }
 inline void SpawnWave(void* player,unsigned now){
  if(now<ReadyAt)return;
+ if(SC2Wave(Current)){if(SpawnSC2Wave)SpawnSC2Wave(player,now);return;}
  if(GoblinWave(Current)){if(SpawnGoblinWave)SpawnGoblinWave(player,now);return;}
  // Ring placement is collision-aware; try a bounded number per frame and retry
  // blocked positions. Failed spawns never count as defeated enemies.
@@ -277,7 +281,8 @@ inline void Frame(void* game){
    if(MonsterRuntime::Living(u)){alive=true;Assassin::SetTarget(u,player);}else ConfirmedDead.push_back(id);
   }
   if(GoblinWave(Current)){alive=GoblinWaveBusy?GoblinWaveBusy():true;missing=false;}
-  if(LeagueWave(Current)&&LeagueBusy&&LeagueBusy())alive=true;
+  if(SC2Wave(Current)){alive=SC2WaveBusy?SC2WaveBusy():true;missing=false;}
+  else if(LeagueWave(Current)&&LeagueBusy&&LeagueBusy())alive=true;
   if(!alive&&!missing){RemoveEnemies();Current.clear();ChoiceAvailableAt=now+75;Context->LogInfo("Arena: wave cleared; modifier cards available in three seconds.");for(auto offer:Current.offers){char line[180]{};std::snprintf(line,sizeof(line),"Arena offer: wave=%d name=%s positive=%d tier=%d",Current.wave,Names[int(offer.mod)],Positive[int(offer.mod)]?1:0,offer.tier);Context->LogInfo(line);}Publish("Wave cleared. Choose one modifier or secure your reward.");}
   else {
    if(!alive&&missing)RecoverMissing(player,now);

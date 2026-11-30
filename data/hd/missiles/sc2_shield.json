@@ -1,0 +1,69 @@
+{
+  "type": "UnitDefinition",
+  "name": "sc2_shield",
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/sc2/guardian_native.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/meshes/FX_Mesh_EnergyShield.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_linearGradient_parabolicfalloff.texture"
+      },
+      {
+        "path": "data/hd/vfx/sc2/guardian_blue.texture"
+      }
+    ],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 3301666762,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 129889062,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_root_VfxDefinition",
+          "filename": "data/hd/vfx/sc2/guardian_native.particles",
+          "hardKillOnDestroy": true
+        }
+      ]
+    }
+  ]
+}

@@ -250,19 +250,19 @@ item_crushingblow_perlevel	247		1	6											213	1024		6	0	6	0			2	3	level	item
 item_openwounds_perlevel	248		1	6											181	128		6	0	6	0			2	3	level	item_openwounds					1					82	19		ModStr3m	ModStr3m	increaseswithplaylevelX								2	0
 item_kick_damage_perlevel	249		1	6											104	128		6	0	6	0			2	3	level	item_kickdamage					1					120	19		ModStr5e	ModStr5e	increaseswithplaylevelX									0
 item_deadlystrike_perlevel	250		1	6											118	512		6	0	6	0			2	3	level	item_deadlystrike					1					84	19		ModStr5q	ModStr5q	increaseswithplaylevelX								2	0
-item_find_gems_perlevel	251		1																																																0
+ws_tree_channel	251			16	4									1						16	0	4																													0
 item_replenish_durability	252		1	6											106	256		5	0	6	0																3	11		ModStre9t	ModStre9t										0
 item_replenish_quantity	253		1	6											106	256		5	0	6	0																4	19		ModStre9v	ModStre9v										0
 item_extra_stack	254		1												99	10		8	0	8	0																5	19		ModStre9i	ModStre9i										0
-item_find_item	255		1																																																0
+ws_orb_avoid_damage	255			16																10	0																85	2	1	WorkshopOrbAvoid	WorkshopOrbAvoid										0
 workshop_bleed_chance	256			16																9	0																86	2	1	WorkshopBleedChance	WorkshopBleedChance									1	0
 workshop_impale_chance	257			16																9	0																87	2	1	WorkshopImpaleChance	WorkshopImpaleChance									1	0
 ws_mythical_power	258			8	6									1						8	0	6															180	1	0	WorkshopMythicalPower	WorkshopMythicalPower										0
 ws-myth-life-regen	259			16																16	0																185	1	1	ws-myth-life-regen	ws-myth-life-regen										0
 ws-myth-mana-percent	260			16																16	0																185	1	1	ws-myth-mana-percent	ws-myth-mana-percent										0
 ws-myth-mana-regen	261			16																16	0																185	1	1	ws-myth-mana-regen	ws-myth-mana-regen										0
-ws_orb_spell_damage	262			16																12	0																85	2	1	WorkshopOrbSpell	WorkshopOrbSpell									2	0
-ws_orb_trinity_chance	263			16																10	0																85	2	1	WorkshopOrbTrinity	WorkshopOrbTrinity									2	0
+ws_orb_spell_damage	262			16																12	0																85	2	1	WorkshopOrbSpell	WorkshopOrbSpell										0
+ws_orb_trinity_chance	263			16																10	0																85	2	1	WorkshopOrbTrinity	WorkshopOrbTrinity										0
 ws_orb_level_cost	264			16																7	0																85	1	1	WorkshopOrbLevel	WorkshopOrbLevel										0
 ws_orb_cube_budget	265			16																																															0
 ws_gull_shrines	266			1																1																	190	19	0	WorkshopGullPower	WorkshopGullPower										0
@@ -298,7 +298,7 @@ item_stamina_bytime	295		1	22										4		0		22	0	22	0			6			maxstamina									
 item_damage_demon_bytime	296		1	22										4		0		22	0	22	0			6			item_demondamage_percent					1					180	18		ModStr4e	ModStr4e										0
 item_damage_undead_bytime	297		1	22										4		0		22	0	22	0			6			item_undeaddamage_percent					1					180	18		ModStr4f	ModStr4f										0
 item_tohit_demon_bytime	298		1	22										4		0		22	0	22	0			6			item_demon_tohit					1					180	17		ModStr4j	ModStr4j										0
-item_tohit_undead_bytime	299		1	22										4		0		22	0	22	0			6			item_undead_tohit					1					180	17		ModStr4k	ModStr4k										0
+ws_sc2_weapon_kills	299		0	22										0		0		22	0	22	0											1					185	0	1	WsSC2Kills	WsSC2Kills										0
 item_crushingblow_bytime	300		1	22										4		0		22	0	22	0			6			item_crushingblow					1					180	18		ModStr5c	ModStr5c										0
 item_openwounds_bytime	301		1	22										4		0		22	0	22	0			6			item_openwounds					1					180	18		ModStr3m	ModStr3m										0
 item_kick_damage_bytime	302		1	22										4		0		22	0	22	0			6			item_kickdamage					1					180	17		ModStr5e	ModStr5e										0

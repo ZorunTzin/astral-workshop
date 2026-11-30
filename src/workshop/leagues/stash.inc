@@ -12,7 +12,7 @@ inline int tooltipIndex(const Items::ItemInfo& info) noexcept {
   auto bank=static_cast<unsigned char*>(find(*manager,"BankExpansionLayout"));
   if(!bank||!bank[0x51])return -1;
   auto group=child(bank,"advancedstash_materials");if(!group)return -1;
-  for(int m=0;m<3;++m)for(int t=0;t<4;++t){
+  for(int m=0;m<5;++m)for(int t=0;t<4;++t){
    char name[32];std::snprintf(name,sizeof(name),"LeagueOrb%d%d",m,t);
    auto slot=static_cast<unsigned char*>(child(group,name));if(!slot)continue;
    for(unsigned offset: {0x600u,0x608u}){

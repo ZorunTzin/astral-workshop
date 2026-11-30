@@ -1,0 +1,17 @@
+{
+  "generator": "Built-in image_gen",
+  "date": "2026-11-29",
+  "protoss": "four tiers, aged gold frames and cyan/blue spherical energy cores",
+  "zerg": "four tiers, violet chitin with lime-green organic cores",
+  "background": "transparent",
+  "files": [
+    "protoss0.png",
+    "protoss1.png",
+    "protoss2.png",
+    "protoss3.png",
+    "zerg0.png",
+    "zerg1.png",
+    "zerg2.png",
+    "zerg3.png"
+  ]
+}

@@ -1,4 +1,4 @@
-region;path;slot;name;property;parameter;minimum;maximum;description
+﻿region;path;slot;name;property;parameter;minimum;maximum;description
 Origins;1;Inner;Ember;hp;;30;30;Life
 Origins;1;Outer;Bloodstone;hp;;75;75;Life
 Origins;1;Side;Fleetfoot;move2;;25;25;Run/walk %
@@ -8,7 +8,7 @@ Origins;2;Outer;Deep Well;mana;;75;75;Mana
 Origins;2;Side;Quickening;move2;;25;25;Run/walk %
 Origins;2;Keystone;Inner Choir;aura;Meditation;3;3;Mana for Meditation
 Origins;3;Inner;Ward;res-all;;9;9;All resists
-Origins;3;Outer;Prism;res-all;;21;21;All resists
+Origins;3;Outer;Prism;res-all;;14;14;All resists
 Origins;3;Side;Wayfarer;move2;;25;25;Run/walk %
 Origins;3;Keystone;Rift Walker;oskill;Teleport;1;1;Resists for Teleport
 Arms;1;Inner;Steel;dmg%;;25;25;Weapon damage %
@@ -73,7 +73,7 @@ Occult;3;Side;Grave Lore;enr;;20;20;Energy
 Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic damage for +2 magic skills
 Legion;1;Inner;Sentry;ac-miss;;750;750;Missile defense
 Legion;1;Outer;Watchtower;ac-miss;;1500;1500;Missile defense
-Legion;1;Side;Warden;res-ltng;;25;25;Lightning resist
+Legion;1;Side;Warden;res-ltng;;15;15;Lightning resist
 Legion;1;Keystone;Machinist;extra_traps;0;2;2;Missile defense for +1 trap
 Legion;2;Inner;Pack;hp%;;5;5;Maximum life %
 Legion;2;Outer;Great Hunt;hp%;;10;10;Maximum life %
@@ -81,7 +81,7 @@ Legion;2;Side;Trail;move2;;25;25;Run/walk %
 Legion;2;Keystone;Ravenlord;ws-minion-limit;0;2;2;Maximum life for +1 summon per supported family
 Legion;3;Inner;Crypt;att;;500;500;Attack rating
 Legion;3;Outer;Tomb;att;;1000;1000;Attack rating
-Legion;3;Side;Exorcist;dmg-undead;;75;75;Damage vs undead %
+Legion;3;Side;Undead Bane;dmg-undead;;75;75;Damage vs undead %
 Legion;3;Keystone;Legionnaire;aura;Might;4;4;Accuracy for Might aura
 Arcana;1;Inner;Flow;regen-mana;;30;30;Mana regen %
 Arcana;1;Outer;Wellspring;regen-mana;;60;60;Mana regen %
@@ -111,3 +111,27 @@ Legion;4;Heart;Broodheart;ws-pet-life;;30;30;Minion maximum life %
 Legion;4;Fury;Pack Fury;ws-pet-damage;;30;30;Minion damage %
 Legion;4;Rush;Wild Rush;ws-pet-speed;;20;20;Minion movement and attack speed %
 Legion;4;Swarm;Swarm;ws-pet-count;;1;1;Maximum summons per supported family
+Concord;1;Inner;Harmonics;ws-aura-effect;0;6;6;Harmonics
+Concord;1;Outer;Attunement;ws-reservation-efficiency;0;6;6;Attunement
+Concord;1;Side;Reservoir;mana%;0;10;10;Reservoir
+Concord;1;Keystone;Resonance;ws-aura-effect;0;25;25;Resonance
+Concord;2;Inner;Trapcraft;ws-tree;1;16;16;Machinist
+Concord;2;Outer;Weaponcraft;dmg%;0;30;30;Weaponcraft
+Concord;2;Side;Precision;dex%;0;10;10;Precision
+Concord;2;Keystone;Expose Weakness;oskill;Cobra Strike;1;1;Expose Weakness
+Concord;3;Inner;Barbed Edge;ws-impale;0;8;8;Barbed Edge
+Concord;3;Outer;Bloodletting;ws-bleed;0;8;8;Bloodletting
+Concord;3;Side;Hemorrhage;ws-tree;2;16;16;Hemorrhage
+Concord;3;Keystone;Skewer;ws-impale;0;50;50;Skewer
+Ascendance;1;Inner;Aftershock;ws-tree;5;10;10;Aftershock
+Ascendance;1;Outer;Might;str%;0;10;10;Might
+Ascendance;1;Side;Wide Arc;ws-tree;6;1;1;Wide Arc
+Ascendance;1;Keystone;Shockwave;ws-tree;5;50;50;Shockwave
+Ascendance;2;Inner;Demonbane;dmg-demon;0;75;75;Demonbane
+Ascendance;2;Outer;Deflection;block;0;15;15;Bastion
+Ascendance;2;Side;Constitution;vit%;0;10;10;Vigor
+Ascendance;2;Keystone;Exorcist;dmg-demon;0;150;150;Exorcist
+Ascendance;3;Inner;Recovery;ws-tree;0;10;10;Recovery
+Ascendance;3;Outer;Insight;enr%;0;10;10;Insight
+Ascendance;3;Side;Spellcraft;ws-orb-spell;0;10;10;Spellcraft
+Ascendance;3;Keystone;Tempo;ws-tree;0;20;20;Tempo

@@ -8,7 +8,7 @@ FLAT = {'hp':'Life','mana':'Mana','str':'Strength','dex':'Dexterity','vit':'Vita
         'healperhit':'Life on hit','heal-kill':'Life after each kill','mana-kill':'Mana after each kill','regen':'Replenish Life',
         'extra_traps':'Maximum traps','ws-pet-count':'Maximum summons','ws-minion-limit':'Maximum summons',
         'all-stats':'All attributes','allskills':'All skills','magicskill':'Magic skills'}
-PERCENT = {'ws-bleed':'chance to cause Bleeding','move2':'Faster run/walk','balance2':'Faster hit recovery','swing2':'Increased attack speed',
+PERCENT = {'ws-aura-effect':'Aura effect','ws-reservation-efficiency':'Reservation efficiency','ws-impale':'chance to Impale','ws-orb-avoid':'chance to avoid damage','ws-orb-spell':'Spell damage','dmg-demon':'Damage to demons','ws-bleed':'chance to cause Bleeding','move2':'Faster run/walk','balance2':'Faster hit recovery','swing2':'Increased attack speed',
            'cast2':'Faster cast rate','block2':'Faster block rate','block':'Increased chance of blocking',
            'str%':'Strength','dex%':'Dexterity','vit%':'Vitality','enr%':'Energy',
            'att%':'Bonus to Attack Rating','dmg%':'Enhanced damage','dmg-undead':'Damage to undead',
@@ -67,6 +67,10 @@ class Formatter:
         if code.startswith('extra-'):
             element={'ltng':'Lightning','pois':'Poison','mag':'Magic'}.get(code[6:],code[6:].title())
             return f'+{value}% to {element} skill damage'
+        if code == 'ws-tree':
+            names={1:'Trap damage',2:'Bleed damage',3:'Bleed duration',0:'Cooldown recovery rate',5:'Melee splash damage'}
+            if int(parameter)==6:return f'+{n/2:g} yards Melee splash radius'
+            return f'+{value}% {names[int(parameter)]}'
         if code in PERCENT: return f'{value}% {PERCENT[code]}'
         if code.startswith('res-'):
             part=code[4:]; maximum=part.endswith('-max'); part=part.removesuffix('-max')

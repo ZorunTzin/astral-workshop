@@ -44,6 +44,8 @@ void storageTests(){
  auto& target=units[900];target.type=0;target.id=900;// Server lookup establishes ownership; stash proxies need no game back-pointer.
  for(char m='n';m<='p';++m)for(char r='1';r<='4';++r){auto* u=static_cast<Unit*>(LAlloc(4,D2RL::Items::MakeItemCode('L',m,r),0,0,game,LRoom(&player),1,0,0,nullptr));backpack.push_back(u->id);auto* d=itemData[u->id].data();std::memcpy(reinterpret_cast<unsigned char*>(u)+0x10,&d,8);assert(currency(u->cls));}
  assert(!currency(D2RL::Items::MakeItemCode('L','n','5')));
+ for(char family:{'q','r'})for(char tier='1';tier<='4';++tier)assert(currency(D2RL::Items::MakeItemCode('L',family,tier)));
+ assert(!currency(D2RL::Items::MakeItemCode('L','s','1')));
  // Inventory-born/withdrawn items must never be swept into the stash.
  bankReady=true;depositWorks=true;collect(game,&player);assert(depositCalls==0&&backpack.size()==12);
  for(auto id:backpack){auto* u=&units.at(id);u->mode=3;void* ptr=u;std::memcpy(game+0x2e30+8*(id&127),&ptr,8);}

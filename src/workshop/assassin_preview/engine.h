@@ -14,6 +14,9 @@ using Id=std::uint32_t;
 using Tick=std::uint64_t;
 constexpr Id Invalid=std::numeric_limits<Id>::max();
 constexpr int Fps=25;
+inline int GravityTaken(int level){return 10+std::max(0,level);}
+inline int GravityRadius(int level){return 6+std::max(0,level)/3;}
+inline unsigned GravityDuration(int level){return unsigned(8+std::max(0,level))*25;}
 enum class Skill {Expose,Omnislash,Queen,ATMG,Spikes,Afterimage,DeathMark,Gravity,Overclock,Count};
 struct Point {double x=0,y=0;};
 struct Unit {Id id=Invalid;Point pos;std::int64_t hp=0,maxHp=0;};
@@ -33,6 +36,7 @@ struct Hit {
 struct Result {bool landed=false;std::int64_t damage=0;};
 struct Host {
  virtual ~Host()=default;
+ virtual Tick cooldown(Id owner,Tick base){return base;}
  virtual bool alive(Id owner)=0;
  virtual Point position(Id owner)=0;
  virtual std::vector<Unit> targets(Id owner,Point center,double radius)=0;
@@ -106,14 +110,14 @@ public:
  bool omnislash(Id o,int l,Tick now){
   if(l<=0||!h.alive(o)||slashes.size()>=64||targets(o,h.position(o),8).empty())return false;
   for(auto& c:cooldowns)if(c.owner==o&&now<c.until)return false;
-  remove(cooldowns,[&](auto& c){return c.owner==o||now>=c.until;});cooldowns.push_back({o,now+250});slashes.push_back({o,Level(l),10+Level(l)/5,now,now+250});return true;
+  remove(cooldowns,[&](auto& c){return c.owner==o||now>=c.until;});cooldowns.push_back({o,now+h.cooldown(o,250)});slashes.push_back({o,Level(l),10+Level(l)/5,now,now+250});return true;
  }
  bool place(Id o,Skill s,int l,Point center,Tick now){
   if(l<=0||!h.alive(o)||!(s==Skill::ATMG||s==Skill::Gravity))return false;
   int owned=0;for(auto& t:traps)if(t.owner==o&&t.skill==s)++owned;
   if(owned>=5){auto it=std::find_if(traps.begin(),traps.end(),[&](auto& t){return t.owner==o&&t.skill==s;});traps.erase(it);}
   if(traps.size()>=128)return false;
-  traps.push_back({o,s,Level(l),80,0,center,now,now,s==Skill::Gravity?now+200:now+750,now+25});h.visual(s,o,center,s==Skill::Gravity?200:750);return true;
+  traps.push_back({o,s,Level(l),80,0,center,now,now,s==Skill::Gravity?now+GravityDuration(Level(l)):now+750,now+25});h.visual(s,o,center,s==Skill::Gravity?GravityDuration(Level(l)):750);return true;
  }
  // The adapter calls this once for a resolved PRIMARY attack, with actual damage.
  // Proc callbacks use secondary=true. A proc may deal damage but never reseed these loops.
@@ -159,7 +163,7 @@ public:
     t.credit+=int(std::min<Tick>(now-t.last,5))*8*rate;t.last=now;
     auto v=targets(t.owner,t.center,8);if(v.empty()){t.credit=std::min(t.credit,2499);continue;}
     int count=0;while(t.credit>=2500&&t.shots>0&&count++<8){t.credit-=2500;strike(t.skill,t.owner,v.front().id,t.level);--t.shots;}t.credit=std::min(t.credit,2499);
-   }else if(now>=t.next){t.next=now+75;for(auto& u:targets(t.owner,t.center,6))h.pullSlow(t.owner,u.id,t.center,std::min(60,20+t.level),std::min(t.until,now+75));}
+   }else if(now>=t.next){t.next=now+75;for(auto& u:targets(t.owner,t.center,GravityRadius(t.level)))h.pullSlow(t.owner,u.id,t.center,std::min(60,20+t.level),std::min(t.until,now+75));}
   }
   remove(traps,[&](auto& t){return !h.alive(t.owner)||now>=t.until||t.shots<=0;});
   for(auto& p:patches)if(h.alive(p.owner)&&now>=p.next&&now<=p.until){p.next=now+25;for(auto& u:targets(p.owner,p.center,2))strike(Skill::Spikes,p.owner,u.id,p.level);}

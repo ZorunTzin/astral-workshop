@@ -226,7 +226,7 @@ stam/time	222	1	18	item_stamina_bytime																												+# Maximum Sta
 dmg-dem/time	223	1	18	item_damage_demon_bytime																												+#% Damage to Demons (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min %	Max %	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
 dmg-und/time	224	1	18	item_damage_undead_bytime																												+#% Damage to Undead (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min %	Max %	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
 att-dem/time	225	1	18	item_tohit_demon_bytime																												+# to Attack Rating against Demons (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min #	Max #	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
-att-und/time	226	1	18	item_tohit_undead_bytime																												+# to Attack Rating against Undead (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min #	Max #	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
+att-und/time	226	1	18	ws_sc2_weapon_kills																												+# to Attack Rating against Undead (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min #	Max #	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
 crush/time	227	1	18	item_crushingblow_bytime																												#% Chance of Crushing Blow (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min %	Max %	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
 wounds/time	228	1	18	item_openwounds_bytime																												#% Chance of Open Wounds (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min %	Max %	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
 kick/time	229	1	18	item_kick_damage_bytime																												+# Kick Damage (Increases near [Day/Dusk/Night/Dawn])	Time Period for Max value	Min #	Max #	(0=Day, 1=Dusk, 2=Night, 3=Dawn) Min value starts at opposite Time Period (Linear Increase) Currently Not Being Used	0
@@ -499,3 +499,8 @@ ws_poe_rathpith	496	1	1	ws_poe_rathpith																																	0
 ws_poe_aegis	497	1	1	ws_poe_aegis																																	0
 ws_poe_nimis	498	1	1	ws_poe_nimis																																	0
 ws_poe_prototype	499	1	1	ws_poe_prototype																																	0
+ws-orb-avoid	500	1	1	ws_orb_avoid_damage																																	0
+ws-orb-pierce	501	1	1	passive_fire_pierce			1	passive_ltng_pierce			1	passive_cold_pierce			1	passive_pois_pierce																					0
+ws-orb-speeds	502	1	1	item_fasterattackrate			1	item_fastercastrate			1	item_fastermovevelocity			1	item_fasterblockrate			1	item_fastergethitrate																	0
+ws-sc2-kills	503	1	1	ws_sc2_weapon_kills																																	0
+ws-tree	504	1	22	ws_tree_channel																																	0

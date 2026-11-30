@@ -1,0 +1,16 @@
+[
+  {
+    "name": "nydus",
+    "source": "https://www.101soundboards.com/sounds/3249831-nydus-scream-nydus-sc2-vibelol",
+    "duration": 4.284081632653061,
+    "sample_rate": 44100,
+    "sha256": "39bcf57b50774d13952fd56d64555bc00ea821595e9ad66e0bf632573c344bf5"
+  },
+  {
+    "name": "protoss",
+    "source": "https://www.101soundboards.com/sounds/24089679-protoss-electric",
+    "duration": 7.198639455782313,
+    "sample_rate": 44100,
+    "sha256": "11a27583d414a6fbf09a3d09f0272a44e3439dfbc87a33764a738e36384d4e1d"
+  }
+]

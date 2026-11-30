@@ -3,8 +3,8 @@
   "core": "1.3.1-beta",
   "native_material_registry": "D2RCore Advanced Stash; unsupported items remain in inventory",
   "tables": {
-    "misc": "0dfdc17419447a682af06ffacafcbcc96ece29713c1ab57dd2e7cc6ba5dc38fc",
-    "itemtypes": "c3be471fbdbc259f805f60bc0ff20271b142d14a06c22c55af60c4683bcb7765",
+    "misc": "c78a5c30890442dc8e0087f2e1e27d213f5ec89541aab97af9b4f2723a91c891",
+    "itemtypes": "2f25426e916442c5da11c3bc76caba0ca3968ac8d6662db8388d3caec16cd7f5",
     "inventory": "480475413e269cb078434be3de1994830895484948d3cabdb6993e98d35ad498"
   }
 }

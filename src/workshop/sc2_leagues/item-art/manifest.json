@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Psionic Blade",
+    "base_code": "7cr",
+    "inventory_width": 2,
+    "inventory_height": 3,
+    "image": "psionic-blade.png",
+    "sprite": "psionic-blade.sprite",
+    "status": "Integrated inventory art and item definitions; runtime powers installed for in-game testing",
+    "generator": "built-in image_gen",
+    "prompt": "Reference-faithful standalone D2R inventory item; realistic worn material; full silhouette; transparent background; no frame/text; Psionic Blade"
+  },
+  {
+    "name": "Shield of Aiur",
+    "base_code": "uit",
+    "inventory_width": 2,
+    "inventory_height": 3,
+    "image": "shield-of-aiur.png",
+    "sprite": "shield-of-aiur.sprite",
+    "status": "Integrated inventory art and item definitions; runtime powers installed for in-game testing",
+    "generator": "built-in image_gen",
+    "prompt": "Reference-faithful standalone D2R inventory item; realistic worn material; full silhouette; transparent background; no frame/text; Shield of Aiur"
+  },
+  {
+    "name": "The Overmind",
+    "base_code": "buc",
+    "inventory_width": 2,
+    "inventory_height": 2,
+    "image": "the-overmind.png",
+    "sprite": "the-overmind.sprite",
+    "status": "Integrated inventory art and item definitions; runtime powers installed for in-game testing",
+    "generator": "built-in image_gen",
+    "prompt": "Reference-faithful standalone D2R inventory item; realistic worn material; full silhouette; transparent background; no frame/text; The Overmind"
+  },
+  {
+    "name": "Kerrigan's Claw",
+    "base_code": "7cr",
+    "inventory_width": 2,
+    "inventory_height": 3,
+    "image": "kerrigans-claw.png",
+    "sprite": "kerrigans-claw.sprite",
+    "status": "Integrated inventory art and item definitions; runtime powers installed for in-game testing",
+    "generator": "built-in image_gen",
+    "prompt": "Reference-faithful standalone D2R inventory item; realistic worn material; full silhouette; transparent background; no frame/text; Kerrigan's Claw"
+  }
+]

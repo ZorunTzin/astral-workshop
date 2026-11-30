@@ -32,3 +32,4 @@ workshop_astral_guardian			0	1		1	1	1	WorkshopGuardianName	1	2	valkarieicon
 workshop_ancients			0	1		1	1	1	WorkshopAncientsGroup	0	2	valkarieicon												
 workshop_frost_guardian			0	1		1	1	1	WorkshopFrostGuardian	1	2	earthgolumicon												
 workshop_afterimage			0	1		1	1	1	WorkshopAssassin263Name	1	1													
+ws_sc2_zerglings			0	1		1	1	1	WsSC2Zergling	1	2	ws_sc2_zergling												

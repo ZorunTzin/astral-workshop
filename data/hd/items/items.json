@@ -7173,5 +7173,65 @@
     "Wt5": {
       "asset": "uniquecharm/workshop_trial_seal_frozen"
     }
+  },
+  {
+    "Lq1": {
+      "asset": "uniquecharm/workshop_league_protoss0"
+    }
+  },
+  {
+    "Lq2": {
+      "asset": "uniquecharm/workshop_league_protoss1"
+    }
+  },
+  {
+    "Lq3": {
+      "asset": "uniquecharm/workshop_league_protoss2"
+    }
+  },
+  {
+    "Lq4": {
+      "asset": "uniquecharm/workshop_league_protoss3"
+    }
+  },
+  {
+    "Lr1": {
+      "asset": "uniquecharm/workshop_league_zerg0"
+    }
+  },
+  {
+    "Lr2": {
+      "asset": "uniquecharm/workshop_league_zerg1"
+    }
+  },
+  {
+    "Lr3": {
+      "asset": "uniquecharm/workshop_league_zerg2"
+    }
+  },
+  {
+    "Lr4": {
+      "asset": "uniquecharm/workshop_league_zerg3"
+    }
+  },
+  {
+    "Y92": {
+      "asset": "sc2/workshopmythical92"
+    }
+  },
+  {
+    "Y93": {
+      "asset": "sc2/workshopmythical93"
+    }
+  },
+  {
+    "Y94": {
+      "asset": "sc2/workshopmythical94"
+    }
+  },
+  {
+    "Y95": {
+      "asset": "sc2/workshopmythical95"
+    }
   }
 ]

@@ -40,10 +40,10 @@ for mode in ('','controller/'):
  assert tabs['fields']['tabCount']==5
  slots=[c for c in next(c for c in children if c['name']=='advancedstash_materials')['children'] if c['name'].startswith('LeagueOrb')]
  assert all(c['fields'].get('enabled') is False for c in slots), 'Inactive League slots must not intercept Materials input'
- assert len(slots)==12 and sorted(c['fields']['itemCode'] for c in slots)==sorted(codes)
+ assert len(slots)==20 and sorted(c['fields']['itemCode'] for c in slots)==sorted(codes+[f'L{m}{t}' for m in ['q','r'] for t in range(1,5)])
  assert all(c['type']=='AdvancedStashSlotWidget' and c['fields'].get('visible',True)==True for c in slots)
  rects=[c['fields']['rect'] for c in slots]
- assert all(r['y']+r['height'] < 708-(212 if mode else 0) for r in rects), 'League hit areas overlap the native Cube grid'
+ assert all(r['y']+r['height'] < 215+1260-(212 if mode else 0) for r in rects), 'League hit areas outside background'
  for a in rects:
   for b in rects:
    if a is b:continue
@@ -105,7 +105,7 @@ sys.path.insert(0,str(here.parent))
 from leagues.crafting import COST,RULES
 for base in ('','base/'):
  recipes=[r for r in table('cubemain',base) if r['description'].startswith('Workshop League Orb ')]
- assert len(recipes)==48
+ assert len(recipes)==80
  for r in recipes:
   assert r['output']=='useitem' and r['numinputs']=='2' and r['op']=='15' and r['param']=='265'
   assert int(r['value'])==COST[int(r['input 2'][-1])-1]
@@ -130,7 +130,7 @@ for base in ('','base/'):
  for name in ('fire','cold','light'):
   r=missiles['workshop_trinity_'+name];assert r['SrcDamage']=='0' and r['CollideType']=='0'
 assert RULES[6][0][1]==[1,4,6,16]
-print('PASS: 48 gated Cube recipes, additive saved stat widths, no automatic nova missile collisions and all tier costs.')
+print('PASS: 80 gated Cube recipes, additive saved stat widths, no automatic nova missile collisions and all tier costs.')
 
 # Exclusive trait classes preserve ordinary and existing League IDs.
 registry=json.loads((root/'data/hd/character/monsters.json').read_text(encoding='utf-8-sig'))

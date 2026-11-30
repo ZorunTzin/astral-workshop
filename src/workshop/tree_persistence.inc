@@ -22,7 +22,7 @@ std::string characterKey(){
 bool loadDraft(const std::string& key,Build& result){
     Receipt saved{};
     std::ifstream input(ledger/("draft-"+key),std::ios::binary);
-    if(!input.read(reinterpret_cast<char*>(&saved),sizeof(saved))||saved.magic!=0x34504c41)return false;
+    if(!readReceipt(input,saved))return false;
     prune(saved.allocation);
     if(!valid(saved.allocation,false))return false;
     result=saved.allocation;return true;

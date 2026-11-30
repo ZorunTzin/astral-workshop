@@ -8,6 +8,7 @@ struct Cell {
     int value, pad;
 };
 static_assert(sizeof(Cell) == 16);
+inline int TreeChannels = 0;
 inline int Meta = 0, Wide = 0, Aggregate = 0, OwnerId = 0, GrowthFormula = -1, RegenTimer = 0;
 inline void Init(unsigned char* list, Cell* cell) noexcept {
     const unsigned type = 6;
@@ -58,6 +59,15 @@ inline bool Run() noexcept {
         Aggregate = Ramp::GetUnit(unit, 36, 0);
         if (Ramp::Get(3, child, 36, 0) != -20 || Aggregate != 30)
             return false;
+        // Check the real native aggregate for each saved Astral channel.
+        for (unsigned channel : {0u,1u,2u,3u,5u,6u,9u,10u}) {
+            curse = {(std::uint64_t(251)<<32)|channel, 8, 0};
+            base = {(std::uint64_t(251)<<32)|channel, 0, 0};
+            total = {(std::uint64_t(251)<<32)|channel, 8, 0};
+            Ramp::Set(3, child, 251, 40, channel);
+            if (Ramp::Get(3, child, 251, channel)!=40 || Ramp::GetUnit(unit,251,channel)!=40) return false;
+            ++TreeChannels;
+        }
         // Exercise the actual native AI-owner function and native game-unit lookup
         // with isolated preallocated objects, including empty general owner fields.
         alignas(16) unsigned char game[0x4000]{}, pet[0x200]{}, player[0x200]{},
@@ -122,14 +132,32 @@ inline bool Run() noexcept {
         return false;
     }
 }
+inline bool FormulaProbe() noexcept {
+ __try {
+  alignas(16) unsigned char list[0x200]{},unit[0x200]{};
+  Cell stat{std::uint64_t(251)<<32,0,0};Init(list,&stat);
+  unsigned char* ptr=list;std::memcpy(unit+0x88,&ptr,8);unit[0x1bd]=3;
+  for(int skill:{TreeEffects::SplashSkills[0][1],TreeEffects::SplashSkills[0][2]}){
+   auto record=static_cast<unsigned char*>(Curses::Record(3,skill));if(!record)return false;
+   int formula=-1;std::memcpy(&formula,record+0x19c,4);if(formula<0)return false;
+   const bool cooldown=skill==TreeEffects::SplashSkills[0][1];
+   stat.key=(std::uint64_t(251)<<32)|(cooldown?0:1);
+   for(int rate:{0,25,40,100,200}){stat.value=rate;
+    int value=Curses::Evaluate(3,unit,formula,skill,1);
+    if(value!=(cooldown?TreeStats::Recover(250,rate):100+rate))return false;
+   }
+  }return true;
+ }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
+}
 inline void __cdecl OnTables(const D2RL::PluginContext* context,
                              const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
     const bool ok = Run();
-    char message[200]{};
+    context->LogInfo(FormulaProbe()?"Astral native formula probe PASS: recovery and trap damage at 0/25/40/100/200 percent":"Astral native formula probe FAIL");
+    char message[240]{};
     std::snprintf(
         message, sizeof(message),
-        "Native stat ABI probe %s: metadata=%d wideLayer=%d aggregatePhysical=%d minionOwner=%d compiledGrowthFormula=%d regenTimer=%d",
-        ok ? "PASS" : "FAIL", Meta, Wide, Aggregate, OwnerId, GrowthFormula, RegenTimer);
+        "Native stat ABI probe %s: metadata=%d wideLayer=%d aggregatePhysical=%d minionOwner=%d compiledGrowthFormula=%d regenTimer=%d treeChannels=%d",
+        ok ? "PASS" : "FAIL", Meta, Wide, Aggregate, OwnerId, GrowthFormula, RegenTimer, TreeChannels);
     if (ok)
         context->api->logInfo(context, message);
     else

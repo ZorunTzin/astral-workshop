@@ -1,0 +1,22 @@
+{
+  "pylon": {
+    "race": "protoss",
+    "model": "assets/buildings/protoss/pylon/pylon.m3",
+    "scale": 0.4166666667
+  },
+  "warpgate": {
+    "race": "protoss",
+    "model": "assets/buildings/protoss/gateway/gateway.m3",
+    "scale": 0.4166666667
+  },
+  "nexus": {
+    "race": "protoss",
+    "model": "assets/buildings/protoss/nexus/nexus.m3",
+    "scale": 0.4166666667
+  },
+  "nyduscanal": {
+    "race": "zerg",
+    "model": "assets/buildings/zerg/nyduscanal/nyduscanal.m3",
+    "scale": 0.4166666667
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "buildings": {
+    "pylon": 1803,
+    "warpgate": 1804,
+    "nexus": 1805,
+    "nyduscanal": 1806
+  },
+  "units": {
+    "ultralisk": 1807,
+    "zergling": 1808,
+    "baneling": 1809,
+    "hydralisk": 1810,
+    "roach": 1811,
+    "queen": 1812,
+    "ravager": 1813,
+    "lurker": 1814,
+    "infestor": 1815,
+    "swarmhost": 1816,
+    "locust": 1817,
+    "zealot": 1818,
+    "adept": 1819,
+    "stalker": 1820,
+    "sentry": 1821,
+    "hightemplar": 1822,
+    "darktemplar": 1823,
+    "archon": 1824,
+    "immortal": 1825,
+    "disruptor": 1826
+  }
+}

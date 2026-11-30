@@ -7,7 +7,7 @@ from mythicals.data import install,MARKERS,SOURCE,ACTIVE
 root=Path(sys.argv[1]);d=root/'data/global/excel'
 def table(n):return read(d/(n+'.txt'))[1]
 catalog=json.loads((root/'workshop/mythicals/catalog.json').read_text(encoding='utf8'))
-assert len(catalog)==len(SOURCE)+11==92 and len({x['code'] for x in catalog})==92
+assert len(catalog)==len(SOURCE)+15==96 and len({x['code'] for x in catalog})==96
 codes={x['code'] for x in catalog};keys={x['key'] for x in catalog}
 uniques={r['index']:r for r in table('uniqueitems')};props={r['code']:r for r in table('properties')};skills={r['skill']:r for r in table('skills')};stats={r['Stat']:r for r in table('itemstatcost')};types={r['Code']:r for r in table('itemtypes')}
 base={r['code']:r for n in ('weapons','armor','misc') for r in table(n)}
@@ -15,7 +15,7 @@ assert max(int(r['*ID']) for r in stats.values() if r['*ID'].isdigit())==510,'Mu
 for item in catalog:
  b=base[item['code']];u=uniques[item['key']]
  assert b['spawnable']=='0' and b['rarity']=='0' and b['unique']=='1'
- assert u['spawnable']==('1' if item['id'] in ({r['_ordinal'] for r in ACTIVE}|set(range(81,92))) else '0')
+ assert u['spawnable']==('1' if item['id'] in ({r['_ordinal'] for r in ACTIVE}|set(range(81,96))) else '0')
  assert b['ultracode']==item['code']
  if b.get('belt')=='6':assert (b['normcode'],b['ubercode'])==('lbl','zlb')
  else:assert not b['normcode'] and not b['ubercode']
@@ -75,7 +75,7 @@ test_on=json.loads((Path(__file__).parent/'test-drops.json').read_text()).get('e
 for r in table('superuniques'):
  for k,v in r.items():
   if k.startswith('TC') and v:
-   assert reaches(v)==(test_on and r['Superunique']=='Corpsefire'),(r.get('Superunique'),v)
+   assert reaches(v)==((test_on or json.loads((Path(__file__).parent/'sc2-test-drops.json').read_text()).get('enabled',False)) and r['Superunique']=='Corpsefire'),(r.get('Superunique'),v)
 assert tcs['Ws Mythical Test Corpsefire']['Picks']=='-6' and tcs['Ws Mythical Test Corpsefire']['Prob1']=='1'
 chance=tcs['Ws Mythical Chance'];assert chance['Picks']=='1' and chance['NoDrop']=='1999' and chance['Prob1']=='1'
 assert tcs['Ws Trial Special']['Picks']=='-2' and tcs['Ws Trial Special']['Item1']=='Ws Trial Special Original'
@@ -83,7 +83,7 @@ assert tcs['Ws Trial Special Original']['Item1']=='Lab Jewelry'
 # All supplied dependency paths live in their own namespace; original assets are not replaced.
 assets=json.loads((root/'workshop/mythicals/assets.json').read_text())
 for rel in assets:assert (root/rel).is_file(),rel
-assert len([x for x in assets if x.endswith('.sprite')])==184
+assert len([x for x in assets if x.startswith('data/hd/global/ui/items/') and x.endswith('.sprite')])==192
 for n in ['weapons','armor','misc','uniqueitems','properties','skills','states','skilldesc','itemtypes','superuniques','itemstatcost']:
  assert (d/(n+'.txt')).read_bytes()==(d/'base'/(n+'.txt')).read_bytes(),n
 mirror={r['Treasure Class']:r for r in read(d/'base/treasureclassex.txt')[1]}
@@ -95,7 +95,7 @@ for item in catalog:
  if item['id']==9 or 43<=item['id']<81:
   b=base[item['code']];assert b['type']=='belt' and types[b['type2']]['Equiv1']=='belt'
   assert (b['belt'],b['invwidth'],b['invheight'])==('6','2','1')
- if item['id'] in ({r['_ordinal'] for r in ACTIVE}|set(range(81,92))):assert reaches(item['key'])
+ if item['id'] in ({r['_ordinal'] for r in ACTIVE}|set(range(81,96))):assert reaches(item['key'])
  for prop,par,lo,hi in item['properties']:
   if prop in ('hit-skill','kill-skill','gethit-skill','att-skill'):
    assert skills[par]['ItemEffect']==skills[par]['srvdofunc'],(item['name'],par,'proc handler')
@@ -116,6 +116,9 @@ for name in ('Blood Empowerment','Celestial Empowerment','Underworld Empowerment
 for rel in assets:
  if rel.startswith('data/hd/items/') and 'workshopmythical' in rel and rel.endswith('.json'):
   j=json.loads((root/rel).read_text());fx=[e for e in j['entities'] if e['name'].startswith('workshop_mythical_glow_')]
+  if '/sc2/workshopmythical' in rel:
+   assert not fx
+   continue
   assert sum(c.get('filename','').endswith('fx_horadric_light.particles') for e in fx for c in e['components'])==1
   assert len(fx)==3 and all(c.get('hardKillOnDestroy') for e in fx for c in e['components'] if c['type']=='VfxDefinitionComponent')
 gull=next(i for i in catalog if i['id']==81)
@@ -195,6 +198,6 @@ for ordinal in (9,*range(43,81)):
 # Re-running the generator must not change rows, IDs, probabilities, localizations or graphics.
 def hashes():return {p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in assets}
 before=hashes();install(root);assert hashes()==before,'Generator is not idempotent'
-print('PASS: 92 definitions, save ranges, valid procs, 31 Trial-only monster routes, 184 inventory sprites, mirrored tables and idempotence.')
+print('PASS: 96 definitions, save ranges, valid procs, 31 Trial-only monster routes, 192 inventory sprites, mirrored tables and idempotence.')
 
 

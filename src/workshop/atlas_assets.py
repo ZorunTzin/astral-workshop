@@ -4,22 +4,29 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from node_text import Formatter
 
+from tree_layout import logical,root_ui,is_key
+
 def export(root,positions):
     formatter=Formatter(root)
     source=Path(__file__).with_name("NODES.csv")
     with source.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f,delimiter=";"))
-    assert len(rows)==112
+    assert len(rows)==136
     tables=root/"data/global/excel"
     def ids(name,key,col):
         with (tables/(name+".txt")).open(encoding="utf-8-sig") as f:
-            return {r[key]:int(r[col]) for r in csv.DictReader(f,delimiter="\t") if r[col].isdigit()}
+            records=list(csv.DictReader(f,delimiter="\t"))
+        if name=="properties":
+            # Expansion is a linker separator, not a compiled row. Later
+            # importers' editable *Id annotations can include that separator.
+            return {r[key]:n for n,r in enumerate(r for r in records if r[key] and r[key]!="Expansion")}
+        return {r[key]:int(r[col]) for r in records if r[col].isdigit()}
     props=ids("properties","code","*Id");skills=ids("skills","skill","*Id");stats=ids("itemstatcost","Stat","*ID")
     families=["extra_ravens","extra_spirit_wolves","extra_dire_wolves","extra_grizzly_bears","extra_skelewarriors","extra_skelemages","extra_firegolems","extra_shadow_masters"]
     with Path(__file__).with_name("NODES-step2.csv").open(encoding="utf-8-sig",newline="") as f:
         draft={r["name"]:r for r in csv.DictReader(f,delimiter=";")}
     assert len(draft)==len(rows)
     inner_design=json.loads(Path(__file__).with_name("INNER-CLUSTERS.json").read_text(encoding="utf8"))
-    assert len(inner_design)==27
+    assert len(inner_design)==33
     overrides=json.loads(Path(__file__).with_name("CLUSTER-OVERRIDES.json").read_text(encoding="utf8"))
     inner_effects={}
     suffix={"maximum all resistances":"res-all-max","cold skill damage":"extra-cold","fire skill damage":"extra-fire",
@@ -34,8 +41,8 @@ def export(root,positions):
         **{"enemy "+k+" resistance":v for k,v in (("cold","pierce-cold"),("fire","pierce-fire"),("lightning","pierce-ltng"),("magic","pierce-mag"),("poison","pierce-pois"))}}
     clusters={};tails={}
     keys=set();tip={};coords={};source=['struct Star { const char* key; unsigned property; int param, lo, hi; };','constexpr Star stars[][16]={']
-    regions=list(dict.fromkeys(row["region"] for row in rows));assert len(regions)==9
-    colors=["#d9a85e","#ca866c","#a2c2d9","#dfa0db","#8fb992","#b69cdb","#92c6b0","#96a7ee","#d6c486"]
+    regions=list(dict.fromkeys(row["region"] for row in rows));assert len(regions)==11
+    colors=["#d9a85e","#ca866c","#a2c2d9","#dfa0db","#8fb992","#b69cdb","#92c6b0","#96a7ee","#d6c486","#79c9dc","#dfa976"]
     w,h=1470,870;cx,cy=735,391
     screen_w,screen_h=3620,2020
     sx,sy=screen_w/w,screen_h/h
@@ -72,7 +79,7 @@ def export(root,positions):
                 effect+='\n'+formatter.many(overrides[row['name']]['keystone_extra'])
             if 9<=i<12:effect+='\nCost: 1 point\nKeystone slots unlock at character levels 30 / 60 / 90 (max 3)\nOther learned node bonuses remain active.'
             if row["name"]=="Alchemist":effect+="\nTreasure gold bonus is retained."
-            name=row["name"];n=12*p+i if i<12 else 108+i-12
+            name=row["name"];n=logical(p,i)
             spoke=p*3+path+(1 if p>6 else 0)
             if i>=12:spoke=21
             a=-math.pi/2+spoke*math.tau/28
@@ -109,7 +116,7 @@ def export(root,positions):
                         base.append((v,bp,bv))
                     # Follow the orbit clockwise, then fold back inside the wedge.
                     off,dr=((.37,.038),(.79,-.018),(.67,-.12),(.23,-.09))[rank-1]
-                    uid=112+len(tails)
+                    uid=112+len(tails) if len(tails)<340 else 136+len(tails)
                     tails[uid]=(p,i,rank,point(a+off*math.tau/28,radius+dr))
                     if slot==0 or rank<=len(custom):rank_text=formatter.many(definition['effects'])
                     else:
@@ -119,7 +126,7 @@ def export(root,positions):
                             rank_text+='\n'+extra if rank_text else extra
                     tip[f"WorkshopNode{uid}"]=f"{inner_design[name]['title'] if slot==0 else name} {rank+1}/5\n"+(rank_text or 'Unlocks the next node')
                 clusters[n]=base
-            text=name+"\n"+effect;tip[f"WorkshopNode{n}"]=text;guide.append("- "+text)
+            text=name+"\n"+effect;tip[f"WorkshopNode{root_ui(n)}"]=text;guide.append("- "+text)
         source.append("},");guide.append("")
     source+=["};",f'constexpr unsigned levelRequirement={props["levelreq"]}, sigilRow={ids("uniqueitems","index","*ID")["WorkshopAstralSigil"]};',f'constexpr unsigned firstMaskStat={stats["workshop_sector_0"]},firstMaskProperty={props["ws-page0"]};',"constexpr unsigned minionProperties[]={"+",".join(str(props[k]) for k in families)+"};"]
     source.append(f"constexpr unsigned pointRequirement={props['ws-required-level']}, pointRequirementStat={stats['ws_required_level']};")
@@ -131,7 +138,7 @@ def export(root,positions):
     itemstats={r["Stat"]:r for r in csv.DictReader((tables/"itemstatcost.txt").open(),delimiter="\t")}
     properties={r["code"]:r for r in csv.DictReader((tables/"properties.txt").open(),delimiter="\t")}
     source.append('struct PropertyAudit {unsigned property,stat;}; constexpr PropertyAudit propertyAudit[]={')
-    source.extend('{%d,%d},'%(int(r['*Id']),stats[r['stat1']]) for r in properties.values() if r['code'].startswith('ws-') and r['stat1'] in stats)
+    source.extend('{%d,%d},'%(props[r['code']],stats[r['stat1']]) for r in properties.values() if r['code'].startswith('ws-') and r['stat1'] in stats)
     source.append('};')
     source.append("struct WideStat {unsigned wide, native; int limit, scale;}; constexpr WideStat wideStats[]={")
     for k in ("mana","stam","att","light","regen","ac-miss","move2","str","dex","vit","enr","balance2"):
@@ -148,12 +155,12 @@ def export(root,positions):
     source.append("};")
     source.append(f"constexpr unsigned lightningDamageProperty={props['dmg-ltng']},lightningMinimumWideProperty={props['ws-light-min-wide']},lightningMaximumProperty={props['ws-light-max-native']};")
     source.append(f"constexpr unsigned poisonDamageProperty={props['dmg-pois']},poisonRateWideProperty={props['ws-poison-rate-wide']},poisonDurationProperty={props['ws-poison-duration-native']};")
-    source.append("struct Rank {int value;unsigned bonus;int extra;}; constexpr Rank ranks[112][4]={")
-    for n in range(112):
+    source.append("struct Rank {int value;unsigned bonus;int extra;}; constexpr Rank ranks[136][4]={")
+    for n in range(136):
         source.append("{"+",".join("{%d,%d,%d}"%r for r in clusters.get(n,()))+"},")
     source.append("};")
-    source.append("struct InnerRank {unsigned count,bonusMask; Items::PropertySpec effects[5];}; constexpr InnerRank innerRanks[112][4]={")
-    for n in range(112):
+    source.append("struct InnerRank {unsigned count,bonusMask; Items::PropertySpec effects[5];}; constexpr InnerRank innerRanks[136][4]={")
+    for n in range(136):
         entries=[]
         for rank in range(4):
             terms,mask=inner_effects.get((n,rank),([],0))
@@ -161,31 +168,33 @@ def export(root,positions):
         source.append("{"+",".join(entries)+"},")
     source.append("};")
     # Additive Keystone effects preserve the existing primary payload and IDs.
-    source.append("constexpr InnerRank keystoneExtras[112]={")
+    source.append("constexpr InnerRank keystoneExtras[136]={")
     extras={}
     for row in rows:
         if row['slot']!='Keystone':continue
-        p=regions.index(row['region']);n=12*p+9+int(row['path'])-1
+        p=regions.index(row['region']);n=logical(p,9+int(row['path'])-1)
         terms=[]
         for term in overrides.get(row['name'],{}).get('keystone_extra',[]):
             code=term['code'];parameter=term['parameter']
             if isinstance(parameter,str):parameter=skills[parameter]
             terms.append((props.get('ws-wide-'+code,props[code]),parameter,term['minimum'],term['maximum']))
         extras[n]=terms
-    for n in range(112):
+    for n in range(136):
         terms=extras.get(n,[])
         assert len(terms)<=5
         source.append('{%d,0,{%s}},'%(len(terms),','.join('{%d,%d,%d,%d}'%term for term in terms)))
     source.append('};')
-    source.append("constexpr unsigned retiredRoot=108, activeNodeCount=447;")
+    source.append("constexpr unsigned regionCount=11, rootCount=136;")
+    source.append(f"constexpr unsigned treeProperty={props['ws-tree']},treeStat=251;")
+    source.append("constexpr unsigned retiredRoot=108, activeNodeCount=543;")
     source.append(f"constexpr unsigned strikeProperty={props['hit-skill']}, killProperty={props['kill-skill']}, attackProperty={props['att-skill']};")
     source+=["struct Extension {unsigned region,node,rank;}; constexpr Extension extensions[]={"]
     source.extend("{%d,%d,%d},"%v[:3] for v in tails.values())
     source+=["};","constexpr unsigned attributes[]={"+",".join(str(props["ws-wide-"+k]) for k in ("str","dex","vit","enr"))+"};"]
-    assert len(tails)==340 and len(clusters)==85
+    assert len(tails)==412 and len(clusters)==103
     from tree_layout import build_layout,diameter
     positions_by_id,edges,parents,labels,stems=build_layout(tails)
-    source.append("constexpr unsigned parentNodes[112]={"+",".join(map(str,parents))+"};")
+    source.append("constexpr unsigned parentNodes[136]={"+",".join(map(str,parents))+"};")
     dest=root/"workshop";(dest/"stars.inc").write_text("\n".join(source));(dest/"CONSTELLATIONS.md").write_text("\n".join(guide),encoding="utf8")
     for uid,(p,i,rank,xy) in list(tails.items()):
         if uid in positions_by_id:tails[uid]=(p,i,rank,positions_by_id[uid])
@@ -202,7 +211,7 @@ def export(root,positions):
     # Pack the high-resolution originals directly at native UI pixel size.
     # Avoid reducing them to logical pixels and upscaling again: the crescent
     # and triskelion must remain sharp on a 4K display.
-    for kind,size in [("minor",14),("major",20),("finish",16)]:
+    for kind,size in [("minor",12),("major",18),("finish",14)]:
         fw,fh=round(size*sx),round(size*sy)
         frame=node_art[kind].resize((fw,fh),Image.Resampling.LANCZOS)
         sheet=Image.new("RGBA",(fw*4,fh))
@@ -219,10 +228,10 @@ def export(root,positions):
     pen.ellipse((1,1,20,20),outline="#ffe795",width=2)
     sprite("halo",halo)
     for n,(x,y) in positions_by_id.items():
-        key=n<108 and n%12>=9
+        key=is_key(n)
         size=diameter(n)
         children.append(widget("ImageWidget","Ring"+str(n),rect=loc(x-11,y-11),filename="Workshop\\halo",visible=False,enabled=False))
-        children.append(widget("ButtonWidget","Node"+str(n),rect=loc(x-size//2,y-size//2),filename="Workshop\\"+("major" if key else "finish" if size==16 else "minor"),pressedFrame=1,disabledFrame=2,hoveredFrame=3,tooltipString="@d2r:WorkshopNode"+str(n),))
+        children.append(widget("ButtonWidget","Node"+str(n),rect=loc(x-size//2,y-size//2),filename="Workshop\\"+("major" if key else "finish" if size==14 else "minor"),pressedFrame=1,disabledFrame=2,hoveredFrame=3,tooltipString="@d2r:WorkshopNode"+str(n),))
     for key,label,x in [("Reset","Reset",360),("Inscribe","Apply",950)]:
         im=Image.new("RGBA",(640,46));b=ImageDraw.Draw(im)
         for j in range(4):
@@ -236,7 +245,7 @@ def export(root,positions):
     pd=ImageDraw.Draw(preview)
     for uid,(x,y) in positions_by_id.items():
         size=diameter(uid)
-        kind="major" if uid<108 and uid%12>=9 else "finish" if size==16 else "minor"
+        kind="major" if is_key(uid) else "finish" if size==14 else "minor"
         preview.alpha_composite(node_art[kind].resize((size,size),Image.Resampling.LANCZOS),(x-size//2,y-size//2))
     preview.save(dest/"tree-preview.png")
     bars=[(2,0,13,3),(13,3,16,13),(13,15,16,25),(2,25,13,28),(0,15,3,25),(0,3,3,13),(2,12,13,15)]
@@ -249,7 +258,7 @@ def export(root,positions):
     children=[v for v in children if v["name"] not in ("Load",)]
     sprite("unified",preview)
     geometry=['struct VisualNode {float x,y,r; const char* tooltip;}; constexpr VisualNode visualNodes[]={']
-    for uid in range(452):
+    for uid in range(548):
         if uid not in positions_by_id:
             geometry.append('{-10000,-10000,0,""},')
             continue

@@ -1,0 +1,98 @@
+{
+  "queen": {
+    "race": "zerg",
+    "model": "assets/units/zerg/queen/queen.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "ravager": {
+    "race": "zerg",
+    "model": "assets/units/zerg/ravager/ravager.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "lurker": {
+    "race": "zerg",
+    "model": "assets/units/zerg/lurker/lurker.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "infestor": {
+    "race": "zerg",
+    "model": "assets/units/zerg/infestor/infestor.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "swarmhost": {
+    "race": "zerg",
+    "model": "assets/units/zerg/swarmhost/swarmhost.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "locust": {
+    "race": "zerg",
+    "model": "assets/units/zerg/swarmhostspawn/swarmhostspawn.m3",
+    "summon_only": true,
+    "scale": 0.4166666666666667
+  },
+  "zealot": {
+    "race": "protoss",
+    "model": "assets/units/protoss/zealot/zealot.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "adept": {
+    "race": "protoss",
+    "model": "assets/units/protoss/adept/adept.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "stalker": {
+    "race": "protoss",
+    "model": "assets/units/protoss/stalker/stalker.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "sentry": {
+    "race": "protoss",
+    "model": "assets/units/protoss/sentry/sentry.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "hightemplar": {
+    "race": "protoss",
+    "model": "assets/units/protoss/hightemplar/hightemplar.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "darktemplar": {
+    "race": "protoss",
+    "model": "assets/units/protoss/darktemplar/darktemplar_00.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "archon": {
+    "race": "protoss",
+    "model": "assets/units/protoss/archon/archon.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "immortal": {
+    "race": "protoss",
+    "model": "assets/units/protoss/immortal/immortal.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "colossus": {
+    "race": "protoss",
+    "model": "assets/units/protoss/colossus/colossus.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  },
+  "disruptor": {
+    "race": "protoss",
+    "model": "assets/units/protoss/disruptor/disruptor.m3",
+    "summon_only": false,
+    "scale": 0.4166666666666667
+  }
+}

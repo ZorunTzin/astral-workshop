@@ -35,9 +35,9 @@ const WidgetService* widgets{};
 const ThreadService* threads{};
 const ItemService* items{};
 const InventoryService* inventory{};
-static_assert(std::size(stars)==9);
-struct Build : std::array<unsigned,9> { std::array<unsigned char,112> depth{}; };
-unsigned number(unsigned p,unsigned i){return i<12?12*p+i:108+i-12;}
+static_assert(std::size(stars)==regionCount);
+struct Build : std::array<unsigned,regionCount> { std::array<unsigned char,rootCount> depth{}; };
+unsigned number(unsigned p,unsigned i){return p>=9?112+(p-9)*12+i:i<12?12*p+i:108+i-12;}
 
 using RequiredLevelFn=int(__fastcall*)(void*,void*);
 using ReadStatFn=int(__fastcall*)(void*,int,unsigned);
@@ -49,6 +49,7 @@ void __cdecl resolveStashProfile(const PluginContext*,void*) noexcept;
 #include "forge_native.inc"
 #include "table_audit.inc"
 #include "forge_tooltip.inc"
+#include "tree_tooltip.inc"
 #include "forge_chronicle_native.inc"
 #include "endgame/seal_tooltip.inc"
 // Override only items carrying this Workshop-owned requirement stat.
@@ -116,7 +117,7 @@ unsigned keystones(const Build& build){unsigned n=0;for(auto mask:build)n+=std::
 unsigned keystoneSlots(unsigned level){return std::min(level/30,3u);}
 unsigned requiredLevel(const Build& build){return std::max({1u,points(build),30u*keystones(build)});}
 bool reachable(const Build& build,unsigned p,unsigned node){
-    if(p>=9 || node>=(p==6?16u:12u))return false;
+    if(p>=regionCount || node>=(p==6?16u:12u))return false;
     unsigned parent=parentNodes[number(p,node)];
     if(parent==65535)return true;
     if(parent>=16)return false;
@@ -129,25 +130,25 @@ void prune(Build& build){
     bool changed;
     do {
         changed=false;
-        for(unsigned p=0;p<9;p++)for(unsigned i=0;i<(p==6?16u:12u);i++){
+        for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<(p==6?16u:12u);i++){
             if((build[p]&(1u<<i))&&!reachable(build,p,i)){
                 build[p]&=~(1u<<i);changed=true;
             }
         }
     }while(changed);
-    for(unsigned p=0;p<9;p++)for(unsigned i=0;i<(p==6?16u:12u);i++)
+    for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<(p==6?16u:12u);i++)
         if(!(build[p]&(1u<<i)))build.depth[number(p,i)]=0;
 }
 
 bool valid(const Build& build,bool enforceKeystones=true){
     if((build[6]&(1u<<12))||build.depth[retiredRoot])return false;
     int keys=0;
-    for(unsigned p=0;p<9;p++){
+    for(unsigned p=0;p<regionCount;p++){
         if(build[p]>=(p==6?65536u:4096u))return false;
         keys+=std::popcount((build[p]>>9)&7u);
         for(unsigned i=0;i<(p==6?16u:12u);i++)if((build[p]&(1u<<i)) && !reachable(build,p,i))return false;
     }
-    for(unsigned p=0;p<9;p++)for(unsigned i=0;i<(p==6?16u:12u);i++){
+    for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<(p==6?16u:12u);i++){
         unsigned n=number(p,i),extra=build.depth[n];
         if(extra>4 || (extra && (!(build[p]&(1u<<i)) || (i>=9 && i<12))))return false;
     }
@@ -170,11 +171,31 @@ bool scan(const PluginContext* c,PlayerHandle p,InventoryState& state){
 // ABI 4 loaders predating getItemDetails still expose saved item seeds. Keep a
 // local receipt so these loaders can transfer the exact roll shown on the plan.
 struct Receipt {
-    unsigned magic=0x34504c41;
+    unsigned magic=0x35504c41;
     Build allocation{};
     unsigned count{};
     std::array<Items::PropertySpec,Items::MaxProperties> effects{};
 };
+// ALP4 had nine regions and 112 logical roots. Preserve its exact binary shape.
+struct LegacyBuild4 : std::array<unsigned,9> {std::array<unsigned char,112> depth{};};
+struct LegacyReceipt4 {unsigned magic;LegacyBuild4 allocation;unsigned count;std::array<Items::PropertySpec,Items::MaxProperties> effects;};
+bool readReceipt(std::istream& in,Receipt& r){
+    unsigned tag{};in.read(reinterpret_cast<char*>(&tag),sizeof(tag));in.seekg(0);
+    if(tag==0x34504c41){
+        LegacyReceipt4 old{};if(!in.read(reinterpret_cast<char*>(&old),sizeof(old))||old.count>Items::MaxProperties)return false;
+        r={};std::copy(old.allocation.begin(),old.allocation.end(),r.allocation.begin());
+        std::copy(old.allocation.depth.begin(),old.allocation.depth.end(),r.allocation.depth.begin());
+        r.count=old.count;r.effects=old.effects;return true;
+    }
+    if(tag==0x33504c41){r={};in.seekg(sizeof(tag));return bool(in.read(reinterpret_cast<char*>(r.allocation.data()),9*sizeof(unsigned)));}
+    return bool(in.read(reinterpret_cast<char*>(&r),sizeof(r)))&&r.magic==0x35504c41&&r.count<=Items::MaxProperties;
+}
+struct NodeAddress {unsigned region,node,rank;};
+NodeAddress address(unsigned uid){
+    if(uid<112)return {uid<108?uid/12:6,uid<108?uid%12:12+uid-108,0};
+    if(uid>=452&&uid<476)return {9+(uid-452)/12,(uid-452)%12,0};
+    auto e=extensions[uid<452?uid-112:uid-136];return {e.region,e.node,e.rank};
+}
 std::filesystem::path ledger;
 unsigned fingerprint(const Receipt& r){
     unsigned h=2166136261u;
@@ -198,14 +219,7 @@ bool recorded(const PluginContext* c,ItemHandle item,Receipt& r){
     for(auto key:{info.itemSeed,info.generationSeed}){
         if(!key)continue;
         std::ifstream in(ledger/std::to_wstring(key),std::ios::binary);
-        unsigned tag{};in.read(reinterpret_cast<char*>(&tag),sizeof(tag));in.seekg(0);
-        if(tag==0x33504c41){
-            Receipt migrated{};
-            in.seekg(sizeof(tag));in.read(reinterpret_cast<char*>(migrated.allocation.data()),9*sizeof(unsigned));
-            prune(migrated.allocation);
-            if(in && valid(migrated.allocation,false)){r=migrated;return true;}
-        }
-        if(in.read(reinterpret_cast<char*>(&r),sizeof(r)) && r.magic==0x34504c41 && r.count<=Items::MaxProperties){
+        if(readReceipt(in,r)){
             prune(r.allocation);
             if(valid(r.allocation,false))return true;
         }
@@ -221,7 +235,8 @@ bool readItem(const PluginContext* c,ItemHandle handle,Build& result){
     Build saved{};
     for(unsigned i=0;i<details.statCount;i++){
         auto index=stats[i].statId-firstMaskStat;
-        if(index<saved.size())saved[index]|=stats[i].value;
+        if(index<9)saved[index]|=stats[i].value;
+        if(stats[i].statId==treeStat&&stats[i].layer>=9&&stats[i].layer<11)saved[stats[i].layer]|=stats[i].value;
         if(stats[i].statId==petMaskStat)saved[6]|=unsigned(stats[i].value)<<12;
     }
     prune(saved);
@@ -278,8 +293,7 @@ void updateNative(const PluginContext* ctx) noexcept {
                 unsigned uid=std::strtoul(name+4,nullptr,10);
                 if(uid>=std::size(visualNodes))continue;
                 unsigned p,i,rank=0;
-                if(uid<112){p=uid<108?uid/12:6;i=uid<108?uid%12:12+uid-108;}
-                else{auto e=extensions[uid-112];p=e.region;i=e.node;rank=e.rank;}
+                auto e=address(uid);p=e.region;i=e.node;rank=e.rank;
                 visible=rank?selected.depth[number(p,i)]>=rank:bool(selected[p]&(1u<<i));
                 change=true;marks++;
             }
@@ -398,7 +412,7 @@ void apply(const PluginContext* ctx,void*) noexcept {
     };
     for(unsigned p=0;p<job.build.size();p++){
         unsigned mask=job.build[p];
-        if(mask&4095u)add(firstMaskProperty+p,mask&4095u);
+        if(mask&4095u){if(p<9)add(firstMaskProperty+p,mask&4095u);else add(treeProperty,mask&4095u,p);}
         if(p==6 && mask>>12)add(petMaskProperty,mask>>12);
         for(unsigned i=0;i<(p==6?16u:9u);i++){
             if((i>=9&&i<12)||!(mask&(1u<<i)))continue;
@@ -528,15 +542,15 @@ bool choose(const PluginContext* ctx,const char* key){
     }
     if(!std::strncmp(key,"Node",4)){
         char* end=nullptr;auto uid=std::strtoul(key+4,&end,10);
-        if(end==key+4||*end||uid>=112+std::size(extensions))return false;
-        if(uid<112)return choose(ctx,(uid<108?stars[uid/12][uid%12]:stars[6][12+uid-108]).key);
-        auto e=extensions[uid-112];if(number(e.region,e.node)==retiredRoot)return false;auto& depth=selected.depth[number(e.region,e.node)];
+        if(end==key+4||*end||uid>=136+std::size(extensions))return false;
+        auto e=address(uid);if(!e.rank)return choose(ctx,stars[e.region][e.node].key);
+        if(number(e.region,e.node)==retiredRoot)return false;auto& depth=selected.depth[number(e.region,e.node)];
         if(!(selected[e.region]&(1u<<e.node))||e.rank>depth+1)return false;
         if(e.rank>depth && points(selected)>=budget)return false;
         depth=e.rank<=depth?e.rank-1:e.rank;
         refresh(ctx,nullptr);return true;
     }
-    for(unsigned page=0;page<9;page++)for(unsigned i=0;i<(page==6?16u:12u);i++)if(!std::strcmp(key,stars[page][i].key)){
+    for(unsigned page=0;page<regionCount;page++)for(unsigned i=0;i<(page==6?16u:12u);i++)if(!std::strcmp(key,stars[page][i].key)){
         auto& m=selected[page];unsigned bit=1u<<i;
         if(!reachable(selected,page,i))return false;
         const bool active=(m&bit)!=0;
@@ -666,6 +680,9 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
     if(events->registerItemTooltipListener(ctx,&forgedLabel,&forgedLabelHandle)!=SharedEvents::Result::Success){
         ctx->LogError("Runeforged tooltip registration failed");return false;
     }
+    auto treeLabel=forgedLabel;treeLabel.callback=treeTooltip;
+    SharedEvents::ListenerHandle treeHandle{};
+    if(events->registerItemTooltipListener(ctx,&treeLabel,&treeHandle)!=SharedEvents::Result::Success)return false;
     auto sealLabel=forgedLabel;sealLabel.callback=trialSealTooltip;
     SharedEvents::ListenerHandle sealHandle{};
     if(events->registerItemTooltipListener(ctx,&sealLabel,&sealHandle)!=SharedEvents::Result::Success)return false;

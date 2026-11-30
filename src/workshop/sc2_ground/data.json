@@ -1,0 +1,48 @@
+{
+  "classes": {
+    "queen": 1785,
+    "ravager": 1786,
+    "lurker": 1787,
+    "infestor": 1788,
+    "swarmhost": 1789,
+    "locust": 1790,
+    "zealot": 1791,
+    "adept": 1792,
+    "stalker": 1793,
+    "sentry": 1794,
+    "hightemplar": 1795,
+    "darktemplar": 1796,
+    "archon": 1797,
+    "immortal": 1798,
+    "colossus": 1799,
+    "disruptor": 1800,
+    "swarmhost_burrowed": 1801,
+    "lurker_burrowed": 1802
+  },
+  "states": {
+    "Slow": 374,
+    "Root": 375,
+    "Charge": 376,
+    "Cloak": 377,
+    "HostBurrow": 378,
+    "LurkerBurrow": 379
+  },
+  "strings": {
+    "queen": 61820,
+    "ravager": 61821,
+    "lurker": 61822,
+    "infestor": 61823,
+    "swarmhost": 61824,
+    "locust": 61825,
+    "zealot": 61826,
+    "adept": 61827,
+    "stalker": 61828,
+    "sentry": 61829,
+    "hightemplar": 61830,
+    "darktemplar": 61831,
+    "archon": 61832,
+    "immortal": 61833,
+    "colossus": 61834,
+    "disruptor": 61835
+  }
+}

@@ -219,3 +219,12 @@ if not "!errorlevel!"=="0" exit /b 1
 poe_test.exe
 if not "!errorlevel!"=="0" exit /b 1
 popd
+
+pushd "%~dp0"
+for %%T in (rules_test runtime_test) do (
+ cl /nologo /std:c++latest /EHsc /O2 /MT /I ..\SDK\include ..\sc2_ground\%%T.cpp /Fe:sc2_%%T.exe
+ if not "!errorlevel!"=="0" exit /b 1
+ sc2_%%T.exe
+ if not "!errorlevel!"=="0" exit /b 1
+)
+popd

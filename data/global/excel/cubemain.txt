@@ -24822,3 +24822,50 @@ Workshop League Orb Lp3 ring	1				100	15	265	6		2	ring	Lp3						useitem				dmg-f
 Workshop League Orb Lp3 amul	1				100	15	265	6		2	amul	Lp3						useitem				dmg-fire	100	0	9	16	dmg-ltng	100	0	9	16	dmg-cold	100	25	9	16	ws-orb-level	100	0	6	6																																																																0
 Workshop League Orb Lp4 ring	1				100	15	265	10		2	ring	Lp4						useitem				dmg-fire	100	0	16	25	dmg-ltng	100	0	16	25	dmg-cold	100	25	16	25	ws-orb-nova	100	0	1	1	ws-orb-level	100	0	10	10																																																											0
 Workshop League Orb Lp4 amul	1				100	15	265	10		2	amul	Lp4						useitem				dmg-fire	100	0	16	25	dmg-ltng	100	0	16	25	dmg-cold	100	25	16	25	ws-orb-nova	100	0	1	1	ws-orb-level	100	0	10	10																																																											0
+Workshop League Orb Lq1 weap	1				100	15	265	2		2	weap	Lq1						useitem				dmg-min	100	0	1	1	dmg-max	100	0	1	1	ws-orb-level	100	0	2	2																																																																					0
+Workshop League Orb Lq2 weap	1				100	15	265	4		2	weap	Lq2						useitem				dmg-min	100	0	4	4	dmg-max	100	0	4	4	ws-orb-level	100	0	4	4																																																																					0
+Workshop League Orb Lq3 weap	1				100	15	265	6		2	weap	Lq3						useitem				dmg-min	100	0	9	9	dmg-max	100	0	9	9	ws-orb-level	100	0	6	6																																																																					0
+Workshop League Orb Lq4 weap	1				100	15	265	10		2	weap	Lq4						useitem				dmg-min	100	0	16	16	dmg-max	100	0	16	16	crush	100	0	5	5	ws-orb-level	100	0	10	10																																																																0
+Workshop League Orb Lq1 armo	1				100	15	265	2		2	armo	Lq1						useitem				red-dmg	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lq2 armo	1				100	15	265	4		2	armo	Lq2						useitem				red-dmg	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lq3 armo	1				100	15	265	6		2	armo	Lq3						useitem				red-dmg	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lq4 armo	1				100	15	265	10		2	armo	Lq4						useitem				red-dmg	100	0	16	16	red-mag	100	0	10	10	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lq1 ring	1				100	15	265	2		2	ring	Lq1						useitem				ws-aura-effect	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lq1 amul	1				100	15	265	2		2	amul	Lq1						useitem				ws-aura-effect	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lq2 ring	1				100	15	265	4		2	ring	Lq2						useitem				ws-aura-effect	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lq2 amul	1				100	15	265	4		2	amul	Lq2						useitem				ws-aura-effect	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lq3 ring	1				100	15	265	6		2	ring	Lq3						useitem				ws-aura-effect	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lq3 amul	1				100	15	265	6		2	amul	Lq3						useitem				ws-aura-effect	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lq4 ring	1				100	15	265	10		2	ring	Lq4						useitem				ws-aura-effect	100	0	16	16	ws-reservation-efficiency	100	0	5	5	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lq4 amul	1				100	15	265	10		2	amul	Lq4						useitem				ws-aura-effect	100	0	16	16	ws-reservation-efficiency	100	0	5	5	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lr1 weap	1				100	15	265	2		2	weap	Lr1						useitem				ws-orb-pierce	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lr2 weap	1				100	15	265	4		2	weap	Lr2						useitem				ws-orb-pierce	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lr3 weap	1				100	15	265	6		2	weap	Lr3						useitem				ws-orb-pierce	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lr4 weap	1				100	15	265	10		2	weap	Lr4						useitem				ws-orb-pierce	100	0	16	16	ws-orb-spell	100	0	5	5	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lr1 armo	1				100	15	265	2		2	armo	Lr1						useitem				regen	100	0	10	10	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lr2 armo	1				100	15	265	4		2	armo	Lr2						useitem				regen	100	0	40	40	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lr3 armo	1				100	15	265	6		2	armo	Lr3						useitem				regen	100	0	90	90	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lr4 armo	1				100	15	265	10		2	armo	Lr4						useitem				regen	100	0	160	160	regen-mana	100	0	25	25	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lr1 ring	1				100	15	265	2		2	ring	Lr1						useitem				ws-orb-speeds	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lr1 amul	1				100	15	265	2		2	amul	Lr1						useitem				ws-orb-speeds	100	0	1	1	ws-orb-level	100	0	2	2																																																																										0
+Workshop League Orb Lr2 ring	1				100	15	265	4		2	ring	Lr2						useitem				ws-orb-speeds	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lr2 amul	1				100	15	265	4		2	amul	Lr2						useitem				ws-orb-speeds	100	0	4	4	ws-orb-level	100	0	4	4																																																																										0
+Workshop League Orb Lr3 ring	1				100	15	265	6		2	ring	Lr3						useitem				ws-orb-speeds	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lr3 amul	1				100	15	265	6		2	amul	Lr3						useitem				ws-orb-speeds	100	0	9	9	ws-orb-level	100	0	6	6																																																																										0
+Workshop League Orb Lr4 ring	1				100	15	265	10		2	ring	Lr4						useitem				ws-orb-speeds	100	0	16	16	ws-orb-avoid	100	0	1	1	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Lr4 amul	1				100	15	265	10		2	amul	Lr4						useitem				ws-orb-speeds	100	0	16	16	ws-orb-avoid	100	0	1	1	ws-orb-level	100	0	10	10																																																																					0
+Workshop League Orb Upgrade Ln1	1				100					5	Ln1,qty=5							Ln2																																																																																							0
+Workshop League Orb Upgrade Ln2	1				100					5	Ln2,qty=5							Ln3																																																																																							0
+Workshop League Orb Upgrade Ln3	1				100					5	Ln3,qty=5							Ln4																																																																																							0
+Workshop League Orb Upgrade Lo1	1				100					5	Lo1,qty=5							Lo2																																																																																							0
+Workshop League Orb Upgrade Lo2	1				100					5	Lo2,qty=5							Lo3																																																																																							0
+Workshop League Orb Upgrade Lo3	1				100					5	Lo3,qty=5							Lo4																																																																																							0
+Workshop League Orb Upgrade Lp1	1				100					5	Lp1,qty=5							Lp2																																																																																							0
+Workshop League Orb Upgrade Lp2	1				100					5	Lp2,qty=5							Lp3																																																																																							0
+Workshop League Orb Upgrade Lp3	1				100					5	Lp3,qty=5							Lp4																																																																																							0
+Workshop League Orb Upgrade Lq1	1				100					5	Lq1,qty=5							Lq2																																																																																							0
+Workshop League Orb Upgrade Lq2	1				100					5	Lq2,qty=5							Lq3																																																																																							0
+Workshop League Orb Upgrade Lq3	1				100					5	Lq3,qty=5							Lq4																																																																																							0
+Workshop League Orb Upgrade Lr1	1				100					5	Lr1,qty=5							Lr2																																																																																							0
+Workshop League Orb Upgrade Lr2	1				100					5	Lr2,qty=5							Lr3																																																																																							0
+Workshop League Orb Upgrade Lr3	1				100					5	Lr3,qty=5							Lr4																																																																																							0

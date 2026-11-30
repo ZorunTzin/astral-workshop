@@ -1,0 +1,137 @@
+{
+  "type": "UnitDefinition",
+  "name": "sc2_sentry_core",
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/character/hit_react/vfx_AttackSuccess_Point_Dust.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/character/hit_react/vfx_AttackSuccess_Slash_Dust.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/torso.model"
+      },
+      {
+        "path": "data/hd/vfx/meshes/fx_mesh_polarDiscLump.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/skeleton/willowisp1.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/willowisp1/textures/willowisp_orm.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/FX_T_alphaRemap_tight_shockwave.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/mask/T_FX_radialGradient_Mask_soft_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/volumetric/T_FX_Vol_ChunkyCloud_Atlas_2x2.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/willowisp1_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/lightning_strike.json"
+      },
+      {
+        "path": "data/hd/overlays/common/lightning.json"
+      },
+      {
+        "path": "data/hd/overlays/sorceress/light_cast_1.json"
+      }
+    ],
+    "variantdata": [
+      {
+        "path": "data/hd/character/enemy/willowisp1/willowisp1_variant.json"
+      }
+    ],
+    "objecteffects": [
+      {
+        "path": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_objectFX.particles",
+        "dependency": ""
+      }
+    ],
+    "other": []
+  },
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 3301666762,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_vfx",
+      "id": 2535351568,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/character/enemy/willowisp1/vfx_willowisp1_neutral.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "native_energy_transform",
+          "position": {
+            "x": 0,
+            "y": 3,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.35,
+            "y": 0.35,
+            "z": 0.35
+          },
+          "inheritOnlyPosition": true
+        }
+      ]
+    }
+  ]
+}

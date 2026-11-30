@@ -29,7 +29,7 @@ struct Run {
   // Rare one-wave events: 3% champion / 1% elite per selection, never overwrite the positive slot.
   unsigned event=(random()>>8)%100;if(event<4){int slot=(goodSlot+1+3)%3;Mod m=event<3?Mod::ChampionWave:Mod::EliteWave;int t=event<3?3:4;if(!banned[int(m)])offers[slot]={m,t,1,reward(m,t)};}
   if(event==4&&!banned[int(Mod::LootGoblinWave)]){int slot=goodSlot>=0?goodSlot:0;offers[slot]={Mod::LootGoblinWave,4,1,reward(Mod::LootGoblinWave,4)};}
-  if(event>=5&&event<8&&!banned[int(Mod::LeagueWave)]){int slot=(goodSlot+1+3)%3;offers[slot]={Mod::LeagueWave,2,1+int((random()>>8)%3),reward(Mod::LeagueWave,2)};}
+  if(event>=5&&event<8&&!banned[int(Mod::LeagueWave)]){int slot=(goodSlot+1+3)%3;offers[slot]={Mod::LeagueWave,2,1+int((random()>>8)%5),reward(Mod::LeagueWave,2)};}
   ++epoch;
  }
  bool reroll(bool banish,unsigned expected){if(phase!=Phase::Choice||expected!=epoch||(banish?banishes:rerolls)<=0)return false;if(banish){for(auto o:offers)banned[int(o.mod)]=true;--banishes;}else --rerolls;roll();return true;}

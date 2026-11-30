@@ -150,3 +150,7 @@ colossal1		weapon_1hs_large_1		5		255		weapon_1hs_large_1		5		255	UA_barbarian1_
 colossal2		weapon_1hs_large_1		5		255		weapon_1hs_large_1		5		255	UA_barbarian2_gethit_hd_1	UA_Barbarian_death_hd_2	2	0					medium_walk_dirt_1		2	0	100															0
 colossal3		weapon_1hs_large_1		5		255		weapon_1hs_large_1		5		255	UA_barbarian3_gethit_hd_1	UA_Barbarian_death_hd_3	2	0					medium_walk_dirt_1		2	0	100															0
 ws_goblin_voice													ws_goblin_voice_sd1		0						ws_goblin_voice_sd1		5	0	25	ws_goblin_voice_sd1	150	ws_goblin_voice_sd1	ws_goblin_voice_sd1	ws_goblin_voice_sd1										0
+ws_sc2_pylon																																								0
+ws_sc2_warpgate																																								0
+ws_sc2_nexus																												ws_sc2_protoss_spawn												0
+ws_sc2_nyduscanal																												ws_sc2_nydus_spawn												0

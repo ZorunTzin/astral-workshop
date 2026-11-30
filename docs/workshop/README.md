@@ -294,3 +294,7 @@ Fixed Ancient skill selection after native mode initialization, corrected Madawc
 ## Version 0.12.11 — original Madawc skill and kill timing
 
 Madawc uses original Double Throw with equipped throwing axes and two attack events. Talic receives melee equipment and the original animated-path policy. Rage confirms kills after native HP subtraction, and rock collisions cannot recursively trigger their own on-striking rain.
+
+## Neue Monster-Modelle
+
+Der erprobte SC2/D2R-Importweg, Root-/Facing-Fix, gemeinsame Klauenanimation und Cache-Integration sind in [MODEL-IMPORT.md](MODEL-IMPORT.md) dokumentiert. Die erhaltenen Skripte liegen unter `src/workshop/model_import/`.

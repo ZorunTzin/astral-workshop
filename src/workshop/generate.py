@@ -285,7 +285,8 @@ install_buff_hud(root)
 from internal_skill_desc import install as install_internal_skill_desc
 install_internal_skill_desc(root)
 # Compile tooltips/property bindings after the final linker IDs are assigned.
-export(root,nodes)
+from tree_expansion_data import install as install_tree_expansion
+
 
 from combat.barbarian_icons import install as install_barbarian_icons
 install_barbarian_icons(root)
@@ -373,3 +374,12 @@ trial_loot_balance(root)
 # Bind runtime TC/skill/missile IDs after the final table mutation.
 from mythicals.poe_data import finalize as finalize_poe_mythicals
 finalize_poe_mythicals(root)
+
+from nov30_updates import install as install_nov30
+install_nov30(root)
+
+# Final bindings reflect all appended player skills.
+install_tree_expansion(root)
+from advanced_stats_tree import install as install_advanced_tree
+install_advanced_tree(root)
+export(root,[])

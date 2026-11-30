@@ -13,7 +13,7 @@ def install(root):
   for i,code in enumerate(CODES,1):
    original=next(r for r in rows if r['code']=='Wa'+str(i))
    original.update(invwidth='1',invheight='1',AdvancedStashStackable='0',AkaraMin='0',AkaraMax='0',PermStoreItem='0')
-   fresh=original.copy();fresh.update(code=code,normcode=code,ubercode=code,ultracode=code,namestr='Wa'+str(i),compactsave='1',AdvancedStashStackable='1',UICatOverride='wtor',AkaraMin='1',AkaraMax='1',PermStoreItem='1',NightmareUpgrade=code,HellUpgrade=code)
+   fresh=original.copy();fresh.update(code=code,normcode=code,ubercode=code,ultracode=code,namestr='Wa'+str(i),compactsave='1',AdvancedStashStackable='1',UICatOverride='wtor',AkaraMin='0',AkaraMax='0',PermStoreItem='0',NightmareUpgrade=code,HellUpgrade=code)
    old=next((r for r in rows if r['code']==code),None)
    if old is None:rows.append(fresh)
    else:old.update(fresh)

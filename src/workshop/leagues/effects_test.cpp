@@ -24,5 +24,7 @@ int main(){
  hit=1;std::memcpy(packet+4,&hit,2);LeagueEffects::Hit(game,&player,&enemy,packet);assert(LeagueEffects::Queue.empty());
  spell.cls=LeagueCraft::WeaponMissiles[0];assert(LeagueEffects::Weapon(&player));LeagueEffects::Before(game,&player,&enemy,packet);assert(Barbarian::ReadDamage(packet,0x18)==116);
  Amazon::CurrentHitMissile=nullptr;LeagueEffects::Hit(game,&player,&enemy,packet);assert(!LeagueEffects::Queue.empty());Frame(1);LeagueEffects::Frame(game);assert(LeagueEffects::Queue.empty()&&impacts==1);
+ player.stats[LeagueCraft::AvoidStat]=100;damage=100;for(int off:{0x18,0x20,0x24,0x2c,0x30,0x34,0x38,0x134})std::memcpy(packet+off,&damage,4);
+ LeagueEffects::Before(game,&enemy,&player,packet);assert(Barbarian::ReadDamage(packet,0x134)==0);player.stats[LeagueCraft::AvoidStat]=0;
  puts("PASS: League universal spell channels; melee/ranged classification; successful-only deferred Trinity Nova; 100% weapon damage per element; recursion guard, no duplicate frame impact and session cleanup.");
 }

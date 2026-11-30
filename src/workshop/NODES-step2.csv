@@ -1,4 +1,4 @@
-region;path;slot;name;property;parameter;minimum;maximum;description;Knoten 2;Knoten 3;Knoten 4;Knoten 5 mit Bonus
+﻿region;path;slot;name;property;parameter;minimum;maximum;description;Knoten 2;Knoten 3;Knoten 4;Knoten 5 mit Bonus
 Origins;1;Inner;Ember;all-stats;;3;3;All attributes;+1 to Bow and Crossbow skills (Amazon);+1 to Passive and Magic skills (Amazon);+1 to Javelin and Spear skills (Amazon);+1 to all Amazon skills
 Origins;1;Outer;Bloodstone;all-stats;;3;3;All attributes;+37 Life;+37 Life;+37 Life;+75 Life / +20 Replenish Life
 Origins;1;Side;Fleetfoot;all-stats;;3;3;All attributes;+12 Run/walk %;+12 Run/walk %;+12 Run/walk %;+25 Run/walk % / +10% faster hit recovery
@@ -8,7 +8,7 @@ Origins;2;Outer;Deep Well;all-stats;;3;3;All attributes;+37 Mana;+37 Mana;+37 Ma
 Origins;2;Side;Quickening;all-stats;;3;3;All attributes;+12 Run/walk %;+12 Run/walk %;+12 Run/walk %;+25 Run/walk % / +10% faster hit recovery
 Origins;2;Keystone;Inner Choir;aura;Meditation;3;3;Mana for Meditation;;;;
 Origins;3;Inner;Ward;all-stats;;3;3;All attributes;+1% maximum fire resistance;+1% maximum cold resistance;+1% maximum lightning resistance;+1% maximum poison resistance / +1% all maximum resistances
-Origins;3;Outer;Prism;all-stats;;3;3;All attributes;+10 All resists;+10 All resists;+10 All resists;+21 All resists / +1% maximum all resistances
+Origins;3;Outer;Prism;all-stats;;3;3;All attributes;+7 All resists;+7 All resists;+7 All resists;+14 All resists / +1% maximum all resistances
 Origins;3;Side;Wayfarer;all-stats;;3;3;All attributes;+12 Run/walk %;+12 Run/walk %;+12 Run/walk %;+25 Run/walk % / +10% faster hit recovery
 Origins;3;Keystone;Rift Walker;oskill;Teleport;1;1;Resists for Teleport;;;;
 Arms;1;Inner;Steel;all-stats;;3;3;All attributes;+15 Maximum weapon damage;+15 Maximum weapon damage;+15 Maximum weapon damage;+30 Maximum weapon damage / 25% chance to cast level 1 Bash on attack
@@ -73,7 +73,7 @@ Occult;3;Side;Grave Lore;all-stats;;3;3;All attributes;+10 Energy;+10 Energy;+10
 Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic damage for +2 magic skills;;;;
 Legion;1;Inner;Sentry;all-stats;;3;3;All attributes;+1 to Combat skills (Barbarian);+1 to Masteries and Throwing skills (Barbarian);+1 to Warcries skills (Barbarian);+1 to all Barbarian skills
 Legion;1;Outer;Watchtower;all-stats;;3;3;All attributes;+750 Missile defense;+750 Missile defense;+750 Missile defense;+1500 Missile defense / +15% faster block rate
-Legion;1;Side;Warden;all-stats;;3;3;All attributes;+12% to Lightning Resistances;+12% to Fire Resistances;+12% to Cold Resistances;+12% to All Resistances / +1% to maximum All Resistances
+Legion;1;Side;Warden;all-stats;;3;3;All attributes;+15% to Lightning Resistances;+15% to Fire Resistances;+15% to Cold Resistances;+15% to All Resistances / +1% to maximum All Resistances
 Legion;1;Keystone;Machinist;extra_traps;0;2;2;Missile defense for +1 trap;;;;
 Legion;2;Inner;Pack;all-stats;;3;3;All attributes;+1 to Summoning skills (Druid);+1 to Shape Shifting skills (Druid);+1 to Elemental skills (Druid);+1 to all Druid skills
 Legion;2;Outer;Great Hunt;all-stats;;3;3;All attributes;+5 Maximum life %;+5 Maximum life %;+5 Maximum life %;+10 Maximum life % / +5% all resistances
@@ -81,7 +81,7 @@ Legion;2;Side;Trail;all-stats;;3;3;All attributes;5% Maximum mana;5% Maximum man
 Legion;2;Keystone;Ravenlord;ws-minion-limit;0;2;2;Maximum life for +1 summon per supported family;;;;
 Legion;3;Inner;Crypt;all-stats;;3;3;All attributes;+1 to Summoning skills (Druid);+1 to Shape Shifting skills (Druid);+1 to Elemental skills (Druid);+1 to all Druid skills
 Legion;3;Outer;Tomb;all-stats;;3;3;All attributes;+500 Attack Rating;+500 Attack Rating;+500 Attack Rating;+1000 Attack Rating / 20% Increased attack speed
-Legion;3;Side;Exorcist;all-stats;;3;3;All attributes;37% Damage to undead;37% Damage to undead;37% Damage to undead;75% Damage to undead / +15 Life after each kill
+Legion;3;Side;Undead Bane;all-stats;;3;3;All attributes;37% Damage to undead;37% Damage to undead;37% Damage to undead;75% Damage to undead / +15 Life after each kill
 Legion;3;Keystone;Legionnaire;aura;Might;4;4;Accuracy for Might aura;;;;
 Arcana;1;Inner;Flow;all-stats;;3;3;All attributes;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+60 Lightning damage to attacks / 10% chance to cast level 8 Chain Lightning on striking
 Arcana;1;Outer;Wellspring;all-stats;;3;3;All attributes;+30 Mana regen %;+30 Mana regen %;+30 Mana regen %;+60 Mana regen % / +25 maximum mana
@@ -111,3 +111,27 @@ Legion;4;Heart;Broodheart;all-stats;;3;3;All attributes;+15 Minion maximum life 
 Legion;4;Fury;Pack Fury;all-stats;;3;3;All attributes;+15 Minion damage %;+15 Minion damage %;+15 Minion damage %;+30 Minion damage % / +10% minion attack and movement speed
 Legion;4;Rush;Wild Rush;all-stats;;3;3;All attributes;+10 Minion movement and attack speed %;+10 Minion movement and attack speed %;+10 Minion movement and attack speed %;+20 Minion movement and attack speed % / +20% minion maximum life
 Legion;4;Swarm;Swarm;all-stats;;3;3;All attributes;+10% minion damage / +10% minion maximum life;+10% minion damage / +10% minion maximum life;+10% minion damage / +10% minion maximum life;+1 Maximum summons per supported family / +25% minion maximum life
+Concord;1;Inner;Harmonics;all-stats;;3;3;Harmonics;3% Aura effect;3% Aura effect;3% Aura effect;6% Aura effect / +2% to maximum Magic Resistances
+Concord;1;Outer;Attunement;all-stats;;3;3;Attunement;3% Reservation efficiency;3% Reservation efficiency;3% Reservation efficiency;6% Reservation efficiency / +50 Mana
+Concord;1;Side;Reservoir;all-stats;;3;3;Reservoir;5% Maximum mana;5% Maximum mana;5% Maximum mana;10% Maximum mana / 25% Regenerate Mana
+Concord;1;Keystone;Resonance;ws-aura-effect;0;25;25;Resonance;;;;
+Concord;2;Inner;Trapcraft;all-stats;;3;3;Machinist;+8% Trap damage;+8% Trap damage;+8% Trap damage;+16% Trap damage / +1 Maximum Traps
+Concord;2;Outer;Weaponcraft;all-stats;;3;3;Weaponcraft;15% Enhanced damage;15% Enhanced damage;15% Enhanced damage;30% Enhanced damage / 5% Deadly strike
+Concord;2;Side;Precision;all-stats;;3;3;Precision;5% Dexterity;5% Dexterity;5% Dexterity;10% Dexterity / 5% chance to avoid damage
+Concord;2;Keystone;Expose Weakness;oskill;Cobra Strike;1;1;Expose Weakness;;;;
+Concord;3;Inner;Barbed Edge;all-stats;;3;3;Barbed Edge;4% chance to Impale;4% chance to Impale;4% chance to Impale;8% chance to Impale / 20% Enhanced damage
+Concord;3;Outer;Bloodletting;all-stats;;3;3;Bloodletting;4% chance to cause Bleeding;4% chance to cause Bleeding;4% chance to cause Bleeding;8% chance to cause Bleeding / +5 Life after each kill
+Concord;3;Side;Hemorrhage;all-stats;;3;3;Hemorrhage;+8% Bleed damage;+8% Bleed damage;+8% Bleed damage;+16% Bleed damage / +25% Bleed duration
+Concord;3;Keystone;Skewer;ws-impale;0;50;50;Skewer;;;;
+Ascendance;1;Inner;Aftershock;all-stats;;3;3;Aftershock;+5% Melee splash damage;+5% Melee splash damage;+5% Melee splash damage;+10% Melee splash damage / +3 Life on hit
+Ascendance;1;Outer;Might;all-stats;;3;3;Might;5% Strength;5% Strength;5% Strength;10% Strength / 5% Chance of crushing blow
+Ascendance;1;Side;Wide Arc;all-stats;;3;3;Wide Arc;+0.5 yards Melee splash radius;+0.5 yards Melee splash radius;+0.5 yards Melee splash radius;+0.5 yards Melee splash radius / +10% Melee splash damage
+Ascendance;1;Keystone;Shockwave;ws-tree;5;50;50;Shockwave;;;;
+Ascendance;2;Inner;Demonbane;all-stats;;3;3;Demonbane;37% Damage to demons;37% Damage to demons;37% Damage to demons;75% Damage to demons / +5 Life after each kill
+Ascendance;2;Outer;Deflection;all-stats;;3;3;Bastion;7% Increased chance of blocking;7% Increased chance of blocking;7% Increased chance of blocking;15% Increased chance of blocking / +10 Magic damage reduced
+Ascendance;2;Side;Constitution;all-stats;;3;3;Vigor;5% Vitality;5% Vitality;5% Vitality;10% Vitality / +50 Life
+Ascendance;2;Keystone;Exorcist;dmg-demon;0;150;150;Exorcist;;;;
+Ascendance;3;Inner;Recovery;all-stats;;3;3;Recovery;+5% Cooldown recovery rate;+5% Cooldown recovery rate;+5% Cooldown recovery rate;+10% Cooldown recovery rate / 10% Faster cast rate
+Ascendance;3;Outer;Insight;all-stats;;3;3;Insight;5% Energy;5% Energy;5% Energy;10% Energy / 5% Maximum mana
+Ascendance;3;Side;Spellcraft;all-stats;;3;3;Spellcraft;5% Spell damage;5% Spell damage;5% Spell damage;10% Spell damage / +50 Mana
+Ascendance;3;Keystone;Tempo;ws-tree;0;20;20;Tempo;;;;

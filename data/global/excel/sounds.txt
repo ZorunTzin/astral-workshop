@@ -12031,3 +12031,5 @@ ws_goblin_voice_hd3	12028		vo/eax/boss-dialog_hd	workshop/goblins/voice3.flac	1	
 ws_goblin_voice_hd4	12029		vo/eax/boss-dialog_hd	workshop/goblins/voice4.flac	1	0	0	0	0	210	210	94	104	0	0	0	0	0	1	0	0	0	4	15	90	255	1	0	1	1	0	-1	-1	-1	0	0	
 ws_goblin_voice_hd5	12030		vo/eax/boss-dialog_hd	workshop/goblins/voice5.flac	1	0	0	0	0	210	210	94	104	0	0	0	0	0	1	0	0	0	4	15	90	255	1	0	1	1	0	-1	-1	-1	0	0	
 ws_goblin_voice_hd6	12031		vo/eax/boss-dialog_hd	workshop/goblins/voice6.flac	1	0	0	0	0	210	210	94	104	0	0	0	0	0	1	0	0	0	4	15	90	255	1	0	1	1	0	-1	-1	-1	0	0	
+ws_sc2_nydus_spawn	12032		sfx/act-boss_hd	workshop/sc2/nydus_spawn.flac	1	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	1	0	120	25	0	0	1	0	0	-1	-1	-1	1	0	
+ws_sc2_protoss_spawn	12033		sfx/act-boss_hd	workshop/sc2/protoss_spawn.flac	1	0	0	0	0	220	220	100	100	0	0	0	0	0	0	0	0	0	1	0	120	25	0	0	1	0	0	-1	-1	-1	1	0	

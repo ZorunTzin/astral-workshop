@@ -220,7 +220,7 @@ def install(root):
   for field in [k for k in corpse if k.startswith('TC')]:
    saved='Ws Mythical Test Original '+field
    oldtc=next((r for r in tcs if r['Treasure Class']==saved),None)
-   if corpse[field]!='Ws Mythical Test Corpsefire' and corpse[field]:
+   if corpse[field] not in ('Ws Mythical Test Corpsefire','Ws SC2 Mythical Test Corpsefire') and corpse[field]:
     tc(saved,1,0,[(corpse[field],1)])
     oldtc=next(r for r in tcs if r['Treasure Class']==saved)
    if test_on and oldtc:corpse[field]='Ws Mythical Test Corpsefire'
@@ -267,6 +267,8 @@ def install(root):
  poe(root)
  from mythicals.presentation import install as presentation
  presentation(root)
+ from mythicals.sc2_data import install as sc2
+ sc2(root)
  print('Mythicals:',len(ACTIVE),'variants; 0.05% base Trial loot roll; native stats, procs and imported visuals.')
 
 def install_art(root,assets):

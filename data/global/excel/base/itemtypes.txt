@@ -214,3 +214,7 @@ Mythical Doryani's Prototype - Fire	ym88	tors	myth	1	1	tors	tors			0	0	0	0		1	0	
 Mythical Doryani's Prototype - Cold	ym89	tors	myth	1	1	tors	tors			0	0	0	0		1	0	0	3	25	4	40	6	0	0			0							armo	0	armor	r_arm		
 Mythical Doryani's Prototype - Lightning	ym90	tors	myth	1	1	tors	tors			0	0	0	0		1	0	0	3	25	4	40	6	0	0			0							armo	0	armor	r_arm		
 Mythical Doryani's Prototype - Poison	ym91	tors	myth	1	1	tors	tors			0	0	0	0		1	0	0	3	25	4	40	6	0	0			0							armo	0	armor	r_arm		
+Psionic Blade	ym92	swor	myth	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	0			0							weap	0	sword	r_mel		
+Shield of Aiur	ym93	shie	myth	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	3	40	4	0	0			0							armo	0	shlds	r_off		
+The Overmind	ym94	shie	myth	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	3	40	4	0	0			0							armo	0	shlds	r_off		
+Kerrigan's Claw	ym95	swor	myth	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	0			0							weap	0	sword	r_mel		

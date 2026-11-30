@@ -57,7 +57,7 @@ def install(root):
   for sid in (256,266,275):
    r=replace(sid,old[47] if sid!=275 else old[275])
    r.update(srvstfunc='',srvdofunc='18' if sid==275 else '1',cltstfunc='',cltdofunc='',srvmissile='',srvmissilea='',cltmissile='',cltmissilea='',anim='SC',seqtrans='SC',seqnum='',range='none',TargetableOnly='',TgtPlaceCheck='',SearchEnemyXY='',SearchOpenXY='',aurastate='',auratargetstate='',progressive='',finishing='1' if sid==275 else '',mana='15' if sid==275 else '8',lvlmana='0',minmana='1',startmana='0',localdelay='250' if sid==275 else '0',globaldelay='0',SrcDam='0')
-   if sid==275:r.update(prgchargestocast='0',prgchargesconsumed='1')
+   if sid==275:r.update(warp='',Kick='',SearchEnemyNear='',AttackNoMana='',stsuccessonly='',tgtoverlay='',finishing='',prgchargestocast='',prgchargesconsumed='',weapsel='0',ItemCheckStart='')
   spawnids={}
   for sid,source in ((256,'shock field in air'),(266,'blade fury')):
    # Native cast creates a harmless target marker; runtime places the sentry there.
@@ -113,7 +113,7 @@ def install(root):
    257:('Reserved buff. Continuously leaves stacking spikes, even while standing still, for 3 seconds. Each patch hits once per second.', [('Weapon damage per pulse: %d%%','25+5*lvl'),('Attack rating: +%d%%','100+10*lvl'),('Patch radius: %d yards','2')]),
    277:('Reserved buff. Fires blades at nearby enemies once per second. Hits can trigger effects.', [('Weapon damage per blade: %d%%','30+5*lvl'),('Attack rating: +%d%%','100+10*lvl'),('Targets per volley: %d','min(8,3+lvl/10)'),('Radius: %d yards','8')]),
    265:('Passive. Successful hits critically strike enemies at full life.', [('Critical damage bonus: +%d%%','10+lvl')]),
-   256:('Every 3 seconds, pulls nearby enemies inward and curses them with slow. Boss movement may resist the pull.', [('Slow: %d%%','min(60,20+lvl)'),('Radius: %d yards','6'),('Duration: %d seconds','8'),('Maximum traps: %d','5'),('Mana cost: %d','8')]),
+   256:('Every 3 seconds, pulls nearby enemies inward. Affected enemies are slowed and take increased damage. Boss movement may resist the pull.', [('Slow: %d%%','min(60,20+lvl)'),('Radius: %d yards','6+lvl/3'),('Duration: %d seconds','8+lvl'),('Maximum traps: %d','5'),('Mana cost: %d','8'),('Enemies take +%d%% damage','10+lvl')]),
    266:('Sentry fires eight times per second. Successful shots can trigger on-hit effects.', [('Weapon damage per shot: %d%%','10+lvl'),('Attack rating: +%d%%','100+10*lvl'),('Shots per sentry: %d','80'),('Maximum sentries: %d','5'),('Mana cost: %d','8')]),
    275:('Finishing move. Short-lived shadows strike enemies with 2-yard splash. Shadows may strike the same enemy repeatedly.', [('Weapon damage per hit: %d%%','clc4'),('Attack rating: +%d%%','200+20*lvl'),('Number of shadow strikes: %d','10+lvl/5'),('Cooldown: %d seconds','10'),('Mana cost: %d','15')])}
   for sid,(description,lines) in definitions.items():

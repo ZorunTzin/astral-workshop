@@ -20,7 +20,7 @@ inline int Match(void* game,void* inv,void* recipe,int index,void* results,void*
   auto data=*reinterpret_cast<unsigned char**>(static_cast<unsigned char*>(item)+0x10);
   if(!data||data[0x55]!=3)continue;
   unsigned code=affixCode(item);bool orb=false;
-  for(char m='n';m<='p';++m)for(char t='1';t<='4';++t)if(code==Items::MakeItemCode('L',m,t))orb=true;
+  for(char m='n';m<='r';++m)for(char t='1';t<='4';++t)if(code==Items::MakeItemCode('L',m,t))orb=true;
   if(orb)++orbs;else{target=item;++equipment;}
  }
  if(orbs!=1||equipment!=1||!target)return 0;

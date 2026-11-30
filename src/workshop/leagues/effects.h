@@ -9,6 +9,10 @@ inline bool Weapon(void* attacker){
  return skill==0||skill==1||skill==2||std::find(std::begin(LeagueCraft::WeaponSkills),std::end(LeagueCraft::WeaponSkills),skill)!=std::end(LeagueCraft::WeaponSkills);
 }
 inline void Before(void* game,void* attacker,void* defender,void* packet){
+ if(!Depth&&packet&&Curses::Player(defender)&&GuardianCombat::Hostile(game,attacker)){
+  int chance=std::clamp(Ramp::GetUnit(defender,LeagueCraft::AvoidStat,0),0,100);
+  if(chance&&SetSelectors::Draw(100)<unsigned(chance))AuraFeatures::ScaleResolvedDamage(packet,0,100);
+ }
  if(Depth||!packet||!Curses::Player(attacker)||!GuardianCombat::Hostile(game,defender)||Weapon(attacker))return;
  int bonus=std::max(0,Ramp::GetUnit(attacker,LeagueCraft::SpellStat,0));
  if(bonus)AuraFeatures::ScaleResolvedDamage(packet,100+bonus,100);

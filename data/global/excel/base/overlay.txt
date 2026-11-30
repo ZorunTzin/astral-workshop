@@ -349,3 +349,4 @@ wsgoblinglow5	345	wsgoblinglow5	0	20	common	1	1	0	0	0	0	0	0	16	0	3	0	0	255	255	2
 wsgoblinglow6	346	wsgoblinglow6	0	20	common	1	1	0	0	0	0	0	0	16	0	3	0	0	255	255	255	1	0			
 wsgoblinglow7	347	wsgoblinglow7	0	20	common	1	1	0	0	0	0	0	0	16	0	3	0	0	255	255	255	1	0			
 wsgoblinglow8	348	wsgoblinglow8	0	20	common	1	1	0	0	0	0	0	0	16	0	3	0	0	255	255	255	1	0			
+workshop_sc_guardian_shield	349	workshop_sc_guardian_shield	0	20	common	1	1	0	0	0	0	0	0	16	0	3	0	0	255	255	255	1	0			

@@ -17,7 +17,7 @@ for folder in ('data/global/excel','data/global/excel/base'):
  types={r['Code']:r for r in rows('itemtypes')}
  misc={r['code']:r for r in rows('misc')}
  for code in meta['sealCodes']:
-  r=misc['Wt'+code[-1]];assert r['cost']=='1' and r['AkaraMin']==r['AkaraMax']==r['PermStoreItem']=='1'
+  r=misc['Wt'+code[-1]];assert r['cost']=='1' and r['AkaraMin']==r['AkaraMax']==r['PermStoreItem']=='0'
   assert r['spawnable']=='1', f'{code}: excluded from NPC item cache'
   assert types[r['type']]['StorePage']=='misc' and types[r['type']]['Normal']=='1'
   assert r['useable']=='0' and r['quest']=='' and r['stackable']=='0'

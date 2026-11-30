@@ -44,7 +44,7 @@ inline int Cost(unsigned index,int level,int efficiency=0) {
     // 150/100 applies the new +50% cost without rounding tier coefficients.
     // Feast has its own explicit 15 + 3/level cost, outside the Paladin surcharge.
     const bool sorceressForm=aura.skill==36||aura.skill==39||aura.skill==43;
-    const int factor=sorceressForm?75:(aura.skill==221||aura.skill==224||aura.skill==239||aura.skill==8||aura.skill==17||aura.skill==18||aura.skill==28||aura.skill==131||aura.skill==263||aura.skill==278||aura.skill==276||aura.skill==257||aura.skill==277)?100:150;
+    const int factor=sorceressForm?75:(aura.skill==221||aura.skill==224||aura.skill==239||aura.skill==8||aura.skill==17||aura.skill==18||aura.skill==28||aura.skill==131)?100:150;
     return std::max(1,raw*factor/(100+std::clamp(efficiency,0,10000)));
 }
 inline int Total(const Player& player){int n=0;for(int cost:player.costs)n+=cost;return n;}
@@ -66,6 +66,7 @@ inline int Level(void* game,void* unit,unsigned index) {
     return std::max(0,Curses::EvalCalc4(game,unit,Definitions[index].levelHelper,1,0));
 }
 inline unsigned Delay(void* game,void* unit,unsigned index,int level) {
+    if(Definitions[index].skill==258||Definitions[index].skill==267)return 50;
     void* row=Curses::Record(Ramp::Version(game),Definitions[index].skill);
     if(!row)return 50;
     const int formula=*reinterpret_cast<int*>(static_cast<unsigned char*>(row)+0x180);
@@ -121,7 +122,7 @@ inline void SyncReservation(void* game,void* unit,const Player& player) {
 }
 inline int Pulse(void* game,void* unit,unsigned index,int level) {
     if(FeaturePulse&&FeaturePulse(game,unit,index,level))return 1;
-    const int result=Native[index](game,unit,Definitions[index].skill,level);
+    const int result=(Definitions[index].function==18?OriginalBuff:Native[index])(game,unit,Definitions[index].skill,level);
     if(AfterNativePulse)AfterNativePulse(game,unit,index,level);
     return result;
 }
@@ -156,7 +157,7 @@ inline int __fastcall Toggle(void* game,void* unit,int skill,int level) {
     const int index=Index(skill);
     if(index<0)return OriginalBuff(game,unit,skill,level);
     if(PassiveOrSummon(skill))return 0;
-    if(!Curses::Player(unit)||ItemCall)return Native[index](game,unit,skill,level);
+    if(!Curses::Player(unit)||ItemCall)return (Definitions[index].function==18?OriginalBuff:Native[index])(game,unit,skill,level);
     Player* player=Track(game,unit);
     if(!player)return 0;
     Refresh(game,unit,*player);

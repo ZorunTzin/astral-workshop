@@ -1695,6 +1695,118 @@
             "itemCode": "Lp4",
             "enabled": false
           }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb30",
+          "fields": {
+            "rect": {
+              "x": 350,
+              "y": 498,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lq1",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb31",
+          "fields": {
+            "rect": {
+              "x": 650,
+              "y": 498,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lq2",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb32",
+          "fields": {
+            "rect": {
+              "x": 950,
+              "y": 498,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lq3",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb33",
+          "fields": {
+            "rect": {
+              "x": 1250,
+              "y": 498,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lq4",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb40",
+          "fields": {
+            "rect": {
+              "x": 350,
+              "y": 618,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lr1",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb41",
+          "fields": {
+            "rect": {
+              "x": 650,
+              "y": 618,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lr2",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb42",
+          "fields": {
+            "rect": {
+              "x": 950,
+              "y": 618,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lr3",
+            "enabled": false
+          }
+        },
+        {
+          "type": "AdvancedStashSlotWidget",
+          "name": "LeagueOrb43",
+          "fields": {
+            "rect": {
+              "x": 1250,
+              "y": 618,
+              "width": 98,
+              "height": 98
+            },
+            "itemCode": "Lr4",
+            "enabled": false
+          }
         }
       ]
     },

@@ -3,6 +3,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "tree_stats.h"
 // All runtime records use game/session + unit IDs, never retained unit pointers.
 // Item chances reuse two audited obsolete stat IDs; mastery effects share the same engine.
 namespace Barbarian {
@@ -149,8 +150,8 @@ inline void Hit(void* game,void* attacker,void* defender,void* packet){
     const int jabLevel=(skill==10&&Curses::Player(attacker)&&!Curses::ProcDepth&&!(ReadDamage(packet,0)&2))?(TestLevel?TestLevel(game,attacker,10):Curses::EvalCalc4(game,attacker,JabLevelSkill,1,0)):0;
     const bool bleed=Roll(CombinedChance(Chance(bleedLevel)+(jabLevel>0?std::min(100,9+jabLevel):0),itemBleed)),impale=Roll(CombinedChance(Chance(impaleLevel),itemImpale));
     if(!bleed&&!impale)return;if(!t)t=Track(defender,now);if(!t)return;
-    if(bleed){const int rate=int(std::min<std::int64_t>(std::int64_t{base}*70/100,0x1fffffff));
-        if(t->bleedUntil<now||rate>=t->bleed){t->owner=Id(owner);t->bleed=rate;t->bleedUntil=now+125;t->nextBleed=now+25;}}
+    if(bleed){const int rate=int(std::min<std::int64_t>(std::int64_t{base}*70*(100+std::int64_t(TreeStats::Value(owner,TreeStats::Bleed)))/10000,0x1fffffff));
+        if(t->bleedUntil<now||rate>=t->bleed){t->owner=Id(owner);t->bleed=rate;t->bleedUntil=now+TreeStats::Increase(125,TreeStats::Value(owner,TreeStats::BleedDuration));t->nextBleed=now+25;}}
     if(impale){Impale* slot=nullptr;for(auto& i:t->impales)if(!i.hits||i.until<now){slot=&i;break;}
         if(!slot)slot=&*std::min_element(t->impales.begin(),t->impales.end(),[](const auto& a,const auto& b){return a.until<b.until;});
         *slot={std::max(1,base/10),now+200,5};}
@@ -207,7 +208,7 @@ inline bool StartStomp(void* game,void* caster,int level){
     if(!cooldown)for(auto& c:StompCooldowns)if(c.id==0xffffffffU){cooldown=&c;break;}
     const auto now=Ramp::Frame(game);if(!cooldown||(cooldown->id==Id(caster)&&now<cooldown->next))return false;
     for(auto& burst:Stomps)if(burst.id==0xffffffffU){
-        burst={Id(caster),static_cast<unsigned*>(caster)[0],static_cast<unsigned*>(caster)[1],Ramp::Frame(game),std::clamp(level,1,1000),StompCount(level)};*cooldown={Id(caster),now+125};return true;
+        burst={Id(caster),static_cast<unsigned*>(caster)[0],static_cast<unsigned*>(caster)[1],Ramp::Frame(game),std::clamp(level,1,1000),StompCount(level)};*cooldown={Id(caster),now+unsigned(TreeStats::Duration(caster,125))};return true;
     }
     return false;
 }
@@ -308,7 +309,9 @@ inline void After(void* game,void* attacker,void* defender,void* packet){
         return;
     }
 }
+inline int (*ScaleBleed)(void*,int)=nullptr;
 inline void BleedTick(void* game,void* owner,void* target,int fixed){
+    if(ScaleBleed)fixed=ScaleBleed(target,fixed);
     if(!Pulse::OriginalCreate||!Curses::NativeMissileHit||fixed<1)return;
     const int old=Ramp::GetUnit(owner,AuraBuffs::ChargeStat,0);
     const int amount=std::clamp((fixed+255)/256,1,10000000);

@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include "damage_watch.h"
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -24,6 +25,7 @@ inline SetFn Set = nullptr;
 inline SkillFn Skill = nullptr;
 inline HitFn OriginalHit = nullptr;
 inline RegenFn OriginalRegen = nullptr;
+inline bool (*BlockRegen)(void*, void*) = nullptr;
 inline UnitGetFn GetUnit = nullptr;
 inline UnitSetFn SetUnit = nullptr;
 inline ExpireFn SetExpiry = nullptr;
@@ -212,7 +214,16 @@ inline void __fastcall OnRegen(void* game, void* unit, int a, int b) noexcept {
         BeforeRegen(game);
     else
         TimedTick(game, unit);
+    // Burn, poison and Open Wounds subtract HP here, outside direct-hit immunity.
+    // Replace this consumed event with exactly one successor so release is immediate
+    // without stopping the regen chain or duplicating it.
+    if (game && unit && BlockRegen && BlockRegen(game, unit) && Schedule) {
+        Schedule(game, unit, 3, static_cast<int>(Frame(game) + 1), a, b, 0);
+        return;
+    }
+    auto watch=DamageWatch::Begin?DamageWatch::Begin(game,unit,nullptr,true):DamageWatch::Observation{};
     OriginalRegen(game, unit, a, b);
+    if(DamageWatch::End)DamageWatch::End(game,unit,watch);
     // Native regeneration schedules its own successor. Adding another here
     // doubles that event chain every frame: runaway healing and server stalls.
     // Timed curses already advance independently in the server-frame pump.
