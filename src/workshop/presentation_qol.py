@@ -39,6 +39,8 @@ def install(root):
     if lang not in ('Key','id') and isinstance(value,str) and re.search('reimagined',value,re.I):
      r[lang]=re.sub(r'reimagined(?:[ -]?workshop)?','Astral Workshop',value,flags=re.I);changed=True
   if changed:p.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf8');assets.append(p.relative_to(root).as_posix())
+ from branding import install as brand
+ assets += brand(root)
  from integration.prepare import install as refresh_manifest
  refresh_manifest(root,pickup_only=True)
  manifest=root/'workshop/combat/assets.json';a=json.loads(manifest.read_text());manifest.write_text(json.dumps(list(dict.fromkeys(a+assets)),indent=2))

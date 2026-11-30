@@ -56,3 +56,7 @@ The multiplier scales MonDen, MonDen(N) and MonDen(H) in both levels.txt variant
 The updater retains checksum-verified originals under the mod's .astral-density directory. It accepts only the exact selected transformation during integrity checks, so density does not trigger repeat downloads. Switching factors never compounds; x1 restores the original bytes. New releases replace the baseline before applying the selected factor. Invalid settings default to x1; malformed tables and density values above 10000 are rejected before launch.
 
 Validation: 63 updater/settings/density checks, including the current two game tables at every factor, plus Windows launcher and installer builds. Actual in-game population counts have not been manually measured.
+
+## Launcher 0.3.1 — Astral Workshop branding
+
+Game settings use the Astral Workshop name. Install the latest setup executable to update the launcher itself. Existing preferences, mod folders and save paths remain compatible.

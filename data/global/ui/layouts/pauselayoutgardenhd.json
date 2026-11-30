@@ -89,14 +89,25 @@
           }
         },
         {
-          "type": "ImageWidget",
-          "name": "ReimaginedText",
+          "type": "TextBoxWidget",
+          "name": "AstralWorkshopText",
           "fields": {
             "rect": {
               "x": -239,
-              "y": 555
+              "y": 555,
+              "width": 478,
+              "height": 90
             },
-            "filename": "LogoAnimation/ReimaginedText"
+            "text": "Astral Workshop",
+            "style": {
+              "alignment": {
+                "h": "center",
+                "v": "center"
+              },
+              "pointSize": 40,
+              "fontColor": "$FontColorGold",
+              "dropShadow": "$DefaultDropShadow"
+            }
           }
         },
         {
