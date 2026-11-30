@@ -151,9 +151,10 @@ def install(root):
  ids,objects,dark,rift=bindings[0]
  cpp=lambda x:json.dumps(x).replace('[','{').replace(']','}')
  (here/'bindings.h').write_text('#pragma once\nnamespace League { inline constexpr unsigned AreaChance='+str(CONFIG['areaChancePercent'])+',MaxLiving='+str(CONFIG['maxLiving'])+'; inline constexpr unsigned Durations[3]='+cpp([CONFIG['nightSeconds'],CONFIG['breachSeconds'],CONFIG['beyondSeconds']])+'; inline constexpr int VariantCounts[3]='+cpp([len(m['monsters']) for m in MECHANICS])+'; inline constexpr int Classes[3][3]['+str(max(len(m['monsters']) for m in MECHANICS))+']='+cpp(ids)+'; inline constexpr int Pillars[3]='+cpp(objects)+'; inline constexpr int DarknessState='+str(dark)+'; inline constexpr int RiftMissile='+str(rift)+'; }\n')
- (here/'assets.json').write_text(json.dumps(sorted(set(assets)),indent=2))
  from leagues.balance import install as balance
  balance(root)
+ assets += ['data/global/excel/skills.txt','data/global/excel/base/skills.txt']
+ (here/'assets.json').write_text(json.dumps(sorted(set(assets)),indent=2))
  from integration.prepare import install as pickup
  pickup(root,pickup_only=True)
  print('Leagues: 3 encounters, 81 private monster variants, 3 pillars, 12 stored currencies.')

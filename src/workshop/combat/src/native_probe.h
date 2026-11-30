@@ -146,13 +146,17 @@ inline bool FormulaProbe() noexcept {
     int value=Curses::Evaluate(3,unit,formula,skill,1);
     if(value!=(cooldown?TreeStats::Recover(250,rate):100+rate))return false;
    }
-  }return true;
+  }
+  // The League condition must be compiled along with the runtime binding.
+  auto terror=static_cast<unsigned char*>(Curses::Record(3,League::TerrorZoneHelper));
+  int terrorFormula=-1;if(!terror)return false;std::memcpy(&terrorFormula,terror+0x19c,4);
+  return terrorFormula>=0;
  }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
 inline void __cdecl OnTables(const D2RL::PluginContext* context,
                              const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
     const bool ok = Run();
-    context->LogInfo(FormulaProbe()?"Astral native formula probe PASS: recovery and trap damage at 0/25/40/100/200 percent":"Astral native formula probe FAIL");
+    context->LogInfo(FormulaProbe()?"Astral native formula probe PASS: recovery and trap damage at 0/25/40/100/200 percent; League Terror Zone condition compiled":"Astral native formula probe FAIL");
     char message[240]{};
     std::snprintf(
         message, sizeof(message),

@@ -1,8 +1,17 @@
 """Generate zone baselines from the same expansion tables used by the game."""
-from combat.port import read
+from combat.port import read, write
 import json
 
 def install(root):
+ ids=[]
+ for folder in ('data/global/excel','data/global/excel/base'):
+  path=root/folder/'skills.txt';head,rows=read(path)
+  helper=next((r for r in rows if r['skill']=='Workshop League Terror Zone'),None)
+  if helper is None:
+   helper={k:'' for k in head};helper.update(skill='Workshop League Terror Zone',**{'*Id':str(max(int(r['*Id']) for r in rows if r['*Id'].isdigit())+1),'*eol':'0'});rows.append(helper)
+  helper['calc4']="cond('Desecrated')";ids.append(int(helper['*Id']));write(path,head,rows)
+ assert ids[0]==ids[1],ids
+ (root/'workshop/leagues/terror_bindings.h').write_text('#pragma once\nnamespace League { inline constexpr int TerrorZoneHelper='+str(ids[0])+'; }\n')
  p=root/'data/global/excel'
  _,levels=read(p/'levels.txt');_,mons=read(p/'monstats.txt');_,ml=read(p/'monlvl.txt')
  by={r['Id']:r for r in mons};levelby={int(r['Level']):r for r in ml if r['Level'].isdigit()}

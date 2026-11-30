@@ -96,7 +96,7 @@ int main(){
  player.room=1;tick(130);Frame(131);assert(GetUnit(&player,80,0)==0);tick(400);assert(League::Events[0].state.phase==League::Phase::Complete&&League::Mobs.empty());
  // Distributed rifts retain per-rift budgets and finish only after every defender dies.
  reset();assert(League::place(&player,1,100,0));
- auto& breach=League::Events[0];assert(breach.state.rifts.size()>=4&&breach.state.rifts.size()<=10);
+ auto& breach=League::Events[0];assert(breach.state.rifts.size()>=5&&breach.state.rifts.size()<=11);
  assert(breach.visuals.size()==breach.state.rifts.size());int total=0;
  for(unsigned i=0;i<breach.remaining.size();++i){assert(breach.remaining[i]>=5&&breach.remaining[i]<=10);total+=breach.remaining[i];
   for(unsigned j=0;j<i;++j)assert(League::distance2(breach.state.rifts[i],breach.state.rifts[j])>=48*48);}
@@ -140,6 +140,24 @@ int main(){
  balanced->stats[6]=400;balanced->stats[12]=12;balanced->stats[13]=League::LevelCurve[0][12][2]*League::ExperienceCoefficients[0][1][1]/100;balanced->stats[21]=100;balanced->stats[22]=200;
  League::balance(balanced,2);assert(balanced->stats[12]==1&&balanced->stats[13]==2*League::ZoneBaseline[0][2][1]);assert(balanced->stats[7]<1000&&balanced->stats[21]<140);
  assert(balanced->stats[6]==balanced->stats[7]);
+ // All three difficulties retain native TZ levels, HP/damage curves and XP multipliers.
+ auto oldEval=Curses::Evaluate;
+ Curses::Evaluate=[](unsigned char,void*,int,int skill,int){assert(skill==League::TerrorZoneHelper);return 1;};
+ for(int diff=0;diff<3;++diff){game[0x104]=diff;int nativeLevel=diff==0?70:diff==1?85:98;
+  for(int kind=0;kind<3;++kind){balanced->cls=League::Classes[kind][0][0];balanced->stats[12]=nativeLevel;
+   balanced->stats[7]=100000;balanced->stats[21]=1000;
+   int base=League::LevelCurve[diff][nativeLevel][2]*League::ExperienceCoefficients[diff][kind][0]/100;
+   balanced->stats[13]=base*3;
+   int zone=League::ZoneBaseline[diff][2][0];
+   int64_t expectedXP=int64_t(League::ZoneBaseline[diff][2][1])*League::LevelCurve[diff][nativeLevel][2]/League::LevelCurve[diff][zone][2]*6;
+   League::balance(balanced,2);
+   assert(balanced->stats[12]==nativeLevel&&balanced->stats[7]==70000&&balanced->stats[21]==1400);
+   assert(balanced->stats[13]==std::min<int64_t>(expectedXP,0x3fffffff));
+  }
+ }
+ game[0x104]=0;Curses::Evaluate=oldEval;
+ assert(League::SpawnLevel(game,balanced,1)==1);
+ puts("PASS League Terror Zone levels and scaled combat/XP in all difficulties; ordinary zones unchanged.");
  unsigned seed=12345,counts[3]={},masks[8]={};for(int i=0;i<100000;++i){auto mask=League::rollMechanics(seed);++masks[mask];for(int k=0;k<3;++k)if(mask&(1u<<k))++counts[k];}for(auto n:counts)assert(n>11500&&n<12500);assert(masks[3]&&masks[5]&&masks[6]&&masks[7]);
  // Native elite flag and random affix initializer for both elite ranks.
  auto* ed=itemData[balanced->id].data();std::memcpy(reinterpret_cast<unsigned char*>(balanced)+0x10,&ed,8);

@@ -3,23 +3,42 @@
 namespace TreeEffects {
 #include "tree_splash_bindings.h"
 inline bool SplashSkill(int skill){for(auto& group:SplashSkills)for(int s:group)if(s==skill)return true;return false;}
-inline bool Filter(void*,void* raw) noexcept {
- auto* p=static_cast<Pulse::Params*>(raw);if(!p||!Curses::Player(p->owner))return true;
- const int rank=std::clamp(TreeStats::Value(p->owner,TreeStats::SplashRadius),0,4);
- if(rank)for(auto& group:SplashSkills)if(p->skill==group[0]){p->skill=group[rank];break;}
- return true;
+// Item proc layers encode skill ID in the upper bits and skill level in six bits.
+constexpr int CharmStats[]={363,379,380,381,383};
+constexpr int CharmDamage[]={50,50,75,100,100};
+inline int CharmPercent(void* unit){
+ int result=0;if(!unit||!Ramp::GetUnit)return 0;
+ for(int i=0;i<5;++i)if(Ramp::GetUnit(unit,CharmStats[i],((430+i)<<6)|1)>0)result=std::max(result,CharmDamage[i]);
+ return result;
 }
+inline int TotalPercent(void* unit){return CharmPercent(unit)+TreeStats::Value(unit,TreeStats::Splash);}
+inline int RadiusHalfYards(void* unit){return TotalPercent(unit)>0?8+TreeStats::Value(unit,TreeStats::SplashRadius):0;}
+inline bool Filter(void*,void*) noexcept {return true;}
 inline void Created(void*,void* raw,void* missile) noexcept {
  auto* p=static_cast<Pulse::Params*>(raw);
  if(!p||!missile||!Curses::Player(p->owner)||!SplashSkill(p->skill))return;
- const int bonus=TreeStats::Value(p->owner,TreeStats::Splash);if(!bonus)return;
- for(int stat:Amazon::DamageStats){if(stat==56||stat==59)continue;int n=Ramp::GetUnit(missile,stat,0);if(n>0)Ramp::SetUnit(missile,stat,TreeStats::Increase(n,bonus),0);}
+ int base=0;for(int i=0;i<5;++i)for(int s:SplashSkills[i])if(p->skill==s)base=CharmDamage[i];
+ if(!base)return;
+ // Convert the native 50/75/100% payload to additive percentage points.
+ // With no charm, the private trigger starts from 50% and scales down/up to Tree.
+ const int total=(CharmPercent(p->owner)>0?base:0)+TreeStats::Value(p->owner,TreeStats::Splash);
+ for(int stat:Amazon::DamageStats){if(stat==56||stat==59)continue;int n=Ramp::GetUnit(missile,stat,0);if(n>0)Ramp::SetUnit(missile,stat,int(std::min<std::int64_t>(0x1fffffff,std::int64_t(n)*total/base)),0);}
+}
+inline bool StandaloneHit(void* attacker,void* packet){
+ if(Curses::ProcDepth||!Curses::Player(attacker)||!packet||Amazon::CurrentHitMissile)return false;
+ unsigned short flags=0;std::memcpy(&flags,static_cast<unsigned char*>(packet)+4,2);
+ return (flags&1)&&!(flags&0x4020)&&!(Barbarian::ReadDamage(packet,0)&2)&&Barbarian::ReadDamage(packet,0x134)>0&&CharmPercent(attacker)==0&&TreeStats::Value(attacker,TreeStats::Splash)>0;
+}
+inline void Hit(void*,void* attacker,void* defender,void* packet){
+ if(!Curses::Cast||!Curses::Monster(defender)||!StandaloneHit(attacker,packet))return;
+ ++Curses::ProcDepth;Curses::Cast(attacker,430,1,defender,0);--Curses::ProcDepth;
 }
 // Trap damage is calculated at the skill/missile source, before resistance and
 // dummy sampling. Do not multiply the final damage packet a second time.
 inline void Incoming(void*,void*,void*,void*){}
 inline Curses::EvalFn NativeEvaluate=nullptr;
 inline int __fastcall Evaluate(unsigned char version,void* unit,int formula,int skill,int level){
+ if(skill==SplashRadiusSkill)return Curses::Player(unit)?TreeStats::Value(unit,TreeStats::SplashRadius):0;
  if(skill==TrapBonusSkill){
   void* owner=Curses::Player(unit)?unit:Curses::Monster(unit)&&Assassin::NativeSentry(static_cast<unsigned*>(unit)[1])&&Curses::MinionOwner?Curses::MinionOwner(unit):nullptr;
   return Curses::Player(owner)?TreeStats::Value(owner,TreeStats::Trap):0;

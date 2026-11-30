@@ -18,7 +18,7 @@ inline void Reset(void* game){unsigned now=Ramp::Frame(game);if(Game!=game||now<
 inline void Finish(Event& e){if(e.done)return;e.done=true;for(auto& b:e.buildings)League::retire(1,b.cls,b.id);for(auto& m:e.mobs)League::retire(1,m.cls,m.id);Log("SC2 event removed",e.area,e.race);}
 inline bool Immune(void* unit){if(!unit)return false;unsigned id=Barbarian::Id(unit);for(auto& e:Events)if(!e.done)for(unsigned i=0;i<e.buildings.size();++i)if(e.buildings[i].id==id&&Same(unit,e.buildings[i].cls))return Protected(e.buildings,i);return false;}
 inline void Balance(void* unit,const Event& e,int hpWeight,int damageWeight){
- int diff=std::clamp(int(static_cast<unsigned char*>(Game)[0x104]),0,2),level=std::clamp(e.level,1,511);
+ int diff=std::clamp(int(static_cast<unsigned char*>(Game)[0x104]),0,2),level=e.trial?std::clamp(e.level,1,511):League::SpawnLevel(Game,unit,e.level);
  int hp=int(std::clamp<int64_t>(int64_t(League::LevelCurve[diff][level][0])*hpWeight*256/100,256,0x3fffffff));
  if(e.trial)hp=int(std::clamp<int64_t>(int64_t(hp)*Arena::Current.lifePercent()/100,256,0x3fffffff));
  Ramp::SetUnit(unit,12,level,0);Ramp::SetUnit(unit,7,hp,0);Ramp::SetUnit(unit,6,hp,0);Ramp::SetUnit(unit,13,0,0);
@@ -53,9 +53,9 @@ inline bool Place(void* player,int race,bool trial){
   void* u=MonsterRuntime::Spawn(Game,room,p.x,p.y,Buildings[k],1,-1,0);
   if(!u||Arena::Level(u)!=e.area||Distance(Position(u),p)>4){if(u)League::retire(1,Buildings[k],Barbarian::Id(u));for(auto& b:e.buildings)League::retire(1,b.cls,b.id);return false;}
   Building b;b.id=Barbarian::Id(u);b.cls=Buildings[k];b.kind=k;b.at=Position(u);if(k==1||k==3)b.roster=Composition(race,Random(Seed));e.buildings.push_back(b);
-  Balance(u,e,k==2?4200:k==0?1600:2500,0);Ramp::SetUnit(u,74,0,0);
+  Balance(u,e,k==2?4200:k==0?1600:2500,0);e.level=std::max(e.level,Ramp::GetUnit(u,12,0));Ramp::SetUnit(u,74,0,0);
   const int xpFactor=k==2?84:k==0?32:50;const int diff=std::clamp(int(static_cast<unsigned char*>(Game)[0x104]),0,2);
-  Ramp::SetUnit(u,13,int(std::min<int64_t>(0x7fffffff,int64_t(League::LevelCurve[diff][std::clamp(e.level,1,511)][2])*xpFactor)),0);
+  Ramp::SetUnit(u,13,int(std::min<int64_t>(0x7fffffff,int64_t(League::LevelCurve[diff][std::clamp(Ramp::GetUnit(u,12,0),1,511)][2])*xpFactor)),0);
  }
  e.start=Last;e.nextWave=Last;Events.push_back(std::move(e));Log("SC2 event started (30s waves, 60s deadline)",e.area,race);return true;
 }

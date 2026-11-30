@@ -4,6 +4,21 @@
 static unsigned drops=0;static unsigned short lastTC=0;
 static std::uintptr_t __fastcall DropStub(void*,void*,void*,unsigned short tc,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t){++drops;lastTC=tc;return 1;}
 int main(){ExistingAuraTests();using namespace SC2League;::Frame(100);Reset(game);MonsterRuntime::OriginalDrop=DropStub;
+ // Native TZ level applies to troops and buildings, but never overrides Trial waves.
+ auto oldEval=Curses::Evaluate;
+ Curses::Evaluate=[](unsigned char,void*,int,int skill,int){assert(skill==League::TerrorZoneHelper);return 1;};
+ Event terror;terror.level=1;Unit tz;tz.type=1;
+ for(int diff=0;diff<3;++diff){game[0x104]=diff;
+  for(int cls:{Units[0],Units[11],Buildings[2],Buildings[3]}){tz.cls=cls;tz.stats[12]=90;
+   Balance(&tz,terror,100,100);assert(tz.stats[12]==90);
+   assert(tz.stats[7]==League::LevelCurve[diff][90][0]*256&&tz.stats[21]==League::LevelCurve[diff][90][1]);
+  }
+ }
+ game[0x104]=0;terror.trial=true;terror.level=40;tz.stats[12]=90;
+ Balance(&tz,terror,100,100);assert(tz.stats[12]==40);
+ Curses::Evaluate=oldEval;terror.trial=false;tz.stats[12]=90;
+ Balance(&tz,terror,100,100);assert(tz.stats[12]==40);
+ puts("PASS Protoss/Zerg TZ combat scaling; ordinary zones and Trial wave levels unchanged.");
  Unit nexus;nexus.type=1;nexus.cls=Buildings[2];nexus.id=190;nexus.mode=1;
  Event event;event.level=80;event.start=100;event.buildings.resize(2);event.buildings[0].id=190;event.buildings[0].cls=nexus.cls;event.buildings[0].kind=2;event.buildings[1].kind=0;Events={event};
  // Lethal periodic damage must never reach native regen while protected.

@@ -98,6 +98,15 @@ int main(){
  for(int i=0;i<12;++i){Damage();Barbarian::Before(game,&player,&target,packet);Barbarian::Hit(game,&player,&target,packet);Barbarian::After(game,&player,&target,packet);}
  for(const auto& i:t->impales)assert(!i.hits||i.amount==10*256); // Stored extra never recursively snapshots itself.
  Frame(401);Damage();Barbarian::Hit(game,&ally,&target,packet);assert(Barbarian::ReadDamage(packet,0x134)==100*256);
+ // Impale stores pre-resistance physical damage and applies current resistance once.
+ Fresh(440);player.cls=0;player.stats[257]=100;target.stats[36]=50;
+ Damage();Barbarian::Before(game,&player,&target,packet);
+ int reduced=50*256;std::memcpy(packet+0x18,&reduced,4);std::memcpy(packet+0x134,&reduced,4);
+ Barbarian::Hit(game,&player,&target,packet);Barbarian::After(game,&player,&target,packet);
+ t=Barbarian::Track(&target,440);assert(t->impales[0].amount==10*256);
+ player.stats[257]=0;
+ for(int i=0;i<6;++i){Damage(50);Barbarian::Hit(game,&player,&target,packet);assert(Barbarian::ReadDamage(packet,0x134)==(i<5?55:50)*256);}
+ target.stats[36]=0;player.cls=4;
  // Quake can carry both mastery effects; an ordinary Paladin cannot create them.
  Fresh(450);player.levels[127]=player.levels[135]=45;skillRecord=137;p=skillList;std::memcpy(reinterpret_cast<unsigned char*>(&player)+0x100,&p,8);
  Damage();Barbarian::Before(game,&player,&target,packet);Barbarian::Hit(game,&player,&target,packet);Barbarian::After(game,&player,&target,packet);

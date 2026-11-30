@@ -4,6 +4,7 @@
 #include "storage.h"
 #include "map.h"
 #include "balance_bindings.h"
+#include "terror_bindings.h"
 #include "traits.h"
 namespace League {
 // Native argument 7 is allocation flags (bit 0 attaches to room); argument 8 is animation mode.
@@ -48,10 +49,20 @@ inline void finish(unsigned index){
  for(auto it=Mobs.begin();it!=Mobs.end();)if(it->event==index){retire(1,it->cls,it->id);it=Mobs.erase(it);}else ++it;
  log("finished",e.state.area,int(e.state.kind));
 }
-// Normalize native spawn stats to the zone; retain native player-count multipliers.
+// Query the native condition on this monster, not the player or a cached area schedule.
+inline bool Terrorized(void* game,void* unit){
+ if(!game||!unit||!Curses::Record||!Curses::Evaluate)return false;
+ auto version=Ramp::Version(game);void* record=Curses::Record(version,TerrorZoneHelper);if(!record)return false;
+ int formula=-1;std::memcpy(&formula,static_cast<unsigned char*>(record)+0x19c,4);
+ return formula>=0&&Curses::Evaluate(version,unit,formula,TerrorZoneHelper,1)!=0;
+}
+inline int SpawnLevel(void* game,void* unit,int baseline){
+ return std::clamp(Terrorized(game,unit)?std::max(baseline,Ramp::GetUnit(unit,12,0)):baseline,1,511);
+}
+// Preserve native Terror Zone levels and player-count/terror XP multipliers.
 inline void balance(void* unit,int area){
  unsigned diff=static_cast<unsigned char*>(Game)[0x104];if(diff>2||area<0||area>=133)return;
- int old=std::clamp(Ramp::GetUnit(unit,12,0),1,511),level=std::clamp(ZoneBaseline[diff][area][0],1,511);
+ int old=std::clamp(Ramp::GetUnit(unit,12,0),1,511),zone=std::clamp(ZoneBaseline[diff][area][0],1,511),level=SpawnLevel(Game,unit,zone);
  auto scale=[&](int stat,int curve){int value=Ramp::GetUnit(unit,stat,0);if(value<=0)return;int64_t result=int64_t(value)*LevelCurve[diff][level][curve]*(curve==1?140:70)/(int64_t(std::max(1,LevelCurve[diff][old][curve]))*100);Ramp::SetUnit(unit,stat,int(std::clamp<int64_t>(result,1,0x3fffffff)),0);};
  scale(7,0);
  Ramp::SetUnit(unit,6,Ramp::GetUnit(unit,7,0),0); // Heal only at spawn, after setting the new maximum.
@@ -60,7 +71,8 @@ inline void balance(void* unit,int area){
  int cls=static_cast<int*>(unit)[1],coefficient=100;
  for(int m=0;m<3;++m)for(int r=0;r<3;++r)for(int v=0;v<VariantCounts[m];++v)if(Classes[m][r][v]==cls)coefficient=ExperienceCoefficients[diff][m][v];
  int base=std::max(1,LevelCurve[diff][old][2]*coefficient/100),xp=Ramp::GetUnit(unit,13,0);
- Ramp::SetUnit(unit,13,int(std::clamp<int64_t>(int64_t(std::max(1,xp))*ZoneBaseline[diff][area][1]*2/base,1,0x3fffffff)),0);
+ int64_t zoneXP=int64_t(ZoneBaseline[diff][area][1])*LevelCurve[diff][level][2]/std::max(1,LevelCurve[diff][zone][2]);
+ Ramp::SetUnit(unit,13,int(std::clamp<int64_t>(int64_t(std::max(1,xp))*zoneXP*2/base,1,0x3fffffff)),0);
  Ramp::SetUnit(unit,12,level,0);
 }
 inline void rankElite(void* unit,int rank){

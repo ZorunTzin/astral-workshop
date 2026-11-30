@@ -18,6 +18,7 @@ inline void UpdateNative() noexcept {
   auto player=LeagueStorage::LocalPlayer();if(!Curses::Player(player))return;
   constexpr int channels[]={0,1,2,3,5,6};int values[6]{};
   for(int i=0;i<6;++i)values[i]=std::clamp(TreeStats::Value(player,channels[i]),0,65535);
+  values[4]=std::clamp(TreeEffects::TotalPercent(player),0,65535);values[5]=std::clamp(TreeEffects::RadiusHalfYards(player),0,65535);
   auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
   auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
   const unsigned char guard[]={0xff,0x25,0xf2,0x51,0xb3,0x03};
