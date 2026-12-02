@@ -5,7 +5,7 @@ namespace Druid {
 constexpr unsigned Invalid=0xffffffffU;
 inline AuraBuffs::SkillFn NativeRaven=nullptr;
 inline void* Game=nullptr;inline unsigned Last=0,Next=0,Depth=0;
-struct Player {unsigned id=Invalid,raven=0,visual=0;int hits=0;};
+struct Player {unsigned id=Invalid,raven=0,visual=0;int hits=0,ravenLevel=-1;};
 struct Zone {unsigned owner=Invalid,next=0,end=0;int x=0,y=0,tx=0,ty=0,level=1,area=0;};
 struct Seed {unsigned owner=Invalid,id=Invalid,end=0;int x=0,y=0,level=1,area=0;};
 struct Mark {unsigned target=Invalid,owner=Invalid,until=0;int level=0;};
@@ -20,6 +20,47 @@ inline int X(void* u){return Assassin::Coordinate(u,false);}inline int Y(void* u
 inline Player* Track(void* u){unsigned id=Barbarian::Id(u);for(auto& p:Players)if(p.id==id)return &p;for(auto& p:Players)if(p.id==Invalid){p={};p.id=id;return &p;}return nullptr;}
 inline int Level(void* g,void* u,int helper){return std::clamp(Curses::EvalCalc4(g,u,helper,1,0),0,1000);}
 inline int Active(void* u,int sid){int i=AuraBuffs::Index(sid);if(i<0)return 0;for(auto& p:AuraBuffs::Players)if(p.id==Barbarian::Id(u))return p.costs[i]?p.levels[i]:0;return 0;}
+using SetSkillFn=void(__fastcall*)(void*,int,int,int,const char*,int);
+inline SetSkillFn SetPrivateSkill=nullptr;
+inline void SyncRavenLevel(void* owner,int level){
+ if(!SetPrivateSkill)return;auto* p=Track(owner);if(!p||p->ravenLevel==level)return;
+ SetPrivateSkill(owner,Raven,level,0,"Alpha Raven level",0);p->ravenLevel=level;
+ if(Ramp::Log){char message[128]{};std::snprintf(message,sizeof(message),"Alpha Raven owner skill synchronized: owner=%u skill=%d level=%d",Barbarian::Id(owner),Raven,level);Ramp::Log(message);}
+}
+// The native AI initializes its counter from the pet's public Raven skill.
+// Alpha is a different player skill: use the actual spawning skill/owner once,
+// then retain native targeting, attacks and finite hit-budget exhaustion.
+using RavenAiFn=void(__fastcall*)(void*,void*,void*);
+inline RavenAiFn NativeRavenAi=nullptr;
+inline unsigned RavenAiReports=0;
+inline void __fastcall RavenAi(void* g,void* pet,void* tick){
+ if(pet&&tick&&Curses::Monster(pet)&&static_cast<unsigned*>(pet)[1]==419){
+  void* ai=nullptr;std::memcpy(&ai,tick,sizeof(ai));
+  if(ai){int remaining=0;std::memcpy(&remaining,static_cast<unsigned char*>(ai)+0x44,4);
+   if(remaining==-1){void* owner=Curses::SkeletonOwner(g,pet);int level=Curses::Player(owner)?Active(owner,224):0;
+    if(level>0&&Curses::Record&&Curses::Evaluate){
+     void* record=Curses::Record(Ramp::Version(g),Raven);int formula=-1;
+     if(record)std::memcpy(&formula,static_cast<unsigned char*>(record)+0x198,4);
+     if(formula>=0){int hits=Curses::Evaluate(Ramp::Version(g),owner,formula,Raven,level);
+      if(hits>0){std::memcpy(static_cast<unsigned char*>(ai)+0x44,&hits,4);
+       if(Ramp::Log&&RavenAiReports++<16){char text[192]{};std::snprintf(text,sizeof(text),"Alpha Raven AI initialized: pet=%u owner=%u level=%d hits=%d life=%d",Barbarian::Id(pet),Barbarian::Id(owner),level,hits,Ramp::GetUnit(pet,6,0));Ramp::Log(text);}
+      }
+     }
+    }
+   }
+  }
+ }
+ if(NativeRavenAi)NativeRavenAi(g,pet,tick);
+}
+inline bool InstallRavenAi(const D2RL::PluginContext* c){
+ constexpr unsigned char setterGuard[]={0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10,0x48,0x89,0x74,0x24,0x20};
+ if(!c->api->checkExpectedBytes(c,0x33efb0,setterGuard,sizeof(setterGuard)))return false;
+ SetPrivateSkill=reinterpret_cast<SetSkillFn>(c->exeBase+0x33efb0);
+ constexpr unsigned char guard[]={0x40,0x53,0x56,0x57,0x41,0x54,0x41,0x56,0x41,0x57,0x48,0x83,0xec,0x68};
+ auto hook=D2RL::MakeInlineHook(0x5cca50,guard,sizeof(guard),reinterpret_cast<void*>(RavenAi),reinterpret_cast<void**>(&NativeRavenAi));
+ if(!c->api->installInlineHook(c,&hook))return false;
+ c->LogInfo("Alpha Raven AI: initialize finite hit budget from owner and private summon skill");return true;
+}
 inline bool Near(void* a,void* b,int radius){if(!a||!b||!Barbarian::SameAuraArea(a,b))return false;auto x=std::int64_t{X(a)}-X(b),y=std::int64_t{Y(a)}-Y(b);return x*x+y*y<=radius*radius;}
 inline void* List(void* g,void* source,void* target,int state,int frames=75,int skillLevel=1){
  void* list=Ramp::OriginalList(target,state);if(!list){const int skill=state==PrimalState?239:state==AlphaState||state==CompanionState?224:state==VineState?231:state==SolarState?241:221;Curses::Curse r{source,target,skill,skillLevel,frames,-1,0,state,nullptr};list=Curses::OriginalApply(&r);}
@@ -58,13 +99,14 @@ inline bool BuffPulse(void* g,void* u,unsigned i,int l){
   Sorceress::NativeMorph(g,u,Morph,l);list=Ramp::OriginalList(u,state);
  }
  if(!list)list=List(g,u,u,state,75,l);if(!list)return false;
+ if(sid==224)SyncRavenLevel(u,l);
  const unsigned now=Ramp::Frame(g),expiry=std::max(now+75,AuraBuffs::Next(g,u,i,l)+25);Ramp::SetExpiry(list,int(expiry));Ramp::Schedule(g,u,12,int(expiry),0,0,0);
  if(sid==239){for(auto [stat,value]:{std::pair<int,int>{25,20+5*l},{68,10+l},{119,50+10*l},{171,30+10*l},{39,10+l},{41,10+l},{43,10+l},{45,10+l}})Curses::Write(g,list,stat,value);}
  if(sid==221){for(auto [stat,value]:{std::pair<int,int>{PhysicalSpellStat,15+3*l},{329,15+3*l},{331,15+3*l},{105,10+l},{76,20+2*l},{99,15+2*l},{40,l/10},{42,l/10},{44,l/10},{46,l/10}})Curses::Write(g,list,stat,value);// Renewing stats must not restart the golem walk animation.
   if(fresh)Sorceress::Appearance(u,state,true);}
  if(SoulHarvest::Refresh)SoulHarvest::Refresh(u);return true;
 }
-inline void Disable(void* g,void* u,unsigned i){int sid=AuraBuffs::Definitions[i].skill;if(sid==221){if(Ramp::OriginalList(u,AvatarState)&&Sorceress::NativeMorph)Sorceress::NativeMorph(g,u,Morph,std::max(1,AuraBuffs::Level(g,u,i)));Sorceress::Appearance(u,AvatarState,false);}if(sid==239)if(auto* p=Track(u))p->hits=0;}
+inline void Disable(void* g,void* u,unsigned i){int sid=AuraBuffs::Definitions[i].skill;if(sid==224)SyncRavenLevel(u,0);if(sid==221){if(Ramp::OriginalList(u,AvatarState)&&Sorceress::NativeMorph)Sorceress::NativeMorph(g,u,Morph,std::max(1,AuraBuffs::Level(g,u,i)));Sorceress::Appearance(u,AvatarState,false);}if(sid==239)if(auto* p=Track(u))p->hits=0;}
 inline int Cast(void* g,void* u,int sid,int level){
  if(sid!=230&&sid!=240)return -1;if(!Curses::Player(u))return 0;Reset(g);level=std::clamp(level,1,1000);const int mana=(9+level)*256;if(Ramp::GetUnit(u,8,0)<mana)return 0;
  int tx=Curses::X(u),ty=Curses::Y(u);if(void* t=Assassin::GetTarget?Assassin::GetTarget(g,u):nullptr){tx=X(t);ty=Y(t);}const int x=X(u),y=Y(u);if(tx==x&&ty==y)tx=x+10;
@@ -129,8 +171,8 @@ inline void Frame(void* g){
  }
  AuraFeatures::Units(g,0,[&](void* u){if(!AuraFeatures::Alive(u))return;auto* p=Track(u);if(!p)return;int level=Active(u,221);
   if(level&&!Ramp::OriginalList(u,AvatarState)){int i=AuraBuffs::Index(221);if(auto* ap=AuraBuffs::Track(g,u)){AuraBuffs::Disable(g,u,*ap,i);AuraBuffs::SyncReservation(g,u,*ap);}level=0;}
-  if(int ravenLevel=Active(u,224)){level=ravenLevel;if(Due(Last,p->raven,125)){++Depth;if(NativeRaven)NativeRaven(g,u,Raven,level);--Depth;}}
-  else{p->raven=Last+125;p->visual=0;}Companions(g,u);
+  if(int ravenLevel=Active(u,224)){level=ravenLevel;SyncRavenLevel(u,level);if(Due(Last,p->raven,125)){++Depth;if(NativeRaven)NativeRaven(g,u,Raven,level);--Depth;}}
+  else{if(p->ravenLevel>0)SyncRavenLevel(u,0);p->raven=Last+125;p->visual=0;}Companions(g,u);
  });
 }
 } // namespace Druid

@@ -7,6 +7,8 @@ namespace SC2League {
 constexpr bool TestAreas=false; // Normal 12% rolls also apply in Blood Moor / Cold Plains.
 inline unsigned TestMask(int area){return TestAreas?(area==2?2u:area==3?1u:0u):0u;}
 constexpr unsigned SpawnFrames=30*25,DeadlineFrames=60*25;
+// Nydus buildings use 66% of the former 32..44-subtile ring.
+inline double NydusRadius(unsigned roll){return (32+roll%13)*0.66;}
 struct Point {int x=0,y=0;};
 inline int Distance(Point a,Point b){return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);}
 inline bool Outdoor(int area){switch(area){case 2:case 3:case 4:case 5:case 6:case 7:case 26:case 27:case 40:case 41:case 42:case 43:case 44:case 45:case 76:case 77:case 78:case 80:case 81:case 82:case 83:case 104:case 105:case 106:case 110:case 111:case 112:case 113:case 117:case 118:return area!=40;default:return false;}}

@@ -47,8 +47,9 @@ print('PASS: spirit/vine HP formatter, explicit aura lines, Raven hit budget, sw
 for folder in ('data/global/excel','data/global/excel/base'):
  p=root/folder;ss={r['skill']:r for r in read(p/'skills.txt')};mm={r['Id']:r for r in read(p/'monstats.txt')}
  private=mm[ss['Workshop Wild Raven']['summon']]
- assert private['Id']=='workshopalpharaven' and private['Skill1']=='Shape Shifting'
+ assert private['Id']=='druidhawk' and private['Skill1']==private['SkillDamage']=='Raven'
  assert ss[private['Skill1']]['Param5']=='5' and ss[private['Skill1']]['Param6']=='0'
+ assert ss[private['Skill1']]['calc3']==ss['Workshop Wild Raven']['calc3']=="ln56+stat('ravenhits'.accr)"
  assert mm['druidhawk']['Skill1']=='Raven'
  assert mm['wsarenamon2']['Skill5']=='SuccubusBolt' and mm['wsarenamon2']['Sk5mode']=='S2'
-print('PASS: Alpha Raven AI reads Alpha hit budget; ordinary Raven source unchanged; Trial Temptress has native ranged slot.')
+print('PASS: Alpha uses the original working Raven monster and hit budget; ordinary Raven source unchanged; Trial Temptress has native ranged slot.')

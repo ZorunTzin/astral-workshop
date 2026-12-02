@@ -27,6 +27,9 @@ inline void Balance(void* unit,const Event& e,int hpWeight,int damageWeight){
  if(e.trial)damage=int(std::min<int64_t>(1000000,int64_t(damage)*Arena::Current.damagePercent()/100));
  Ramp::SetUnit(unit,21,damage,0);Ramp::SetUnit(unit,22,damage*5/4,0);
  if(e.trial)Arena::MonsterBonuses(unit);
+ // Troops only: native movement/attack speed and custom spell attack cadence.
+ if(std::find(std::begin(Units),std::end(Units),static_cast<int*>(unit)[1])!=std::end(Units))
+  for(int stat:{67,68,105})Ramp::SetUnit(unit,stat,Ramp::GetUnit(unit,stat,0)+25,0);
 }
 inline bool Clear(void* player,Point at,int radius,bool trial){
  auto* room=League::RoomAt(SoulHarvest::Room(player),at.x,at.y);if(!room||League::RoomArea(room)!=Arena::Level(player))return false;
@@ -37,12 +40,17 @@ inline bool Clear(void* player,Point at,int radius,bool trial){
 inline bool Place(void* player,int race,bool trial){
  Event e;e.race=race;e.area=Arena::Level(player);e.owner=Barbarian::Id(player);e.trial=trial;
  e.level=trial?Progression::WaveLevel(Arena::Current.wave):League::ZoneBaseline[std::clamp(int(static_cast<unsigned char*>(Game)[0x104]),0,2)][e.area][0];
- Point origin=Position(player);unsigned count=race?4+Random(Seed)%2:5;std::vector<Point> positions;std::vector<int> kinds;
+ Point origin=Position(player);
+ // A full base must fit even when the player is standing at an arena edge.
+ // Largest Protoss footprint: 24 offset + 14 spread + 5 clearance subtiles.
+ if(trial){int left=(2000+100*(Arena::Current.stage-1))*5;
+  origin.x=std::clamp(origin.x,left+55,left+105);origin.y=std::clamp(origin.y,10055,10105);}
+ unsigned count=race?4+Random(Seed)%2:5;std::vector<Point> positions;std::vector<int> kinds;
  for(int attempt=0;attempt<12;++attempt){positions.clear();kinds.clear();double angle=(Random(Seed)%6283)/1000.;
   Point center{origin.x+int(24*std::cos(angle)),origin.y+int(24*std::sin(angle))};
   for(unsigned i=0;i<count;++i){Point p;int kind;
    if(!race){static constexpr Point offsets[]={{0,0},{-14,-7},{14,7},{-14,10},{14,-10}};kind=i==0?2:i<3?0:1;p={center.x+offsets[i].x,center.y+offsets[i].y};}
-   else{double a=angle+6.28318530718*i/count;int radius=32+int(Random(Seed)%13);p={origin.x+int(radius*std::cos(a)),origin.y+int(radius*std::sin(a))};kind=3;}
+   else{double a=angle+6.28318530718*i/count;double radius=NydusRadius(Random(Seed));p={origin.x+int(radius*std::cos(a)),origin.y+int(radius*std::sin(a))};kind=3;}
    if((!trial&&Distance(p,Entry[e.area])<45*45)||!Clear(player,p,kind==2?5:4,trial))break;
    positions.push_back(p);kinds.push_back(kind);
   }
@@ -85,7 +93,10 @@ inline void Death(void* game,unsigned id,int cls,unsigned now){
  if(Game!=game)return;for(auto& e:Events)if(!e.done)for(auto& b:e.buildings)if(b.id==id&&b.cls==cls&&!b.dead){b.dead=true;b.diedAt=now;}
 }
 inline bool TrialBusy(){for(auto& e:Events)if(e.trial&&!e.done)return true;return false;}
-inline void TrialSpawn(void* player,unsigned now){Reset(Arena::Game);if(Place(player,Arena::Current.bonuses[int(Arena::Mod::LeagueWave)]-4,true)){Arena::Pending=0;Arena::Current.phase=Arena::Phase::Fighting;Arena::Publish("Destroy the buildings within 60 seconds. Waves stop after 30 seconds.");}else if(now>=Arena::SpawnDeadline){Arena::Pending=0;Arena::End(false);Arena::Publish("No space for this base. Run ended without event loot.");}}
+inline void TrialSpawn(void* player,unsigned now){Reset(Arena::Game);if(Place(player,Arena::Current.bonuses[int(Arena::Mod::LeagueWave)]-4,true)){Arena::Pending=0;Arena::Current.phase=Arena::Phase::Fighting;Arena::Publish("Destroy the buildings within 60 seconds. Waves stop after 30 seconds.");}else if(now>=Arena::SpawnDeadline){
+ // Placement is not a victory or a failure. Keep this wave pending, like ordinary waves.
+ Arena::SpawnDeadline=now+250;Arena::ReadyAt=now+25;
+ Arena::Publish("Waiting for free ground for the invasion buildings.");}}
 inline void Frame(void* game){
  if(!game||!League::Allocate||!League::RoomAt||!League::FreePosition)return;Reset(game);if(Last<Next)return;Next=Last+5;
  for(auto& e:Events){if(e.done)continue;

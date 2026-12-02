@@ -5,7 +5,7 @@ from PIL import Image
 from combat.port import read,write
 from item_visuals import add_mappings
 NAMES=['Awakening','Ascension','Renewal','Augmentation','Purification','Fortune','Corruption']
-HELP=['Normal seal: add 1-2 modifiers (Magic).','Normal or Magic seal: reroll with 3-5 modifiers (Rare).','Reroll modifiers, keeping seal rarity.','Add a modifier: Magic maximum 2, Rare maximum 5.','Remove all modifiers and restore a Normal seal.','Reroll modifier tiers without changing their types.','Permanently corrupt a seal: add a Legendary modifier, +160% loot, or raise all modifier tiers. Cannot be crafted again.']
+HELP=['Normal seal: add 1-2 modifiers (Magic).','Normal or Magic seal: reroll with 3-5 modifiers (Rare).','Reroll modifiers, keeping seal rarity.','Add a modifier: Magic maximum 2, Rare maximum 5.','Remove all modifiers and restore a Normal seal.','Reroll modifier tiers without changing their types.','corrupts a trial unpredictably']
 CODES=['Woa','Wob','Woc','Wod','Woe','Wof','Wog']
 VALID=[[0],[0,11,12],[11,12,23,24,25],[11,23,24],[11,12,23,24,25],[11,12,23,24,25],[0,11,12,23,24,25]]
 def install(root, *, refresh_ui=True):

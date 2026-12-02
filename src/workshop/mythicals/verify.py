@@ -19,7 +19,7 @@ for item in catalog:
  assert b['ultracode']==item['code']
  if b.get('belt')=='6':assert (b['normcode'],b['ubercode'])==('lbl','zlb')
  else:assert not b['normcode'] and not b['ubercode']
- assert u['disableChronicle']==('0' if u['spawnable']=='1' else '1')
+ assert u['disableChronicle']=='0'
  myth_type=b['type2'] if b['type']=='belt' else b['type']
  assert types[myth_type]['Equiv2']=='myth' and types[myth_type]['TreasureClass']=='0'
  assert b['levelreq']=='90' and u['lvl req']=='90' and u['code']==item['code']

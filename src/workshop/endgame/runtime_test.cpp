@@ -206,4 +206,36 @@ Arena::Enabled=true;Arena::Context=&ctx;void* p=&player;std::memcpy(game+0x2230+
  for(int stat:{67,68,99,102,105})assert(child.stats[stat]==20);
  for(int stat:{39,41,43,45})assert(child.stats[stat]==15);
  std::puts("PASS: arena countdown, authoritative spawning/clear, native monster HP with Trial life scaling, red-return-portal filtering, tier damage, stale choice, pause protection, temporary buff cleanup, native loot scaling, output-buffer safety, loot-MF cleanup, no Finish item creation, used portal and death cleanup.");
+ // SC2 invasion: blocked placement, edge placement, success and timeout all preserve the run.
+ League::RoomAt=[](void* room,int,int)->void*{return room;};
+ League::RoomArea=[](const void* room) noexcept->int{return int(reinterpret_cast<uintptr_t>(room));};
+ League::FreePosition=[](void* room,League::Point*,League::Point*,int,int,int,int)->void*{return room;};
+ League::Allocate=[](int,int,int,int,void*,void*,unsigned short,int,int,void*)->void*{return nullptr;};
+ League::Game=game;SC2League::Install();
+ for(int race:{0,1})for(bool timeout:{false,true}){
+  const unsigned start=10000+unsigned(race)*10000+(timeout?4000:0);
+  Arena::RemoveEnemies();mobs.clear();SC2League::Events.clear();
+  player.x=10010;player.y=10010;player.room=Arena::FirstLevel;player.stats[6]=10000;
+  Arena::Current.start(1,player.id,72);Arena::Current.bonuses[int(Arena::Mod::LeagueWave)]=race+4;
+  Arena::StartWave(start);blockSpawn=true;Frame(start+500);SC2League::TrialSpawn(&player,start+500);
+  assert(Arena::Current.phase==Arena::Phase::Countdown&&Arena::Pending>0&&!SC2League::TrialBusy());
+  blockSpawn=false;Frame(start+530);SC2League::TrialSpawn(&player,start+530);
+  assert(Arena::Current.phase==Arena::Phase::Fighting&&SC2League::TrialBusy());
+  auto& ev=SC2League::Events.back();assert(ev.race==race&&ev.trial&&!ev.buildings.empty());
+  for(auto b:ev.buildings)assert(Arena::SafePosition(b.at.x,b.at.y));
+  // Successful destruction and the 60-second event expiry both unlock the next choice.
+  if(!timeout)for(auto& b:ev.buildings){SetUnit(AFind(game,1,b.id),6,0,0);SC2League::Death(game,b.id,b.cls,start+535);}
+  unsigned end=timeout?ev.start+SC2League::DeadlineFrames:start+540;
+  Frame(end);SC2League::Next=0;SC2League::Frame(game);assert(!SC2League::TrialBusy());
+  Arena::Next=0;Arena::Frame(game);
+  assert(Arena::Current.phase==Arena::Phase::Choice&&Arena::Current.completed==1);
+  Frame(end+75);Arena::Next=0;Arena::Frame(game);assert(Arena::Display.choiceReady);
+  assert(Arena::Current.choose(0,Arena::Current.epoch)&&Arena::Current.wave==2);
+ }
+ Unit troop{},building{};troop.type=building.type=1;
+ troop.cls=SC2League::Units[0];building.cls=SC2League::Buildings[3];
+ SC2League::Event ev;ev.level=40;SC2League::Balance(&troop,ev,100,100);SC2League::Balance(&building,ev,100,0);
+ for(int stat:{67,68,105}){assert(troop.stats[stat]==25);assert(building.stats[stat]==0);}
+ puts("PASS SC2 troops +25 speed; both invasion races retry blocked spawns, fit arena edges, and unlock next-wave cards after destruction or timeout.");
+
 }

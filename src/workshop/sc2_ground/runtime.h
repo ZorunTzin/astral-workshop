@@ -58,6 +58,8 @@ inline void SpawnLocusts(void* u,void* target){
  for(unsigned n=0;n<wanted;++n){void* child=nullptr;for(auto d:std::array<std::pair<int,int>,8>{{{3,0},{0,3},{-3,0},{0,-3},{3,3},{-3,3},{3,-3},{-3,-3}}}){child=MonsterRuntime::Spawn(Game,SoulHarvest::Room(u),X(u)+d.first,Y(u)+d.second,Classes[int(Kind::Locust)],1,-1,0);if(child)break;}
   if(!child)break;int hp=std::clamp(Ramp::GetUnit(u,7,0)/5,256,0x3fffffff);Ramp::SetUnit(child,7,hp,0);Ramp::SetUnit(child,6,hp,0);Ramp::SetUnit(child,12,Ramp::GetUnit(u,12,0),0);
   if(Assassin::SetTarget&&target)Assassin::SetTarget(child,target);if(MonsterRuntime::ChildSpawned)MonsterRuntime::ChildSpawned(u,child);
+  // Swarm Host children inherit its faster combat cadence without double-stacking Trial bonuses.
+  for(int stat:{67,68,105})Ramp::SetUnit(child,stat,std::max(Ramp::GetUnit(child,stat,0),Ramp::GetUnit(u,stat,0)),0);
   Children.push_back({Key(child),Key(u),Last+LocustLifetime});
  }
 }

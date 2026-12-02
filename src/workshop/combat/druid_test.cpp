@@ -9,6 +9,7 @@ void PlaceDruid(Unit& u,int type,unsigned id){u.type=type;u.id=id;void* ptr=&u;s
 int __fastcall DruidMorph(void*,void* u,int skill,int){assert(skill==Druid::Morph);auto& unit=*static_cast<Unit*>(u);if(GetList(u,Druid::AvatarState)){unit.lists.erase(Druid::AvatarState);++morphOff;}else{auto& l=unit.lists[Druid::AvatarState];l.state=Druid::AvatarState;l.expiry=Ramp::Frame(game)+75;++morphOn;}return 1;}
 int main(){
  BaseAuraTests();
+ Druid::SetPrivateSkill=[](void* u,int skill,int level,int remove,const char*,int){assert(u==&player&&skill==646&&remove==0);player.levels[skill]=level;};
  Curses::Evaluate=[](unsigned char v,void* u,int f,int sid,int l)->int{if(f==230)return 100;if(f==240)return (100+GetUnit(u,Druid::PhysicalSpellStat,0));return Evaluate(v,u,f,sid,l);};
  Curses::OriginalApply=[](void* raw)->void*{auto& r=*static_cast<Curses::Curse*>(raw);if(r.state==Druid::PrimalState)assert(r.skill==239&&r.level==20);if(r.state==Druid::AlphaState)assert(r.skill==224&&r.level==20);return Apply(raw);};
  Frame(1000);player.stats[6]=1000*256;player.stats[7]=1000*256;player.stats[9]=2000*256;player.stats[8]=2000*256;player.lists.clear();AuraBuffs::Players={};
@@ -41,10 +42,25 @@ int main(){
  Frame(3000);Druid::VineBuff(game,&player,20,true);assert(GetUnit(&pet,68,0)==25);unsigned solarEnd=static_cast<List*>(GetList(&pet,Druid::SolarState))->expiry;
  Frame(3100);Druid::VineBuff(game,&player,20,false);assert(static_cast<List*>(GetList(&pet,Druid::SolarState))->expiry==solarEnd);assert(GetList(&pet,Druid::VineState));Frame(3126);assert(!GetList(&pet,Druid::SolarState)&&GetList(&pet,Druid::VineState));
  // Alpha's Call alone summons Ravens; Avatar alone never does.
- static int ravenCalls=0;Druid::NativeRaven=[](void*,void* u,int skill,int level)->int{assert(u==&player&&skill==Druid::Raven&&level==20);++ravenCalls;return 1;};
+ static int ravenCalls=0;Druid::NativeRaven=[](void*,void* u,int skill,int level)->int{assert(u==&player&&skill==Druid::Raven&&level==20&&player.levels[646]==20);++ravenCalls;return 1;};
  auto* ap=AuraBuffs::Track(game,&player);assert(ap);int ai=AuraBuffs::Index(224),vi=AuraBuffs::Index(221);
  ap->costs[ai]=1;ap->levels[ai]=20;ap->costs[vi]=0;Druid::Players={};Druid::Zones={};Frame(4000);Druid::Frame(game);assert(ravenCalls==1);
  ap->costs[ai]=0;ap->costs[vi]=1;ap->levels[vi]=20;auto& avatar=player.lists[Druid::AvatarState];avatar.state=Druid::AvatarState;avatar.expiry=5000;
  Frame(4125);Druid::Frame(game);assert(ravenCalls==1);Druid::NativeRaven=nullptr;
+ // Native AI regression: Alpha alone, owner formula, finite counter, no refill.
+ static unsigned char control[0x60]{},tick[0x40]{};void* controlPtr=control;std::memcpy(tick,&controlPtr,8);
+ auto budget=[](int n){std::memcpy(control+0x44,&n,4);};
+ auto remaining=[](){int n;std::memcpy(&n,control+0x44,4);return n;};
+ pet.cls=419;ap->costs[ai]=1;ap->levels[ai]=20;ap->costs[vi]=0;player.levels[221]=0;
+ *reinterpret_cast<int*>(records[Druid::Raven].data()+0x198)=646;
+ Curses::Evaluate=[](unsigned char,void* u,int formula,int skill,int level)->int{assert(u==&player&&formula==646&&skill==646&&level==20);return 8;};
+ static int aiCalls=0;Druid::NativeRavenAi=[](void*,void*,void*){++aiCalls;};
+ budget(-1);Druid::RavenAi(game,&pet,tick);assert(remaining()==8&&aiCalls==1);
+ for(int n=7;n>=0;--n){budget(n);Druid::RavenAi(game,&pet,tick);assert(remaining()==n);}
+ ap->costs[ai]=0;budget(-1);Druid::RavenAi(game,&pet,tick);assert(remaining()==-1);
+ ap->costs[ai]=1;pet.cls=420;Druid::RavenAi(game,&pet,tick);assert(remaining()==-1);
+ Druid::SyncRavenLevel(&player,12);assert(player.levels[646]==12&&player.levels[221]==0);Druid::Disable(game,&player,ai);assert(player.levels[646]==0&&player.levels[221]==0);
+ puts("PASS: hidden Raven level tracks Alpha, is present before native spawn, and clears on disable without changing Avatar.");
+ puts("PASS: Raven AI initializes owner-scaled hits without Avatar; spent hits are never refilled; inactive Alpha and other monsters untouched.");
  puts("PASS: Druid simultaneous reservations, native morph reversal/renewal, no lightning/defense from Avatar, max-resist steps, three frost ticks, bounded Raven cadence, fifth-hit trigger, cone bounds and session cleanup.");
 }

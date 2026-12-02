@@ -24,6 +24,7 @@ int main(){
  marks[1]=false;PlayerTick(game,&player);assert(p->ward==0);
  assert(Stacks(499)==0&&Stacks(500)==1&&Stacks(999)==1&&Stacks(1000)==2);
  static int count=0;NativeSummon=[](void*,void*,int s,int){if(s!=ZerglingSkill)return 77;++count;return 1;};player.stats[468]=1;
+ marks[2]=false;assert(Summon(game,&player,ZerglingSkill,1)==0&&count==0);marks[2]=true;
  assert(Summon(game,&player,ZerglingSkill,1)==1&&count==10);assert(Summon(game,&player,ZerglingSkill,1)==0&&count==10);
  ::Frame(1804);assert(Summon(game,&player,ZerglingSkill,1)==0);::Frame(1805);assert(Summon(game,&player,ZerglingSkill,1)==1&&count==20);assert(Summon(game,&player,5,1)==77);
 

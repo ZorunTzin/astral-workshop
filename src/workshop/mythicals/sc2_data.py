@@ -45,11 +45,11 @@ def install(root):
   for r in skills:
    if r is not sk and r['skill']=='Summon Zerglings':r.update(skill='Ws Reserved SC2 Summon',skilldesc='',InGame='0')
   sk.clear();sk.update(copy.deepcopy(next(r for r in skills if r['skill']=='Summon Spirit Wolf')));sk.update(skill='Summon Zerglings',**{'*Id':'355'})
-  sk.update(charclass='dru',skilldesc='ws_sc2_zerglings',summon=pet['Id'],pettype='ws_sc2_zerglings',petmax="9+stat('ws_pet_count'.accr)",summode='NU',srvdofunc='119',srvstfunc='',reqlevel='1',reqskill1='',reqskill2='',reqskill3='',maxlvl='1',mana='25',minmana='25',lvlmana='0',localdelay='1500',globaldelay='0',calc1='0',calc2='ulvl',calc3='0',calc4='0',InTown='0')
+  sk.update(charclass='',skilldesc='ws_sc2_zerglings',summon=pet['Id'],pettype='ws_sc2_zerglings',petmax="9+stat('ws_pet_count'.accr)",summode='NU',srvdofunc='119',srvstfunc='',reqlevel='1',reqskill1='',reqskill2='',reqskill3='',maxlvl='1',mana='25',minmana='25',lvlmana='0',localdelay='1500',globaldelay='0',calc1='0',calc2='ulvl',calc3='0',calc4='0',InTown='0')
   for k in list(sk):
    if k.startswith(('passivestat','passivecalc','aurastat','EMin','EMax','ELen','EDmg')) or k in ('EType','calc5','calc6'):sk[k]=''
   for i,(stat,calc) in enumerate([('mindamage','3000'),('maxdamage','3000'),('damagepercent',"stat('ws_pet_damage'.accr)"),('attackrate',"150+stat('ws_pet_speed'.accr)"),('velocitypercent',"100+stat('ws_pet_speed'.accr)"),('maxhp',"1000*256*(100+stat('ws_pet_life'.accr))/100")],1):sk['passivestat'+str(i)]=stat;sk['passivecalc'+str(i)]=calc
-  desc=up('skilldesc','skilldesc','ws_sc2_zerglings',next(r for r in tabs['skilldesc'][1] if r['skilldesc']=='summon spirit wolf'));desc.update(**{'IconCel':'60','str name':'WsSC2SummonName','str short':'WsSC2SummonDesc','str long':'WsSC2SummonDesc','str alt':'WsSC2SummonName'})
+  desc=up('skilldesc','skilldesc','ws_sc2_zerglings',next(r for r in tabs['skilldesc'][1] if r['skilldesc']=='summon spirit wolf'));desc.update(**{'SkillPage':'0','SkillRow':'0','SkillColumn':'0','ListRow':'0','IconCel':'60','str name':'WsSC2SummonName','str short':'WsSC2SummonDesc','str long':'WsSC2SummonDesc','str alt':'WsSC2SummonName'})
   for k in list(desc):
    if k.startswith(('descline','desctext','desccalc','dsc2','dsc3')):desc[k]=''
   for i,(name,slug,table,base,height,normal) in enumerate(ITEMS):

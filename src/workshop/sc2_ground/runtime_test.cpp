@@ -23,13 +23,14 @@ int main(){
  SoulHarvest::Room=[](void*)->void*{return reinterpret_cast<void*>(1);};
  MonsterRuntime::Spawn=[](void*,void*,int,int,int cls,int,int,unsigned short)->void*{assert(cls==Classes[int(Kind::Locust)]&&spawned<4);auto& u=babies[spawned];u.type=1;u.id=500+spawned++;u.cls=cls;return &u;};
  MonsterRuntime::ChildSpawned=nullptr;Assassin::SetTarget=nullptr;Barbarian::ModeInfo=nullptr;Barbarian::ModeChange=nullptr;
+ for(int stat:{67,68,105})host.stats[stat]=25;
  Actor summoner;summoner.kind=Kind::SwarmHost;summoner.id=Key(&host);
  Act(summoner,&host,&player);assert(spawned==0);
  summoner.burrow.step(200,true);Act(summoner,&host,&player);assert(spawned==0);
  summoner.burrow.step(235,true);Act(summoner,&host,&player);assert(spawned==2&&Children.size()==2);
  Act(summoner,&host,&player);assert(spawned==4&&Children.size()==4);
  Act(summoner,&host,&player);assert(spawned==4&&LivingChildren(Key(&host))==4);
- for(auto& u:babies){assert(u.stats[6]==800&&u.stats[12]==20);}for(auto& c:Children)assert(c.until==500&&c.owner==Key(&host));
+ for(auto& u:babies){assert(u.stats[6]==800&&u.stats[12]==20);for(int stat:{67,68,105})assert(u.stats[stat]==25);}for(auto& c:Children)assert(c.until==500&&c.owner==Key(&host));
  puts("PASS native summon adapter: no surface/digging summons, two per cycle, four total, inherited life/level, owner and lifetime.");
  puts("PASS SC2 runtime: class isolation, real damage shield/barrier scaling, timed fungal slow, live-child tracking, owner death, bounded effects and session reset.");
  MonsterRuntime::Reset(game);std::memset(static_cast<unsigned char*>(game)+0x2230,0,1024);std::memset(static_cast<unsigned char*>(game)+0x2630,0,1024);

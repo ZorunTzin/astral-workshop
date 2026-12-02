@@ -382,4 +382,10 @@ install_nov30(root)
 install_tree_expansion(root)
 from advanced_stats_tree import install as install_advanced_tree
 install_advanced_tree(root)
+from combat.curse_balance import install as install_curse_balance
+install_curse_balance(root)
+from chronicle_catalog import install as install_chronicle_catalog
+install_chronicle_catalog(root)
+from summon_identity import install as install_summon_identity
+install_summon_identity(root)
 export(root,[])

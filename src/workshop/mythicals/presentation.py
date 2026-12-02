@@ -20,7 +20,7 @@ def install(root):
    write(p,h,rows);assets.append(folder+'/'+table+'.txt')
   p=root/folder/'uniqueitems.txt';h,rows=read(p)
   for row in rows:
-   if row['index'] in keys:row['disableChronicle']='0' if row['spawnable']=='1' else '1'
+   if row['index'] in keys:row['disableChronicle']='0'
   write(p,h,rows);assets.append(folder+'/uniqueitems.txt')
  # Native two-cell belt sprites, retaining generated transparency and aspect ratio.
  for item in catalog:

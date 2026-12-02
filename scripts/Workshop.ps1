@@ -45,6 +45,8 @@ function Copy-WorkshopSources {
     Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'stash_organizer_catalog.py'),$workshopStage,(Join-Path $workshopStage 'workshop/stash_organizer_catalog.h'))
     Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'endgame/refresh_panel.py'),$workshopStage)
     Invoke-WorkshopCommand $workshopPython @('-c',"import sys;sys.path.insert(0,r'$workshopSource');from mythicals.poe_data import finalize;finalize(r'$workshopStage')")
+    Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'chronicle_catalog.py'),$workshopStage)
+    Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'summon_identity.py'),$workshopStage)
     & robocopy (Join-Path $workshopRepository 'docs\workshop') (Join-Path $workshopStage 'workshop') *.md /S /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
     if ($LASTEXITCODE -ge 8) { throw 'Documentation staging failed.' }
     Invoke-WorkshopCommand $workshopPython @('-c',"import sys;from pathlib import Path;sys.path.insert(0,r'$workshopSource');from atlas_assets import export;export(Path(r'$workshopStage'),[])")

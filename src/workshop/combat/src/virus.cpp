@@ -7,6 +7,7 @@
 #include "curses_native.h"
 #include "soul_harvest.h"
 #include "../aura_buffs.h"
+#include "../resource_callback_guard.h"
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -475,6 +476,7 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const D2RL::PluginContext* c) noexce
                  reinterpret_cast<void**>(&Pulse::OriginalCreate)))
         return false;
     if (!AuraBuffs::Install(c)) return false;
+    if (!ResourceCallbackGuard::Install(c)) return false;
     if (!NativeProbe::Register(c))
         return false;
     Virus::Log(

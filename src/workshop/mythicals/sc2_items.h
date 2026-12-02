@@ -66,7 +66,7 @@ inline void __cdecl Death(const D2RL::PluginContext*,const D2RL::Lifecycle::Mons
  hit={};
 }
 inline AuraBuffs::SkillFn NativeSummon=nullptr;
-inline int __fastcall Summon(void* g,void* u,int skill,int level){if(skill!=ZerglingSkill)return NativeSummon(g,u,skill,level);Reset(g);if(!Curses::Player(u)||!AuraFeatures::Alive(u))return 0;auto p=Track(u);if(!p||Last<p->ready)return 0;
+inline int __fastcall Summon(void* g,void* u,int skill,int level){if(skill!=ZerglingSkill)return NativeSummon(g,u,skill,level);Reset(g);if(!Curses::Player(u)||!AuraFeatures::Alive(u)||!Has(u,2))return 0;auto p=Track(u);if(!p||Last<p->ready)return 0;
  int count=std::clamp(9+Ramp::GetUnit(u,468,0),1,128),made=0;for(int i=0;i<count;++i)made+=NativeSummon(g,u,skill,level)!=0;if(made)p->ready=Last+TreeStats::Duration(u,1500);return made?1:0;
 }
 // A non-null unit sends properties to the player, not the item (native ITEMMODS contract).

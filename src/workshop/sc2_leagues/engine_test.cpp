@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdio>
 int main(){using namespace SC2League;
+ for(unsigned r=0;r<130;++r)assert(NydusRadius(r)==(32+r%13)*0.66);
  for(int loot:{100,200,500,1000}){int nexus=0,nydus=0;for(unsigned r=0;r<10000;++r){nexus+=MythicalWin(2,loot,r);nydus+=MythicalWin(3,loot,r);}assert(nexus==5*loot&&nydus==loot);}
  assert(MythicalChance(2,100000)==10000&&MythicalChance(3,100000)==10000&&MythicalChance(0,100)==0&&MythicalChance(1,100)==0&&MythicalChance(2,-1)==0);
 
