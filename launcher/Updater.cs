@@ -18,6 +18,14 @@ public static class Updater {
   return result;
  }
  static bool Preserved(string p)=>p.StartsWith("d2rloader/config/",StringComparison.OrdinalIgnoreCase);
+ internal static void MigrateLoader14(string root) {
+  var config=Path.Combine(root,"d2rloader/config/d2rloader.toml");
+  var text=File.Exists(config)?File.ReadAllText(config):"";
+  if(!System.Text.RegularExpressions.Regex.IsMatch(text,@"(?m)^\s*\[d2rcore\.monster_hud\]\s*(?:#.*)?$")) {
+   Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+   File.WriteAllText(config,text.TrimEnd()+"\n\n[d2rcore.monster_hud]\nenabled = true\nshow_life = true\nshow_level = true\nshow_auras = true\nshow_aura_levels = true\nshow_resistances = true\nreplace_immunity_text = false\n");
+  }
+ }
  static string Hash(string file) {using var stream=File.OpenRead(file);return Convert.ToHexString(SHA256.HashData(stream));}
  static void NoLinks(string root) {if(!Directory.Exists(root))return;foreach(var p in Directory.EnumerateFileSystemEntries(root)){if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new IOException("Linked files are not supported in the mod folder: "+p);if(Directory.Exists(p))NoLinks(p);}}
  static void CopyTree(string from,string to) {Directory.CreateDirectory(to);foreach(var file in Directory.EnumerateFiles(from))File.Copy(file,Path.Combine(to,Path.GetFileName(file)),true);foreach(var dir in Directory.EnumerateDirectories(from))CopyTree(dir,Path.Combine(to,Path.GetFileName(dir)));}
@@ -42,7 +50,7 @@ public static class Updater {
   var json=await response.Content.ReadAsStringAsync(token);
   var release=JsonSerializer.Deserialize<ModRelease>(json)??throw new InvalidDataException("Empty release manifest.");Validate(release,live);
   var valid=await Task.Run(()=>release.Files.All(f=>{token.ThrowIfCancellationRequested();var p=SafePath(live,f.Path);return File.Exists(p)&&(Preserved(f.Path)||Hash(p).Equals(f.Sha256,StringComparison.OrdinalIgnoreCase)||DensityModifier.Matches(live,f));}),token);
-  if(valid&&File.Exists(Path.Combine(live,".astral-version"))&&File.ReadAllText(Path.Combine(live,".astral-version"))==release.Version){EnsureGameStopped();DensityModifier.Apply(live,release,densityMultiplier);progress.Report(($"Mod is up to date. Monster density: x{densityMultiplier}.",100));return;}
+  if(valid&&File.Exists(Path.Combine(live,".astral-version"))&&File.ReadAllText(Path.Combine(live,".astral-version"))==release.Version){EnsureGameStopped();if(Version.TryParse(release.Version,out var currentVersion)&&currentVersion>=new Version(1,0,0))MigrateLoader14(live);DensityModifier.Apply(live,release,densityMultiplier);progress.Report(($"Mod is up to date. Monster density: x{densityMultiplier}.",100));return;}
   var id=Guid.NewGuid().ToString("N");var stage=Path.Combine(mods,".astral-stage-"+id);var zip=Path.Combine(mods,".astral-download-"+id+".zip");var backup=Path.Combine(mods,".astral-backup-"+id);
   try {
    using(var download=await Http.GetAsync(Base+release.Archive,HttpCompletionOption.ResponseHeadersRead,token)) {
@@ -69,6 +77,7 @@ public static class Updater {
   using var archive=ZipFile.OpenRead(zip);var expected=release.Files.ToDictionary(f=>f.Path,StringComparer.OrdinalIgnoreCase);var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long expanded=0;
   foreach(var entry in archive.Entries){token.ThrowIfCancellationRequested();if(entry.FullName.EndsWith('/'))continue;var destination=SafePath(stage,entry.FullName);if(!expected.TryGetValue(entry.FullName,out var spec)||!seen.Add(entry.FullName)||((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new InvalidDataException("Unexpected archive entry.");expanded+=entry.Length;if(expanded>32L*1024*1024*1024)throw new InvalidDataException("Update is too large.");var temp=destination+".astral-new";Directory.CreateDirectory(Path.GetDirectoryName(destination)!);entry.ExtractToFile(temp,true);if(!Hash(temp).Equals(spec.Sha256,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("File checksum failed: "+entry.FullName);if(Preserved(entry.FullName)&&File.Exists(destination))File.Delete(temp);else File.Move(temp,destination,true);}
   if(seen.Count!=expected.Count)throw new InvalidDataException("Update archive is incomplete.");
+  if(Version.TryParse(release.Version,out var version)&&version>=new Version(1,0,0))MigrateLoader14(stage);
   File.WriteAllText(prior,json);File.WriteAllText(Path.Combine(stage,".astral-version"),release.Version);
  }
 }

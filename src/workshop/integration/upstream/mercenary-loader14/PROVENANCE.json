@@ -1,0 +1,8 @@
+{
+  "source": "Frankenstein Mod 0.25.5, Nexus mod 673, downloaded by user",
+  "original_sha256": "19bd149c5246dc3298a90540cd6aa689735a3e903a0bc1c63628b003efcd5e73",
+  "installed_sha256": "94bad6f7789a16aa7045c0d15b749ade171c88f30189b55ac5a39645fd870440",
+  "adaptation": "Only exact active-mod identity string retargeted. Loader/Core/native guards unchanged. Existing layouts identical. Existing saved pages and config preserved.",
+  "runtime_status": "Confirmed working by user on 2026-12-04",
+  "installed_filename": "d2rl-fmmp-mercenary-charms.dll (loads before d2rl-workshop-combat.dll)"
+}

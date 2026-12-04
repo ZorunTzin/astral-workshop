@@ -91,9 +91,7 @@ inline int TooltipKills(const D2RL::PluginContext* c,D2RL::ItemHandle handle,con
   if(items->getItemDetails(c,handle,&details,stats.data(),unsigned(stats.size()))==D2RL::Items::Result::Success){int total=0;for(unsigned i=0;i<std::min<unsigned>(details.statCount,unsigned(stats.size()));++i)if(stats[i].statId==Counter&&!stats[i].layer)total+=stats[i].value;return total;}
  }
  // Same guarded ABI-1 client lookup used by the Forge tooltip.
- auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));if(!core||!Ramp::GetUnit)return -1;
- const unsigned char guard[]={0x44,0x89,0xf9,0x31,0xd2,0xff,0x15,0x94,0x34,0x2e,0x00};if(std::memcmp(core+0x41d309,guard,sizeof(guard)))return -1;
- auto lookup=*reinterpret_cast<void*(__fastcall**)(unsigned,unsigned)>(core+0x7007a8);if(!lookup)return -1;
+ auto lookup=WorkshopPlayer::Find;if(!lookup||!Ramp::GetUnit)return -1;
  auto u=static_cast<unsigned*>(lookup(info.runtimeId,4));if(!u||u[0]!=4||u[1]!=info.classId||u[2]!=info.runtimeId)return -1;
  return Ramp::GetUnit(u,Counter,0);
 }

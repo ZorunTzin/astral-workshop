@@ -2,6 +2,11 @@
 // removes Expansion separators and assigns consecutive numeric row IDs.
 void __cdecl auditProperties(const PluginContext* ctx,const Lifecycle::DataTablesLoadedEvent*,void*) noexcept {
     const DataTableService* tables{};if(ctx->QueryService(&tables)!=ServiceQueryResult::Success)return;
+    for(auto bank:{DataTables::Bank::Rotw,DataTables::Bank::Lod,DataTables::Bank::Classic}){
+        DataTables::TableView affixes{.structSize=DataTables::TableViewSize};
+        auto result=tables->getTable(ctx,bank,DataTables::TableId::MagicAffixes,&affixes);
+        char line[160];std::snprintf(line,sizeof(line),"Loader14 affix shape: bank=%u result=%u rows=%u size=%u expected=2043/140",unsigned(bank),unsigned(result),affixes.rowCount,affixes.rowSize);ctx->LogInfo(line);
+    }
     DataTables::TableView view{.structSize=DataTables::TableViewSize};
     if(tables->getTable(ctx,DataTables::Bank::Rotw,DataTables::TableId::Properties,&view)!=DataTables::Result::Success||view.rowCount<470)return;
     auto value=[&](unsigned row,unsigned offset){unsigned short stat=0;std::memcpy(&stat,static_cast<const unsigned char*>(view.rows)+row*view.rowSize+offset,2);return stat;};

@@ -24,12 +24,12 @@ uintptr_t indirect(uintptr_t p){return *reinterpret_cast<uint16_t*>(p)==0x15ff?*
 bool resolve(const PluginContext* ctx) noexcept {
     __try {
         const auto exe=ctx->exeBase;
-        if(hash(reinterpret_cast<unsigned char*>(exe+0x23bcf0),1505)!=0x0606B958AEEBD4E8ULL)return false;
+        if(hash(reinterpret_cast<unsigned char*>(exe+0x23bcf0),1505)!=0x0606B958AEEBD4E8ULL){ctx->LogError("[stash] Native event dispatcher fingerprint mismatch");return false;}
         const auto call=exe+0x23c2a8;
         if(*reinterpret_cast<unsigned char*>(call)!=0xe8)return false;
         auto target=relative(call,5,1);
         if(*reinterpret_cast<uint16_t*>(target)==0x25ff)target=*reinterpret_cast<uintptr_t*>(relative(target,6,2));
-        if(hash(reinterpret_cast<unsigned char*>(target),317)!=0x11116ABEB33A3AAAULL)return false;
+        if(hash(reinterpret_cast<unsigned char*>(target),332)!=0x68230689BFCD8A22ULL){ctx->LogError("[stash] Loader 1.4 page function fingerprint mismatch");return false;}
         auto c=indirect(target+0x2b),s=indirect(target+0x3d);
         if(!c||!s)return false;
         const auto core=reinterpret_cast<uintptr_t>(GetModuleHandleW(L"D2RCore.dll"));
@@ -45,7 +45,7 @@ bool resolve(const PluginContext* ctx) noexcept {
             for(auto at=begin+8;at+8<=end;at+=8)for(unsigned k=0;k<4;++k)
                 if(*reinterpret_cast<uint64_t*>(at)==anchors[k]){++hits[k];values[k]=*reinterpret_cast<uintptr_t*>(at-8);}
         }
-        if(hits[0]!=1||hits[1]!=1||hits[2]!=1||!values[0]||!values[1]||!values[2])return false;
+        if(hits[0]!=1||hits[1]!=1||hits[2]!=1||!values[0]||!values[1]||!values[2]){ctx->LogError("[stash] UI descriptor anchors unavailable or ambiguous");return false;}
         if(hits[3]!=1||!values[3])return false;
         setText=reinterpret_cast<SetTextFn>(values[3]);
         child=reinterpret_cast<FindFn>(values[2]);

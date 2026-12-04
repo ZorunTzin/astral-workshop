@@ -1,15 +1,44 @@
 #pragma once
 #include "panel_layout.h"
 inline const PanelService* ChoicePanels=nullptr;
+inline const WidgetService* ChoiceWidgets=nullptr;
 inline const ThreadService* ChoiceThreads=nullptr;
 inline Panels::RegistrationHandle ChoicePanel=0;
 inline std::atomic<bool> ChoiceSyncPending{false};
 inline unsigned ChoiceShownEpoch=0;
 inline bool ChoiceHidden=false,ToggleWasDown=false;inline unsigned HiddenEpoch=0;
 inline bool ShowActive=false;inline int ActivePage=0;
+inline int SetWidgetOffers(const Run& run) noexcept {
+ int stage=run.stage;const Offer* offers=run.offers.data();int active[ModCount]{},activeCount=0;
+ for(int i=0;i<ModCount;++i)if(run.bonuses[i])active[activeCount++]=i;
+ int page=ActivePage%std::max(1,(activeCount+7)/8),shown=0;
+ Widgets::WidgetHandle root=0;
+ if(ChoiceWidgets->findPanel(Context,"workshop-curses/TrialChoices",&root)!=Widgets::Result::Success)return 0;
+ WorkshopWidgets::Names(NativeChoiceLayout,[&](const char* key){
+    int slot,s,m,t,league;bool visible=false,isOffer=false;
+    if(std::sscanf(key,"LeagueOffer_%d_%d_%d_%d_%d",&slot,&s,&m,&t,&league)==5&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier&&league==offers[slot].value;}
+    else if(std::sscanf(key,"Offer_%d_%d_%d_%d",&slot,&s,&m,&t)==4&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier;}
+    else if(std::sscanf(key,"Category_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==int(Positive[int(offers[slot].mod)]);
+    else if(std::sscanf(key,"NextWave_%d_%d",&s,&t)==2){int powers[]={10000,1000,100,10,1};int next=run.wave+1;visible=s>=0&&s<5&&next/powers[s]%10==t&&(s==4||next>=powers[s]);}
+    else if(std::sscanf(key,"RerollCount_%d",&t)==1)visible=!ShowActive&&t==run.rerolls;
+    else if(std::sscanf(key,"BanishCount_%d",&t)==1)visible=!ShowActive&&t==run.banishes;
+    else if(!std::strcmp(key,"Reroll")||!std::strcmp(key,"Banish"))visible=!ShowActive;
+    else if(std::sscanf(key,"Rarity_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==offers[slot].tier;
+    else if(std::sscanf(key,"Active_%d_%d",&slot,&m)==2)visible=ShowActive&&slot>=0&&slot<8&&page*8+slot<activeCount&&active[page*8+slot]==m;
+    else if(std::sscanf(key,"Value_%d_%d_%d",&slot,&s,&t)==3){int index=page*8+slot;int powers[]={10000,1000,100,10,1};visible=ShowActive&&slot>=0&&slot<8&&s>=0&&s<5&&index<activeCount&&run.bonuses[active[index]]/powers[s]%10==t&&(s==4||run.bonuses[active[index]]>=powers[s]);}
+    else if(!std::strcmp(key,"ActiveNext")||!std::strcmp(key,"ActiveNextLabel"))visible=ShowActive&&activeCount>8;
+    else if(!std::strcmp(key,"ActiveHelp"))visible=ShowActive;
+    else if(!std::strcmp(key,"ActiveEmpty"))visible=ShowActive&&!activeCount;
+    else if(!std::strncmp(key,"Card",4)||!std::strcmp(key,"Finish")||!std::strcmp(key,"FinishLabel")||!std::strcmp(key,"Hint"))visible=!ShowActive;
+    else return;
+    if(WorkshopWidgets::Visible(Context,ChoiceWidgets,root,key,visible)&&isOffer&&visible)++shown;
+ });
+ ChoiceWidgets->releaseHandle(Context,root);return shown;
+}
 // Same guarded child traversal and visibility setter as Astral Atlas. Avoid
 // findWidget: the installed loader faults while resolving native child paths.
 inline int SetNativeOffers(const Run& run) noexcept {
+ if(WorkshopWidgets::Supported(ChoiceWidgets))return SetWidgetOffers(run);
  int stage=run.stage;const Offer* offers=run.offers.data();int active[ModCount]{},activeCount=0;
  for(int i=0;i<ModCount;++i)if(run.bonuses[i])active[activeCount++]=i;
  int page=ActivePage%std::max(1,(activeCount+7)/8);
@@ -88,6 +117,7 @@ inline SharedEvents::UiMessageAction __cdecl ChoiceMessage(const PluginContext*,
  return SharedEvents::UiMessageAction::Consume;
 }
 inline bool InstallChoicePanel(const PluginContext* c){
+ (void)c->QueryService(&ChoiceWidgets);
  const ResourceService* resources=nullptr;const SharedEventService* events=nullptr;
  if(c->QueryService(&ChoicePanels)!=ServiceQueryResult::Success||c->QueryService(&ChoiceThreads)!=ServiceQueryResult::Success||c->QueryService(&resources)!=ServiceQueryResult::Success||c->QueryService(&events)!=ServiceQueryResult::Success)return false;
  Resources::ResourceRegistration resource{.structSize=Resources::ResourceRegistrationSize,.path="data/global/ui/layouts/workshop-curses/TrialChoiceshd.json",.bytes=NativeChoiceLayout,.byteCount=sizeof(NativeChoiceLayout)-1};Resources::RegistrationHandle resourceHandle=0;

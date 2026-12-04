@@ -389,3 +389,7 @@ install_chronicle_catalog(root)
 from summon_identity import install as install_summon_identity
 install_summon_identity(root)
 export(root,[])
+
+# Loader 1.4 assets must run after all legacy UI generators.
+from integration.loader14_assets import prepare as prepare_loader14
+prepare_loader14(root)

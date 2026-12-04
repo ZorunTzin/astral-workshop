@@ -98,3 +98,12 @@ show_current_mod = false # Astral Workshop is drawn by the mod automap overlay.
 # "*" keeps every unlisted plugin in the normal mod-then-global order at that position.
 # Without "*", unlisted plugins activate after the listed ids.
 # load_order = ["d2rl-charm-inv", "*", "other-plugin-id"]
+
+[d2rcore.monster_hud]
+enabled = true
+show_life = true
+show_level = true
+show_auras = true
+show_aura_levels = true
+show_resistances = true
+replace_immunity_text = false

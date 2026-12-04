@@ -6,3 +6,10 @@ Loot effects use the MapSense shared Dear ImGui renderer. First-pickup deposit u
 The map generator is the upstream release helper and includes libd2; its license is included.
 ImGui, MinHook, tomlplusplus, nlohmann/json and other bundled notices are in licenses/.
 FMMP loot sounds were synthesized for this release.
+
+Astral Workshop 1.0.0: MapSense 2.2.14 from RuffDood/RuffnecKk-D2RLoader-Suite,
+commit aa31b9a5fd4101fba85ffb99617d88b2b93fc83c, with exact Loader 1.4 native
+contract adaptation. Corresponding source and MIT notices are shipped in the source archive.
+Mercenary charms from Frankenstein 0.25.5 (2026-12-03), MIT, Bogdan Bulai.
+Only the active mod identity is retargeted; load before Workshop combat.
+The legacy FMMP auto-collectibles and monster-display DLLs are no longer shipped.

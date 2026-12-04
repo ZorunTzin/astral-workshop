@@ -1,4 +1,5 @@
 #pragma once
+#include "pickup_history.h"
 // Retry only observed ground pickups of the League currencies, gems and runes through the engine's normal deposit path.
 // No item deletion, synthetic balance, or save-file manipulation is performed here.
 namespace LeagueStorage {
@@ -7,14 +8,7 @@ using Integer=unsigned(__fastcall*)(void*);
 using Boolean=bool(__fastcall*)(void*);
 using ClientFindFn=void*(__fastcall*)(unsigned,unsigned);
 inline ClientFindFn ClientFind=nullptr;
-inline void* localPlayer(){
- auto* core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
- const unsigned char guard[]={0xff,0x15,0xfe,0x39,0x2e,0x00};
- if(!core||std::memcmp(core+0x41caa4,guard,sizeof(guard)))return nullptr;
- auto index=*reinterpret_cast<unsigned(__fastcall**)()>(core+0x7004a8);
- auto lookup=*reinterpret_cast<void*(__fastcall**)(unsigned)>(core+0x7004d8);
- return index&&lookup?lookup(index()):nullptr;
-}
+inline void* localPlayer(){return WorkshopPlayer::Local();}
 inline void*(*LocalPlayer)()=localPlayer;
 using DepositFn=int(__fastcall*)(void*,void*,unsigned,unsigned,int,int,int);
 inline Pointer Destination=nullptr;
@@ -27,6 +21,7 @@ inline void report(const char* message){if(Context&&Reports++<24)Context->LogInf
 inline unsigned NextTick=0,LastTick=0,Deposited=0;inline void* Session=nullptr;
 struct GroundItem {unsigned id,code;};
 inline std::vector<GroundItem> Ground;
+inline PickupHistory History;
 inline bool currency(unsigned code){
  // All ordinary crafting orbs; trial currencies use their native Materials slots.
  for(const char* orb:{"ka3","oos","ooc","ooa","ooi","ooe","oor","Woa","Wob","Woc","Wod","Woe","Wof","Wog","Wt1","Wt2","Wt3","Wt4","Wt5","pk1","pk2","pk3","ua1","ua2","ua3","ua4","ua5","xa1","xa2","xa3","xa4","xa5","dhn","bey","mbr"})
@@ -39,19 +34,25 @@ inline bool currency(unsigned code){
  return false;
 }
 inline bool observed(unsigned id,unsigned code){return std::any_of(Ground.begin(),Ground.end(),[&](auto& g){return g.id==id&&g.code==code;});}
-inline void forget(unsigned id){Ground.erase(std::remove_if(Ground.begin(),Ground.end(),[&](auto& g){return g.id==id;}),Ground.end());}
+inline void forget(unsigned id){History.finish(id);Ground.erase(std::remove_if(Ground.begin(),Ground.end(),[&](auto& g){return g.id==id;}),Ground.end());}
 inline void observeGround(void* game){
  // Verified native item bucket RVA 0x4925b0: items start at game + 0x2e30.
  for(unsigned b=0;b<128;++b){void* u=nullptr;std::memcpy(&u,static_cast<unsigned char*>(game)+0x2e30+8*b,8);
   for(unsigned n=0;u&&n<4096;++n){void* next=nullptr;std::memcpy(&next,static_cast<unsigned char*>(u)+0x158,8);
-   unsigned mode=static_cast<unsigned*>(u)[3];if(*static_cast<unsigned*>(u)==4&&(mode==3||mode==5)&&currency(Code(u))&&!observed(Barbarian::Id(u),Code(u)))Ground.push_back({Barbarian::Id(u),Code(u)});u=next;
+   unsigned mode=static_cast<unsigned*>(u)[3];
+   if(*static_cast<unsigned*>(u)==4&&currency(Code(u))){
+    const auto id=Barbarian::Id(u),code=Code(u);
+    if(History.observe(id,code,mode==3||mode==5)&&!observed(id,code))Ground.push_back({id,code});
+   }u=next;
   }
  }
  Ground.erase(std::remove_if(Ground.begin(),Ground.end(),[&](auto& g){
-  void* u=Curses::Find(game,4,g.id);if(!u||Code(u)!=g.code)return true;
+  void* u=Curses::Find(game,4,g.id);if(!u||Code(u)!=g.code){History.finish(g.id);return true;}
   unsigned mode=static_cast<unsigned*>(u)[3];if(mode==3||mode==5)return false;
   auto d=*reinterpret_cast<unsigned char**>(static_cast<unsigned char*>(u)+0x10);
-  return mode!=0||!d||d[0x55]!=0; // Cursor, Cube or stash means manual handling: stop retrying.
+  const bool manual=mode!=0||!d||d[0x55]!=0;
+  if(manual)History.finish(g.id);
+  return manual; // Cursor, Cube or stash means manual handling: stop retrying.
  }),Ground.end());
 }
 inline void* bank(void* game,void* inventory){
@@ -97,7 +98,7 @@ inline void collect(void* game,void* player){
 }
 inline void frame(void* game,unsigned now){
  if(!Deposit)return;
- if(Session!=game||now<LastTick){Session=game;NextTick=0;Deposited=0;Reports=0;SeenChecks=0;Ground.clear();}
+ if(Session!=game||now<LastTick){Session=game;NextTick=0;Deposited=0;Reports=0;SeenChecks=0;Ground.clear();History.clear();}
  LastTick=now;observeGround(game);if(now<NextTick)return;NextTick=now+25;
  AuraFeatures::Units(game,0,[&](void* p){if(MonsterRuntime::Living(p))collect(game,p);});
 }

@@ -119,9 +119,26 @@ bool installForgeChronicle(const PluginContext* ctx){
  {0x3d8b94,"\x74\x6a",2},
  {0x5269c0,"\x40\x55\x53\x56\x57\x41\x54\x41\x55\x41\x56\x41\x57\x48\x8d\xac\x24\x08\xea\xff\xff",21},
  {0x2317e0,"\x40\x55\x53\x57\x48\x8d\xac\x24\x80\xf6\xff\xff\x48\x81\xec\x80\x0a\x00\x00",19},
- {0x231962,"\xe8\xcd\x9c\xbf\x03",5},
- {0x3e2b634,"\xff\x25\x86\xf6\xff\xff",6}};
+ {0x231962,"\xe8\xaf\xa6\xbf\x03",5}};
  for(const auto& g:guards)if(std::memcmp(exe+g.rva,g.bytes,g.size)){ctx->LogError("Chronicle native signature mismatch; integration not installed");return false;}
+ // Resolve the audited call through its current game-image thunk. Do not
+ // patch the Core function or assume a fixed loader-generated pointer slot.
+ int32_t callOffset=0,slotOffset=0;
+ std::memcpy(&callOffset,exe+0x231963,4);
+ const intptr_t thunkRva=0x231967+intptr_t(callOffset);
+ auto dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(exe);
+ auto nt=reinterpret_cast<const IMAGE_NT_HEADERS64*>(exe+dos->e_lfanew);
+ const auto imageSize=nt->OptionalHeader.SizeOfImage;
+ if(thunkRva<0||uintptr_t(thunkRva)+6>imageSize)return false;
+ auto thunk=exe+thunkRva;
+ if(thunk[0]!=0xff||thunk[1]!=0x25)return false;
+ std::memcpy(&slotOffset,thunk+2,4);
+ const intptr_t nameSlotRva=thunkRva+6+intptr_t(slotOffset);
+ if(nameSlotRva<0||uintptr_t(nameSlotRva)+sizeof(void*)>imageSize)return false;
+ std::memcpy(&originalChronicleName,exe+nameSlotRva,sizeof(originalChronicleName));
+ MEMORY_BASIC_INFORMATION target{};
+ if(!originalChronicleName||!VirtualQuery(reinterpret_cast<const void*>(originalChronicleName),&target,sizeof(target))||
+    target.State!=MEM_COMMIT||!(target.Protect&(PAGE_EXECUTE|PAGE_EXECUTE_READ|PAGE_EXECUTE_READWRITE|PAGE_EXECUTE_WRITECOPY)))return false;
  chronicleAdd=reinterpret_cast<ChronicleAddFn>(exe+0x3471a0);
  chronicleClient=reinterpret_cast<ChronicleClientFn>(exe+0x48fde0);
  chroniclePlayer=reinterpret_cast<ChroniclePlayerFn>(exe+0x484c90);
@@ -141,10 +158,9 @@ bool installForgeChronicle(const PluginContext* ctx){
  // Preserve the native localized chat template, item link, toast and catalog updates.
  auto notifyHook=MakeInlineHook(0x2317e0,guards[8].bytes,guards[8].size,reinterpret_cast<void*>(chronicleNotify),reinterpret_cast<void**>(&originalChronicleNotify));
  if(!ctx->api->installInlineHook(ctx,&notifyHook))return false;
- std::memcpy(&originalChronicleName,exe+0x3e2acc0,sizeof(originalChronicleName));
- if(!originalChronicleName)return false;
+
  chronicleNameReturn=exe+0x231967;
- if(!ctx->PatchWriteU64(0x3e2acc0,&originalChronicleName,sizeof(originalChronicleName),reinterpret_cast<std::uint64_t>(chronicleItemName)))return false;
+ if(!ctx->PatchWriteU64(uint64_t(nameSlotRva),&originalChronicleName,sizeof(originalChronicleName),reinterpret_cast<std::uint64_t>(chronicleItemName)))return false;
  forgeChronicleInstalled=true;
  ctx->LogInfo("Native Chronicle Runeforged integration enabled");return true;
 }

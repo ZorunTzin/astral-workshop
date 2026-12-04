@@ -1,4 +1,6 @@
 #include <D2RLPlugin/api.h>
+#include "../../widget_access.h"
+#include "../../local_player.h"
 #include "ramp.h"
 #include "ramp_native.h"
 #include "pulse.h"
@@ -224,7 +226,7 @@ __declspec(dllexport) void** FMMP_Curse_ObservedGame = &Curses::ObservedGame;
 }
 static constexpr D2RL::PluginInfo Info = {
     D2RL::PluginInfoSize,
-    4,
+    D2RL_PLUGIN_ABI_VERSION,
     "workshop-curses",
     "Workshop Curses and Aura Buffs",
     "0.20.2",
@@ -254,6 +256,7 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const D2RL::PluginContext* c) noexce
     if (!c->api->checkExpectedBytes(c, 0x5896e0, castBytes, sizeof(castBytes)) ||
         !c->api->checkExpectedBytes(c, 0x48fe80, findBytes, sizeof(findBytes)))
         return false;
+    if(!WorkshopPlayer::Install(c))return false;
     Virus::Context = c;
     Virus::Find = reinterpret_cast<Virus::FindFn>(c->exeBase + 0x48fe80);
     Virus::Cast = reinterpret_cast<Virus::CastFn>(c->exeBase + 0x5896e0);

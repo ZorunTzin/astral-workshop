@@ -15,8 +15,8 @@ plugin="d2rloader/plugins/d2rl-astral-workshop.dll"
 plugins=[plugin,"d2rloader/plugins/d2rl-workshop-combat.dll"]
 assets += ["data/global/excel/"+p+s+".txt" for p in ("","base/") for s in ("skills","skilldesc","states","missiles","monstats","monequip","monstats2","charstats","pettype")]
 import json
-plugins += ["d2rloader/plugins/"+n for n in ("d2rl-celestialrayone-whirlwind-follow-cursor.dll","fmmp-auto-collectibles.dll","d2rl-ruffneckk-mapsense.dll","RuffnecKkMapSenseMapgen.exe","d2rl-buffhud.dll","d2rl-buffhud.mpq","fmmp-monster-display.dll")]
-assets += ["data/global/ui/layouts/"+p for p in ("pauselayouthd.json","pauselayoutgardenhd.json","controller/pauselayoutgardenhd.json")]
+plugins += ["d2rloader/plugins/"+n for n in ("d2rl-celestialrayone-whirlwind-follow-cursor.dll","d2rl-ruffneckk-mapsense.dll","RuffnecKkMapSenseMapgen.exe","d2rl-buffhud.dll","d2rl-buffhud.mpq")]
+assets += ["data/global/ui/layouts/"+p for p in ("pauselayouthd.json","pauselayoutgardenhd.json","controller/pauselayoutgardenhd.json","controller/pauselayouthd.json")]
 modfiles=["d2rloader/config/d2rloader.toml","d2rloader/config/celestialrayone.loot-filter.toml","bank.txt","d2rloader/config/celestialrayone.whirlwind.toml","d2rloader/config/ruffneckk-mapsense.toml","d2rloader/THIRD-PARTY-NOTICES-workshop.txt"]
 modfiles += [str(p.relative_to(src)).replace("\\","/") for p in (src/"d2rloader/licenses").glob("*") if p.is_file()]
 assets += ["data/global/excel/"+p+"monprop.txt" for p in ("","base/")]
@@ -84,7 +84,7 @@ assets += json.loads((src/'workshop/leagues/assets.json').read_text())
 docs += [str(p.relative_to(src)).replace(chr(92),'/') for p in (src/'workshop/leagues').rglob('*') if p.is_file() and '__pycache__' not in p.parts]
 
 assets += json.loads((src/'workshop/integration/mercenary-assets.json').read_text())
-plugins += ['d2rloader/plugins/fmmp-mercenary-charms.dll']
+plugins += ['d2rloader/plugins/d2rl-fmmp-mercenary-charms.dll']
 modfiles += ['d2rloader/config/fmmp-mercenary-charms.toml']
 
 assets += ['data/global/excel/hireling.txt','data/global/excel/base/hireling.txt']

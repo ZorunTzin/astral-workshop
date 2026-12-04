@@ -82,7 +82,7 @@
           "fields": {
             "rect": {
               "x": -129,
-              "y": 521
+              "y": 511
             },
             "filename": "LogoAnimation/Logo_BottomFlame",
             "fps": 20
@@ -96,7 +96,7 @@
               "x": -239,
               "y": 555,
               "width": 478,
-              "height": 90
+              "height": 55
             },
             "text": "Astral Workshop",
             "style": {
@@ -109,20 +109,29 @@
               "dropShadow": "$DefaultDropShadow"
             }
           }
-        },
-        {
-          "type": "AnimatedImageWidget",
-          "name": "BottomFlamesRI",
-          "fields": {
-            "rect": {
-              "x": -129,
-              "y": 603
-            },
-            "filename": "LogoAnimation/Logo_BottomFlame",
-            "fps": 20
-          }
         }
       ]
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PauseText",
+      "fields": {
+        "anchor": {
+          "x": 0.5
+        },
+        "rect": {
+          "y": 628
+        },
+        "text": "@d2r:Paused",
+        "style": {
+          "fontColor": "$PanelTitleColor",
+          "pointSize": "$XExtraLargeFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
     },
     {
       "type": "TableWidget",
@@ -151,7 +160,7 @@
       "children": [
         {
           "type": "TableRowWidget",
-          "name": "Mod Info",
+          "name": "Row Workshop Info",
           "children": [
             {
               "type": "ButtonWidget",
@@ -184,75 +193,8 @@
               "fields": {
                 "filename": "PauseMenu\\PauseButton",
                 "hoveredFrame": 3,
-                "textString": "@OptionsHD",
+                "textString": "@d2r:OptionsHD",
                 "onClickMessage": "PanelManager:OpenPanel:SettingsPanel",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "acceptsReturnKey": true,
-                "focusOnMouseOver": true,
-                "sound": "select"
-              }
-            }
-          ]
-        },
-        {
-          "type": "TableRowWidget",
-          "name": "Row LF",
-          "children": [
-            {
-              "type": "ButtonWidget",
-              "name": "LootFilter",
-              "fields": {
-                "filename": "PauseMenu\\PauseButton",
-                "hoveredFrame": 3,
-                "textString": "@LootFilter",
-                "onClickMessage": "PausePanelMessage:OpenLootFilter",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "acceptsReturnKey": true,
-                "focusOnMouseOver": true,
-                "sound": "select"
-              }
-            }
-          ]
-        },
-        {
-          "type": "TableRowWidget",
-          "name": "Row Chron",
-          "children": [
-            {
-              "type": "ButtonWidget",
-              "name": "Chronicle",
-              "fields": {
-                "filename": "PauseMenu\\PauseButton",
-                "hoveredFrame": 3,
-                "textString": "@Chronicle",
-                "onClickMessage": "PanelManager:OpenPanel:ChroniclePanel",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "acceptsReturnKey": true,
-                "focusOnMouseOver": true,
-                "sound": "select"
-              }
-            }
-          ]
-        },
-        {
-          "type": "TableRowWidget",
-          "name": "Row Return to Game",
-          "children": [
-            {
-              "type": "ButtonWidget",
-              "name": "ReturnToGame",
-              "fields": {
-                "filename": "PauseMenu\\PauseButton",
-                "hoveredFrame": 3,
-                "textString": "@ReturnToGame",
-                "pressLabelOffset": [
-                  0,
-                  0
-                ],
-                "onClickMessage": "PausePanelMessage:Close",
                 "textColor": "$LightButtonTextColor",
                 "text/style": "$StyleFEButtonText",
                 "acceptsReturnKey": true,
@@ -272,7 +214,7 @@
               "fields": {
                 "filename": "PauseMenu\\PauseButton",
                 "hoveredFrame": 3,
-                "textString": "@SaveAndExit",
+                "textString": "@d2r:SaveAndExit",
                 "pressLabelOffset": [
                   0,
                   0
@@ -283,6 +225,140 @@
                 "acceptsReturnKey": true,
                 "focusOnMouseOver": true,
                 "sound": "cursor_select"
+              }
+            }
+          ]
+        },
+        {
+          "type": "TableRowWidget",
+          "name": "Row Recreate Game",
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "RecreateGame",
+              "fields": {
+                "filename": "PauseMenu\\PauseButton",
+                "hoveredFrame": 3,
+                "textString": "@d2rloader:D2RLoaderRecreateGame",
+                "pressLabelOffset": [
+                  0,
+                  0
+                ],
+                "onClickMessage": "PausePanelMessage:RecreateGame",
+                "textColor": "$LightButtonTextColor",
+                "text/style": "$StyleFEButtonText",
+                "acceptsReturnKey": true,
+                "focusOnMouseOver": true,
+                "sound": "cursor_select"
+              }
+            }
+          ]
+        },
+        {
+          "type": "TableRowWidget",
+          "name": "Row Return to Game",
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "ReturnToGame",
+              "fields": {
+                "filename": "PauseMenu\\PauseButton",
+                "hoveredFrame": 3,
+                "textString": "@d2r:ReturnToGame",
+                "pressLabelOffset": [
+                  0,
+                  0
+                ],
+                "onClickMessage": "PausePanelMessage:Close",
+                "textColor": "$LightButtonTextColor",
+                "text/style": "$StyleFEButtonText",
+                "acceptsReturnKey": true,
+                "focusOnMouseOver": true,
+                "sound": "select"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ImageWidget",
+      "name": "LootChron Separator",
+      "fields": {
+        "rect": {
+          "x": -411,
+          "y": 369
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "filename": "PauseMenu\\Divider_Medium"
+      }
+    },
+    {
+      "type": "TableWidget",
+      "name": "PauseTableExtra",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rect": {
+          "x": -329,
+          "y": 395
+        },
+        "columns": [
+          {
+            "width": 658,
+            "alignment": {
+              "h": "center",
+              "v": "center"
+            }
+          }
+        ],
+        "rowHeight": 140,
+        "generateFocusLinks": true
+      },
+      "children": [
+        {
+          "type": "TableRowWidget",
+          "name": "Row Loot Filter",
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "LootFilter",
+              "fields": {
+                "filename": "PauseMenu\\PauseButton",
+                "hoveredFrame": 3,
+                "textString": "@d2r:LootFilter",
+                "onClickMessage": "PausePanelMessage:OpenLootFilter",
+                "textColor": "$LightButtonTextColor",
+                "text/style": "$StyleFEButtonText",
+                "acceptsReturnKey": true,
+                "focusOnMouseOver": true,
+                "sound": "select"
+              }
+            }
+          ]
+        },
+        {
+          "type": "TableRowWidget",
+          "name": "Row Chronicle",
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "Chronicle",
+              "fields": {
+                "filename": "PauseMenu\\PauseButton",
+                "hoveredFrame": 3,
+                "textString": "@d2r:Chronicle",
+                "onClickMessage": "PanelManager:OpenPanel:ChroniclePanel",
+                "textColor": "$LightButtonTextColor",
+                "text/style": "$StyleFEButtonText",
+                "acceptsReturnKey": true,
+                "focusOnMouseOver": true,
+                "sound": "select"
               }
             }
           ]

@@ -9,11 +9,16 @@ def install(root):
  manifest=json.loads((SOURCE/'PROVENANCE.json').read_text())
  for rel,digest in manifest['files'].items():
   assert hashlib.sha256((SOURCE/rel).read_bytes()).hexdigest()==digest, rel
- plugin=(SOURCE/'fmmp-mercenary-charms.dll').read_bytes()
+ binary_source=HERE/'upstream/mercenary-loader14'
+ metadata=json.loads((binary_source/'PROVENANCE.json').read_text())
+ plugin=(binary_source/'fmmp-mercenary-charms.dll').read_bytes()
+ assert hashlib.sha256(plugin).hexdigest()==metadata['original_sha256']
  old=b'FMMP-Experimental-R67\0';new=b'ReimaginedWorkshop\0'
  assert plugin.count(old)==1
  plugin=plugin.replace(old,new+b'\0'*(len(old)-len(new)))
- path=root/'d2rloader/plugins/fmmp-mercenary-charms.dll';path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(plugin)
+ assert hashlib.sha256(plugin).hexdigest()==metadata['installed_sha256']
+ # Initialization must precede Workshop combat's sentry scheduling hook.
+ path=root/'d2rloader/plugins/d2rl-fmmp-mercenary-charms.dll';path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(plugin)
  path=root/'d2rloader/config/fmmp-mercenary-charms.toml';path.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(SOURCE/path.name,path)
  assets=[]
  # Private art paths avoid replacing the player's inventory or shared UI art.

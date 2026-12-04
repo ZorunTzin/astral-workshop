@@ -2,9 +2,10 @@
 // stats are not multiplied on load or equip, so save/load cannot compound it.
 #include "affix_rules.inc"
 using AffixQualityFn = int(__fastcall*)(void*);
-using AffixTablesFn = unsigned char*(__fastcall*)(bool);
+
 AffixQualityFn affixQuality{};
-AffixTablesFn affixTables{};
+const DataTableService* affixTables{};
+const PluginContext* affixContext{};
 using AffixCodeFn=unsigned(__fastcall*)(void*);
 AffixCodeFn affixCode{};
 
@@ -60,31 +61,31 @@ Items::PropertySpec strengthenAffix(Items::PropertySpec property,unsigned qualit
 
 bool ordinaryAffixRecord(bool expansion,void* mods,int index,const Items::PropertySpec* property) {
     if(!affixTables||!mods||!property||index<0||index>=3)return false;
-    auto tables=affixTables(expansion);
-    if(!tables)return false;
-    const auto begin=*reinterpret_cast<uintptr_t*>(tables+0x15e8);
-    const auto end=*reinterpret_cast<uintptr_t*>(tables+0x1610);
     const auto record=reinterpret_cast<uintptr_t>(mods);
-    // Prefix/suffix records precede AutoMagic in the combined native table.
-    // The 0x8c stride and 0x24 property offset are verified for build 93847.
-    return begin&&end>begin&&record>=begin&&record<end&&
-        (record-begin)%0x8c==0&&
-        reinterpret_cast<uintptr_t>(property)==record+0x24+16*index;
+    // Workshop's generated tables: 852 suffixes, 1120 prefixes, 71 automagic rows.
+    // Fail closed on any different compiled shape, never scale automagic by accident.
+    for(auto bank:{DataTables::Bank::Rotw,DataTables::Bank::Lod,DataTables::Bank::Classic}){
+        DataTables::TableView view{.structSize=DataTables::TableViewSize};
+        if(affixTables->getTable(affixContext,bank,DataTables::TableId::MagicAffixes,&view)!=DataTables::Result::Success||
+           !view.rows||view.rowSize!=0x8c||view.rowCount!=2043)continue;
+        const auto begin=reinterpret_cast<uintptr_t>(view.rows),end=begin+1972*view.rowSize;
+        if(record>=begin&&record<end&&(record-begin)%view.rowSize==0&&
+           reinterpret_cast<uintptr_t>(property)==record+0x24+16*index)return true;
+    }
+    return false;
 }
 
 bool initializeAffixScaling(const PluginContext* ctx) {
     auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
-    auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
+    affixContext=ctx;
+    if(ctx->QueryService(&affixTables)!=ServiceQueryResult::Success)return false;
     const unsigned char qualityGuard[]={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9};
-    const unsigned char tablesGuard[]={0xff,0x15,0x07,0xef,0x2d,0x00};
-    if(!exe||!core||std::memcmp(exe+0x36cf60,qualityGuard,sizeof(qualityGuard))||
-        std::memcmp(core+0x422f63,tablesGuard,sizeof(tablesGuard)))return false;
+    if(!exe||std::memcmp(exe+0x36cf60,qualityGuard,sizeof(qualityGuard)))return false;
     const unsigned char codeGuard[]={0x48,0x89,0x5c,0x24,0x10,0x57,0x48,0x83,0xec,0x20,0x48,0x8b,0xf9,0x48,0x85,0xc9};
     if(std::memcmp(exe+0x36ef50,codeGuard,sizeof(codeGuard)))return false;
     affixCode=reinterpret_cast<AffixCodeFn>(exe+0x36ef50);
     affixQuality=reinterpret_cast<AffixQualityFn>(exe+0x36cf60);
-    affixTables=*reinterpret_cast<AffixTablesFn*>(core+0x701e70);
-    if(!affixTables)return false;
+
     ctx->LogInfo("Affix scaling enabled: Magic x2, Rare x1.35; prefix/suffix only, charms and jewels excluded");
     return true;
 }

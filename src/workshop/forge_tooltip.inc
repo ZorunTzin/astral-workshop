@@ -18,12 +18,7 @@ thread_local ForgeTooltipSnapshot forgeTooltipSnapshot;
 // uses this client unit lookup. Reuse it only after public handle validation,
 // on the tooltip thread, with a byte guard and full identity checks.
 bool readLegacyForge(const Items::ItemInfo& info,int& marker,int& value){
-    auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
-    if(!core||!readItemStat)return false;
-    const unsigned char guard[]={0x44,0x89,0xf9,0x31,0xd2,0xff,0x15,0x94,0x34,0x2e,0x00};
-    if(std::memcmp(core+0x41d309,guard,sizeof(guard)))return false;
-    auto lookup=*reinterpret_cast<void*(__fastcall**)(unsigned,unsigned)>(core+0x7007a8);
-    if(!lookup)return false;
+    auto lookup=WorkshopPlayer::Find;if(!lookup||!readItemStat)return false;
     auto* unit=static_cast<unsigned*>(lookup(info.runtimeId,4));
     if(!unit||unit[0]!=4||unit[1]!=info.classId||unit[2]!=info.runtimeId)return false;
     marker=readItemStat(unit,forgeMarkerStat,0);value=readItemStat(unit,forgeLevelStat,0);

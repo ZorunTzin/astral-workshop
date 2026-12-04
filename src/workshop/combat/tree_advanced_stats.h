@@ -5,6 +5,8 @@
 // Only the UI thread traverses widgets; no native pointer survives a callback.
 namespace TreeAdvancedStats {
 inline const D2RL::ThreadService* Threads=nullptr;
+inline const D2RL::WidgetService* Widgets=nullptr;
+inline const D2RL::PluginContext* WidgetContext=nullptr;
 inline const D2RL::OverlayService* Overlay=nullptr;
 inline D2RL::Overlay::CallbackHandle Handle=0;
 inline std::atomic<bool> Pending{false};
@@ -19,6 +21,20 @@ inline void UpdateNative() noexcept {
   constexpr int channels[]={0,1,2,3,5,6};int values[6]{};
   for(int i=0;i<6;++i)values[i]=std::clamp(TreeStats::Value(player,channels[i]),0,65535);
   values[4]=std::clamp(TreeEffects::TotalPercent(player),0,65535);values[5]=std::clamp(TreeEffects::RadiusHalfYards(player),0,65535);
+  if(WorkshopWidgets::Supported(Widgets)){
+   D2RL::Widgets::WidgetHandle root=0;
+   if(Widgets->findPanel(WidgetContext,"AdvancedStatsPanel",&root)!=D2RL::Widgets::Result::Success)return;
+   char name[64];
+   for(int row=0;row<6;++row)for(int pos=0;pos<5;++pos)for(int digit=0;digit<10;++digit){
+    std::snprintf(name,sizeof(name),"AstralDigit_%d_%d_%d",row,pos,digit);
+    WorkshopWidgets::Visible(WidgetContext,Widgets,root,name,DigitVisible(row==5?values[row]/2:values[row],pos,digit));
+   }
+   for(int digit=0;digit<2;++digit){
+    std::snprintf(name,sizeof(name),"AstralFraction_%d",digit);
+    WorkshopWidgets::Visible(WidgetContext,Widgets,root,name,values[5]%2==digit);
+   }
+   Widgets->releaseHandle(WidgetContext,root);return;
+  }
   auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
   auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
   const unsigned char guard[]={0xff,0x25,0xf2,0x51,0xb3,0x03};
@@ -47,6 +63,7 @@ inline void __cdecl Draw(const D2RL::PluginContext* c,const D2RL::Overlay::Frame
  if(!Pending.exchange(true)&&Threads->runOnUiThread(c,Sync,nullptr)!=D2RL::Threads::Result::Success)Pending=false;
 }
 inline bool Install(const D2RL::PluginContext* c){
+ WidgetContext=c;(void)c->QueryService(&Widgets);
  if(c->QueryService(&Threads)!=D2RL::ServiceQueryResult::Success||c->QueryService(&Overlay)!=D2RL::ServiceQueryResult::Success)return false;
  D2RL::Overlay::CallbackRegistration draw{.structSize=D2RL::Overlay::CallbackRegistrationSize,.phase=D2RL::Overlay::Phase::AfterGameUi,.callback=Draw};
  return Overlay->registerFrameCallback(c,&draw,&Handle)==D2RL::Overlay::Result::Success;

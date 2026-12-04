@@ -1,116 +1,202 @@
 {
-    "basedOn": "PauseLayoutHD.json",
-    "type": "PausePanel", "name": "PauseLayout",
-    "fields": {
-        "anchor": { "x": 0.5 },
-        "rect": "$PauseLayoutRect",
-        "fitToParent": false
+  "basedOn": "PauseLayoutHD.json",
+  "type": "PausePanel",
+  "name": "PauseLayout",
+  "fields": {
+    "anchor": {
+      "x": 0.5
     },
-    "children": [
-        {
-            "type": "disabled", "name": "EscapeOptionsBG",
-            "fields": {
-                "rect": { "x": 525, "y": 385, "width": 735, "height": 660 },
-                "color": [ 0.05, 0.05, 0.05, 0.7 ],
-                "borderColor": [ 0.80, 0.73, 0.51, 0.4 ],
-                "drawBorder": true
-            }
+    "rect": "$PauseLayoutRect",
+    "fitToParent": false
+  },
+  "children": [
+    {
+      "type": "ImageWidget",
+      "name": "EscapeOptionsBGClassic",
+      "fields": {
+        "rect": {
+          "x": 54,
+          "y": 42,
+          "scale": 0.94
         },
-        {
-            "type": "ButtonWidget", "name": "MessageLog",
-            "fields": {
-                "rect": { "x": 564, "y": 428},
-                "anchor": { "x": 0.5, "y":0.5 },
-                "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
-                "textString": "@minipanelmessage",
-                "onClickMessage": "PanelManager:OpenPanel:MessageLogPanel",
-                "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
-                "focusIndicatorOffset": { "x": -3, "y": 0 },
-                "pointSize": "$MediumLargeFontSize",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "hoveredFrame": 3,
-                "disabledFrame": 2,
-                "sound": "cursor_select"
-            }
+        "filename": "D2RLoader/Controller/PauseOptionsBG"
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "MessageLog",
+      "fields": {
+        "navigation": {
+          "down": {
+            "name": "Settings"
+          }
         },
-        {
-            "type": "ButtonWidget", "name": "Help",
-            "fields": {
-                "rect": { "x": 564, "y": 728 },
-                "anchor": { "x": 0.5 },
-                "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
-                "textString": "@minipanelHelp",
-                "onClickMessage": "PausePanelMessage:OpenHelp",
-                "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
-                "focusIndicatorOffset": { "x": -3, "y": 0 },
-                "pointSize": "$MediumLargeFontSize",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "hoveredFrame": 3,
-                "disabledFrame": 2,
-                "sound": "cursor_select"
-            }
+        "rect": {
+          "x": 584,
+          "y": 383,
+          "scale": 0.94
         },
-        {
-            "type": "ButtonWidget", "name": "Settings",
-            "fields": {
-                "rect": { "x": 564, "y": 578},
-                "anchor": { "x": 0.5, "y":0.5 },
-                "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
-                "onClickMessage": "PanelManager:OpenPanel:SettingsPanel",
-                "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
-                "focusIndicatorOffset": { "x": -3, "y": 0 },
-                "pointSize": "$MediumLargeFontSize",
-                "textString": "@OptionsHD",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "hoveredFrame": 3,
-                "disabledFrame": 2,
-                "sound": "cursor_select"
-            }
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
         },
-        {
-            "type": "ButtonWidget", "name": "Exit",
-            "fields": {
-                "rect": { "x": 564, "y": 878 },
-                "anchor": { "x": 0.5 },
-                "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
-                "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
-                "focusIndicatorOffset": { "x": -3, "y": 0 },
-                "textString": "@SaveAndExit",
-                "onClickMessage": "PausePanelMessage:ExitGame",
-                "navigation": {
-                    "down": { "name": "ModInformation" }
-                },
-                "pointSize": "$MediumLargeFontSize",
-                "textColor": "$LightButtonTextColor",
-                "text/style": "$StyleFEButtonText",
-                "hoveredFrame": 3,
-                "disabledFrame": 2,
-                "sound": "cursor_select"
-            }
+        "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
+        "textString": "@d2r:minipanelmessage",
+        "onClickMessage": "PanelManager:OpenPanel:MessageLogPanel",
+        "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
+        "focusIndicatorOffset": {
+          "x": -3,
+          "y": 0
         },
-        {
-            "type": "ButtonWidget", "name": "ModInformation",
-            "fields": {
-                "rect": { "x": 564, "y": 1028 },
-                "anchor": { "x": 0.5, "y": 0.5 },
-                "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
-                "textString": "@strModInformation",
-                "onClickMessage": "PanelManager:OpenPanel:modinfo_aa",
-                "navigation": {
-                    "up": { "name": "Exit" }
-                },
-                "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
-                "focusIndicatorOffset": { "x": -3, "y": 0 },
-                "pointSize": "$MediumLargeFontSize",
-                "textColor": "$FontColorOrange",
-                "text/style": "$StyleFEButtonText",
-                "hoveredFrame": 3,
-                "disabledFrame": 2,
-                "sound": "cursor_select"
-            }
-        }
-    ]
+        "pointSize": "$MediumLargeFontSize",
+        "textColor": "$LightButtonTextColor",
+        "text/style": "$StyleFEButtonText",
+        "hoveredFrame": 3,
+        "disabledFrame": 2,
+        "sound": "cursor_select"
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "Settings",
+      "fields": {
+        "navigation": {
+          "up": {
+            "name": "MessageLog"
+          },
+          "down": {
+            "name": "Help"
+          }
+        },
+        "rect": {
+          "x": 584,
+          "y": 511,
+          "scale": 0.94
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
+        "onClickMessage": "PanelManager:OpenPanel:SettingsPanel",
+        "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
+        "focusIndicatorOffset": {
+          "x": -3,
+          "y": 0
+        },
+        "pointSize": "$MediumLargeFontSize",
+        "textString": "@d2r:OptionsHD",
+        "textColor": "$LightButtonTextColor",
+        "text/style": "$StyleFEButtonText",
+        "hoveredFrame": 3,
+        "disabledFrame": 2,
+        "sound": "cursor_select"
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "Help",
+      "fields": {
+        "navigation": {
+          "up": {
+            "name": "Settings"
+          },
+          "down": {
+            "name": "Exit"
+          }
+        },
+        "rect": {
+          "x": 584,
+          "y": 639,
+          "scale": 0.94
+        },
+        "anchor": {
+          "x": 0.5
+        },
+        "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
+        "textString": "@d2r:minipanelHelp",
+        "onClickMessage": "PausePanelMessage:OpenHelp",
+        "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
+        "focusIndicatorOffset": {
+          "x": -3,
+          "y": 0
+        },
+        "pointSize": "$MediumLargeFontSize",
+        "textColor": "$LightButtonTextColor",
+        "text/style": "$StyleFEButtonText",
+        "hoveredFrame": 3,
+        "disabledFrame": 2,
+        "sound": "cursor_select"
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "Exit",
+      "fields": {
+        "navigation": {
+          "up": {
+            "name": "Help"
+          },
+          "down": {
+            "name": "RecreateGame"
+          }
+        },
+        "rect": {
+          "x": 584,
+          "y": 767,
+          "scale": 0.94
+        },
+        "anchor": {
+          "x": 0.5
+        },
+        "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
+        "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
+        "focusIndicatorOffset": {
+          "x": -3,
+          "y": 0
+        },
+        "textString": "@d2r:SaveAndExit",
+        "onClickMessage": "PausePanelMessage:ExitGame",
+        "pointSize": "$MediumLargeFontSize",
+        "textColor": "$LightButtonTextColor",
+        "text/style": "$StyleFEButtonText",
+        "hoveredFrame": 3,
+        "disabledFrame": 2,
+        "sound": "cursor_select"
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "RecreateGame",
+      "fields": {
+        "navigation": {
+          "up": {
+            "name": "Exit"
+          }
+        },
+        "rect": {
+          "x": 584,
+          "y": 895,
+          "scale": 0.94
+        },
+        "anchor": {
+          "x": 0.5
+        },
+        "filename": "Controller/Panel/EscapeMenu/EscapeOptions_Button",
+        "focusIndicatorFilename": "Controller/HoverImages/EscapeOptionsButton_Hover",
+        "focusIndicatorOffset": {
+          "x": -3,
+          "y": 0
+        },
+        "textString": "@d2rloader:D2RLoaderRecreateGame",
+        "onClickMessage": "PausePanelMessage:RecreateGame",
+        "pointSize": "$MediumLargeFontSize",
+        "textColor": "$LightButtonTextColor",
+        "text/style": "$StyleFEButtonText",
+        "hoveredFrame": 3,
+        "disabledFrame": 2,
+        "sound": "cursor_select"
+      }
+    }
+  ]
 }

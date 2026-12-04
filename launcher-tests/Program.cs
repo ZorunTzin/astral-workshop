@@ -56,5 +56,10 @@ try{
   var bytes=File.ReadAllBytes(Path.Combine(repo,rel));
   for(int multiplier=1;multiplier<=5;multiplier++)Check(DensityModifier.Transform(bytes,multiplier).Length>0,$"current {rel} supports x{multiplier}");
  }
+ var migration=Path.Combine(root,"migration");var config=Path.Combine(migration,"d2rloader/config/d2rloader.toml");Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+ File.WriteAllText(config,"[d2rcore.stash]\nadd_shared_tabs = 995\n");Updater.MigrateLoader14(migration);var migrated=File.ReadAllText(config);
+ Check(migrated.Contains("add_shared_tabs = 995")&&migrated.Contains("show_resistances = true"),"Loader 1.4 adds HUD defaults without losing settings");
+ Updater.MigrateLoader14(migration);Check(File.ReadAllText(config)==migrated,"Loader migration is idempotent");
+ File.WriteAllText(config,"[d2rcore.monster_hud] # personal settings\nenabled = false\n");Updater.MigrateLoader14(migration);Check(File.ReadAllText(config).Contains("enabled = false")&&!File.ReadAllText(config).Contains("enabled = true"),"existing HUD preference preserved");
  Console.WriteLine($"{passed} checks passed");
 }finally{Directory.Delete(root,true);}

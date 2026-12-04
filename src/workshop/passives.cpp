@@ -1,4 +1,6 @@
 #include "item_sort_model.h"
+#include "widget_access.h"
+#include "local_player.h"
 #include <D2RLPlugin/api.h>
 #define NOMINMAX
 #include <windows.h>
@@ -75,18 +77,7 @@ Build selected{};
 unsigned budget=0;
 // The installed loader predates a public player-stat service. Resolve the same
 // native local-player accessors used by its InventoryService, with byte guards.
-void* localPlayerUnit(){
-    auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
-    auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
-    const unsigned char guard[]={0xff,0x15,0xfe,0x39,0x2e,0x00};
-    const unsigned char statGuard[]={0xff,0x25,0xf2,0x51,0xb3,0x03};
-    if(!core||!exe||std::memcmp(core+0x41caa4,guard,sizeof(guard))||
-       std::memcmp(exe+0x2f5020,statGuard,sizeof(statGuard)))return nullptr;
-    auto index=*reinterpret_cast<unsigned(__fastcall**)()>(core+0x7004a8);
-    auto lookup=*reinterpret_cast<void*(__fastcall**)(unsigned)>(core+0x7004d8);
-    if(!index||!lookup)return nullptr;
-    return lookup(index());
-}
+void* localPlayerUnit(){return WorkshopPlayer::Local();}
 // Progression supports player levels 1..120; Atlas allocations follow the same 120-point cap.
 constexpr unsigned atlasBudget(int level){
     return level>0&&level<=120?static_cast<unsigned>(level):0;
@@ -256,10 +247,35 @@ unsigned initialRefreshes=0;
 std::atomic<bool> tickPending=false;
 std::atomic<int> pendingNode=-1;
 bool choose(const PluginContext*,const char*);
+// Loader 1.4 fixes child lookup; keep the guarded legacy path for older loaders.
+void updateWidgets(const PluginContext* ctx) noexcept {
+ Widgets::WidgetHandle root=0;
+ visualReady=false;
+ if(widgets->findPanel(ctx,"astral-workshop/Atlas",&root)!=Widgets::Result::Success)return;
+ constexpr unsigned segments[]={0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f};
+ unsigned spent=points(selected),remaining=std::min(budget>spent?budget-spent:0,120u),marks=0,digits=0;
+ WorkshopWidgets::Names(layout,[&](const char* name){
+  bool visible=false;
+  if(!std::strncmp(name,"Ring",4)){
+   unsigned uid=std::strtoul(name+4,nullptr,10);if(uid>=std::size(visualNodes))return;
+   auto e=address(uid);
+   visible=e.rank?selected.depth[number(e.region,e.node)]>=e.rank:bool(selected[e.region]&(1u<<e.node));
+   if(WorkshopWidgets::Visible(ctx,widgets,root,name,visible))++marks;
+  }else{
+   unsigned digit=0,bar=0;
+   if(std::sscanf(name,"Digit%uBar%u",&digit,&bar)!=2||digit>=3||bar>=7)return;
+   visible=bool(segments[(remaining/(digit==0?100:digit==1?10:1))%10]&(1u<<bar));
+   if(WorkshopWidgets::Visible(ctx,widgets,root,name,visible))++digits;
+  }
+ });
+ widgets->releaseHandle(ctx,root);
+ visualReady=marks==activeNodeCount&&digits==21;
+}
 // The installed loader resolves roots but faults while resolving child paths.
 // Resolve this panel's direct children through the native layout verified for
 // build 93847. UI mutation stays on the UI thread and uses native virtual calls.
 void updateNative(const PluginContext* ctx) noexcept {
+    if(WorkshopWidgets::Supported(widgets)){updateWidgets(ctx);return;}
     __try {
         auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
         auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
@@ -663,11 +679,12 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
     if(events->registerUiMessageListener(ctx,&listener,&lh)!=SharedEvents::Result::Success){ctx->LogError("UI message registration failed");return false;}
     Input::ActionRegistration action{.structSize=Input::ActionRegistrationSize,.logicalId="astral-tree",.displayName="Astral Passive Tree",.category="Reimagined Workshop",.defaultPrimary={.key=Input::Key::F9},.callback=hotkey};
     Input::ActionHandle ah{};input->registerAction(ctx,&action,&ah);
-    const unsigned char expected[]={0xff,0x25,0xda,0x35,0xab,0x03};
-    const unsigned char statExpected[]={0xff,0x25,0xf2,0x51,0xb3,0x03};
+    const unsigned char expected[]={0xff,0x25,0xba,0x39,0xab,0x03};
+    const unsigned char statExpected[]={0xff,0x25,0xd2,0x55,0xb3,0x03};
     auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
     if(std::memcmp(exe+0x2f5020,statExpected,sizeof(statExpected)))return false;
     readItemStat=reinterpret_cast<ReadStatFn>(exe+0x2f5020);
+    if(!WorkshopPlayer::Install(ctx))return false;
     WorkshopStash::install(ctx,events);
     if(!WorkshopNightmare::install(ctx,events))ctx->LogError("[nightmare-skip] Unsupported native bindings or services; skip disabled.");
     if(!installForgeChronicle(ctx))ctx->LogError("Runeforged Chronicle unavailable; other Workshop features remain active");
