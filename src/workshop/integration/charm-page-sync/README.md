@@ -83,3 +83,40 @@ No LoadPlugin call or game start. Functional hook/parser code is unchanged.
 Client/server item-page mismatch is still present in the rejected run.
 User reports a current/max-life discrepancy; its cause is not yet established
 and no saved stat values have been changed. Runtime confirmation is pending.
+
+
+## 0.1.2: mercenary bonuses with a populated character page
+
+FMMP 0.3.4 enumerates every CustomPage (container mask 0x200). Its callback
+at RVA 0x8fe0 invalidates the collection when an item is not on page 6.
+The original page check at 0x90a6 branches to rejection 0x97f6. With the
+exact pinned FMMP file and expected instructions, redirect only that mismatch
+branch to its existing Continue return at 0x97dd. Native ownership, item type,
+requirements, duplicate checks and stat extraction on page 6 are unchanged.
+The patch is in-memory only; the original DLL and combat/Deposit hashes remain
+unchanged. No saved item identity or page registration is changed.
+
+merc_filter_test.cpp runs the real callback from the pinned DLL with a stub
+native lookup: original foreign-page rejection reproduced, pages 7-252 skipped,
+page-6 validation still rejects missing native ownership, changed bytes refused.
+Existing page-identity tests still pass. Gameplay confirmation remains pending.
+
+## 0.1.3: filter before item type validation
+
+The user's 20:34 session loaded 0.1.2 successfully, but FMMP still rejected
+collections. Its type whitelist at 0x9064-0x9095 runs BEFORE the page check.
+Character-page cm5/Wsig items therefore invalidated all mercenary bonuses.
+Version 0.1.3 replaces 0.1.2's late branch patch with an early guarded jump
+at 0x9046. Custom pages 7-252 return native Continue at 0x97dd before lookup
+or type validation. Page 6 and non-custom items replay the original pointer
+load and follow every original check. The nearby native-only stub remains
+allocated for the process lifetime. The on-disk FMMP hash is unchanged.
+
+Offline verification reproduces the 0.1.2 failure with Wsig on page 7, then
+checks cm1/cm2/cm3/cm5/Wsig/unknown types on every foreign page. Page-6 type
+and native ownership rejection, non-custom validation and changed-instruction
+refusal remain intact. Build passes /W4 /WX. No gameplay or save edits.
+Pending user test: keep the character charm page populated, add/remove a
+mercenary charm and compare its relevant mercenary stats, then save/reload.
+
+User confirmed the 0.1.3 mercenary-charm correction working in game on December 10, 2026. Included in hotfix 1.0.2.

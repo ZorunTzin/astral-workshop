@@ -51865,5 +51865,22 @@
     "ptBR": "Call down a comet at the target location.",
     "ruRU": "Call down a comet at the target location.",
     "zhCN": "Call down a comet at the target location."
+  },
+  {
+    "id": 61992,
+    "Key": "WorkshopCometGroundCold",
+    "enUS": "Ground cold damage per second: ",
+    "zhTW": "Ground cold damage per second: ",
+    "deDE": "Kaelteschaden am Boden pro Sekunde: ",
+    "esES": "Ground cold damage per second: ",
+    "frFR": "Ground cold damage per second: ",
+    "itIT": "Ground cold damage per second: ",
+    "koKR": "Ground cold damage per second: ",
+    "plPL": "Ground cold damage per second: ",
+    "esMX": "Ground cold damage per second: ",
+    "jaJP": "Ground cold damage per second: ",
+    "ptBR": "Ground cold damage per second: ",
+    "ruRU": "Ground cold damage per second: ",
+    "zhCN": "Ground cold damage per second: "
   }
 ]

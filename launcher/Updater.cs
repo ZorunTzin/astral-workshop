@@ -103,7 +103,7 @@ public static class Updater {
   var json=await response.Content.ReadAsStringAsync(token);
   var release=JsonSerializer.Deserialize<ModRelease>(json)??throw new InvalidDataException("Empty release manifest.");Validate(release,live);
   var valid=await Task.Run(()=>release.Files.All(f=>{token.ThrowIfCancellationRequested();var p=SafePath(live,f.Path);return File.Exists(p)&&(Preserved(f.Path)||Hash(p).Equals(f.Sha256,StringComparison.OrdinalIgnoreCase)||DensityModifier.Matches(live,f));}),token);
-  if(valid&&File.Exists(Path.Combine(live,".astral-version"))&&File.ReadAllText(Path.Combine(live,".astral-version"))==release.Version){EnsureGameStopped();if(Version.TryParse(release.Version,out var currentVersion)&&currentVersion>=new Version(1,0,0))MigrateLoader14(live);if(Version.TryParse(release.Version,out var invVersion)&&invVersion>=new Version(1,0,1))MigrateInventory101(live);DensityModifier.Apply(live,release,densityMultiplier);progress.Report(($"Mod is up to date. Monster density: x{densityMultiplier}.",100));return;}
+  if(valid&&File.Exists(Path.Combine(live,".astral-version"))&&File.ReadAllText(Path.Combine(live,".astral-version"))==release.Version){EnsureGameStopped();if(Version.TryParse(release.Version,out var currentVersion)&&currentVersion>=new Version(1,0,0))MigrateLoader14(live);if(Version.TryParse(release.Version,out var invVersion)&&invVersion>=new Version(1,0,1))MigrateInventory101(live);if(Version.TryParse(release.Version,out var hudVersion)&&hudVersion>=new Version(1,0,2))MigrateLoader14(game);DensityModifier.Apply(live,release,densityMultiplier);progress.Report(($"Mod is up to date. Monster density: x{densityMultiplier}.",100));return;}
   var id=Guid.NewGuid().ToString("N");var stage=Path.Combine(mods,".astral-stage-"+id);var zip=Path.Combine(mods,".astral-download-"+id+".zip");var backup=Path.Combine(mods,".astral-backup-"+id);
   try {
    using(var download=await Http.GetAsync(Base+release.Archive,HttpCompletionOption.ResponseHeadersRead,token)) {
@@ -119,6 +119,7 @@ public static class Updater {
    progress.Report(("Installing verified updateâ€¦",95));
    if(Directory.Exists(live))Directory.Move(live,backup);
    try{Directory.Move(stage,live);}catch{if(Directory.Exists(backup))Directory.Move(backup,live);throw;}
+   if(Version.TryParse(release.Version,out var hudGlobalVersion)&&hudGlobalVersion>=new Version(1,0,2))MigrateLoader14(game);
    // Retain the previous complete installation as a recovery backup.
    progress.Report(("Update installed.",100));
   } finally {if(File.Exists(zip))File.Delete(zip);if(Directory.Exists(stage))Directory.Delete(stage,true);}

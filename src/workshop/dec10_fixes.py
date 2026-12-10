@@ -108,6 +108,8 @@ def install(root):
   if locale not in ('id','Key'):r[locale]='Call down a comet at the target location.'
  p.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf8')
  (root/'workshop/DEC10-FIXES.json').write_text(json.dumps(audit,indent=2))
+ from comet_tooltip import patch as patch_comet_tooltip
+ patch_comet_tooltip(root)
  return audit
 
 if __name__=='__main__':

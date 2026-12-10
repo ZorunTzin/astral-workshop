@@ -278,7 +278,7 @@ hailstorm	0	0	0	0	0		Hailstorm	null	null	null																																			
 infernal orb	0	0	0	0	0		Infernal Orb	null	null	null																																																																																																													0
 cinderstorm	0	0	0	0	0		Cinderstorm	null	null	null																																																																																																													0
 starfall	0	0	0	0	46		Starfall	WorkshopStarfallText	WorkshopStarfallText	WorkshopStarfallText	0													blizzardcenter			75	StrSkill4		enma	exma	75	StrSkill6		enma	exma																																																																																			0
-comet	0	0	0	0	0		Comet	WorkshopCometDescription	WorkshopCometDescription	null																																																																																																													0
+comet	0	0	0	0	0		Comet	WorkshopCometDescription	WorkshopCometDescription	null	5													cometfire			36	StrSkill3		usmc	256	75	StrSkill6		enma	exma	75	WorkshopCometGroundCold		m1eo*25*3*(mael+100)/100/256	m1ey*25*3*(mael+100)/100/256																36	StrSkillCastingDelaySingular	StrSkillCastingDelayPlural	25	25	36	StrSkillRadiusSingular	StrSkill18	ln12*2	3	36	StrSkillDurationSingular	StrSkill20	ln34	25																																																0
 scorchveil	0	0	0	0	0		Scorchveil	null	null	null																																																																																																													0
 arc	0	0	0	0	0		Arc	null	null	null																																																																																																													0
 dust devils	0	0	0	0	0		Dust Devils	null	null	null																																																																																																													0

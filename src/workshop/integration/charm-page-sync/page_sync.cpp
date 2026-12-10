@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 #include "page_identity.h"
+#include "merc_page_filter.h"
 #pragma comment(lib, "bcrypt.lib")
 using namespace D2RL;
 static const PluginContext* context;
@@ -53,7 +54,7 @@ static int __cdecl ReadCurrentHeader(uint8_t dataSet, const uint8_t* bits, size_
 }
 
 static constexpr PluginInfo info{PluginInfoSize, D2RL_PLUGIN_ABI_VERSION,
-    "workshop-charm-page-sync", "Workshop Custom Inventory Page Sync", "0.1.1", "Workshop",
+    "workshop-charm-page-sync", "Workshop Custom Inventory Page Sync", "0.1.3", "Workshop",
     "Resolves extended custom-page identity in client item headers on the audited Loader 1.4.0 build.", PluginFlags::Client | PluginFlags::NativeHooks | PluginFlags::ModScopedOnly};
 static_assert(HasFlag(info.flags, PluginFlags::NativeHooks));
 static_assert(PluginRoleValue(info.flags) == FlagsValue(PluginFlags::Client));
@@ -78,6 +79,10 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
     if (!ctx->InstallInlineHook(hook)) {
         ctx->LogError("Page sync not installed: native wrapper hook was rejected or its bytes differ."); return false;
     }
+    auto merc=GetModuleHandleW(L"d2rl-fmmp-mercenary-charms.dll");
+    if(!MatchesFile(merc,"94bad6f7789a16aa7045c0d15b749ade171c88f30189b55ac5a39645fd870440")||!MercPageFilter::Apply(reinterpret_cast<unsigned char*>(merc))) {
+        ctx->LogError("Merc page filter unavailable: pinned FMMP build/branch differs.");
+    } else ctx->LogInfo("Merc page filter installed: character custom pages no longer invalidate mercenary charm bonuses.");
     ctx->LogInfo("Page sync installed: network header owner identity is resolved before native item placement. Save reads/writes and server item data are unchanged.");
     return true;
 }

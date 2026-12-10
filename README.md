@@ -5,7 +5,7 @@ The game-ready mod payload remains at the repository root. Development files are
 
 ## Current release
 
-Version **1.0.0**: [release notes](docs/RELEASE-1.0.0.md), [Mythical mechanics](src/workshop/mythicals/README.md), [64-variant catalog](src/workshop/mythicals/CATALOG.md) and [live compendium](https://astral-workshop-compendium.chattyactor2.chatgpt.site).
+Version **1.0.2**: [release notes](docs/RELEASE-1.0.2.md), [Mythical mechanics](src/workshop/mythicals/README.md), [64-variant catalog](src/workshop/mythicals/CATALOG.md) and [live compendium](https://astral-workshop-compendium.chattyactor2.chatgpt.site).
 
 Uses the separate **ReimaginedWorkshop-v2** save profile; do not copy legacy saves into it.
 
@@ -52,4 +52,4 @@ To install a tested update, close D2R and run `-Action Deploy`. It backs up chan
 - [Detailed structure and workflow](docs/FOLDER-STRUCTURE.md)
 - [Original Reimagined project information](docs/UPSTREAM-README.md)
 
-Version 1.0.0 requires D2RLoader 1.4 and Astral Workshop launcher 1.0.0. Install the new launcher before updating from 0.28.x. See the release notes for upgrade instructions.
+Version 1.0.2 requires D2RLoader 1.4.0-beta (game 3.4.95032) and Astral Workshop launcher 1.0.2. Install the new launcher before updating from 0.28.x. See the release notes for upgrade instructions.
