@@ -60,6 +60,18 @@ try{
  File.WriteAllText(config,"[d2rcore.stash]\nadd_shared_tabs = 995\n");Updater.MigrateLoader14(migration);var migrated=File.ReadAllText(config);
  Check(migrated.Contains("add_shared_tabs = 995")&&migrated.Contains("show_resistances = true"),"Loader 1.4 adds HUD defaults without losing settings");
  Updater.MigrateLoader14(migration);Check(File.ReadAllText(config)==migrated,"Loader migration is idempotent");
- File.WriteAllText(config,"[d2rcore.monster_hud] # personal settings\nenabled = false\n");Updater.MigrateLoader14(migration);Check(File.ReadAllText(config).Contains("enabled = false")&&!File.ReadAllText(config).Contains("enabled = true"),"existing HUD preference preserved");
+ File.WriteAllText(config,"[d2rcore.monster_hud] # personal settings\nenabled = false\n");Updater.MigrateLoader14(migration);Check(File.ReadAllText(config).Contains("enabled = true")&&File.ReadAllText(config).Contains("show_resistances = true"),"old disabled HUD repaired once");
+ File.WriteAllText(config,File.ReadAllText(config).Replace("enabled = true","enabled = false"));Updater.MigrateLoader14(migration);Check(File.ReadAllText(config).Contains("enabled = false"),"post-migration user preference preserved");
+
+ var inv=Path.Combine(root,"inventory-migration");var ic=Path.Combine(inv,"d2rloader/config/d2rloader.toml");Directory.CreateDirectory(Path.GetDirectoryName(ic)!);
+ var wc=Path.Combine(inv,"d2rloader/config/celestialrayone.whirlwind.toml");
+ File.WriteAllText(ic,"[d2rcore.save_format]\nmode = \"vanilla\"\n[d2rloader.plugins]\nload_order = [\n 'custom', # keep\n 'fmmp-mercenary-charms', '*',\n]\n[personal]\nvalue = 42\n");
+ File.WriteAllText(wc,"[potions_while_whirlwinding]\nenabled = true\n[other]\nenabled = true\n");
+ Updater.MigrateInventory101(inv);var it=File.ReadAllText(ic);var wt=File.ReadAllText(wc);
+ Check(it.Contains("mode = \"extended\"")&&it.Contains("[\"fmmp-mercenary-charms\",\"custom\",\"*\"]")&&it.Contains("value = 42"),"inventory migration preserves custom order and settings");
+ Check(wt.Contains("[potions_while_whirlwinding]\nenabled = false")&&wt.Contains("[other]\nenabled = true"),"only conflicting Whirlwind feature disabled");
+ Updater.MigrateInventory101(inv);Check(File.ReadAllText(ic)==it&&File.ReadAllText(wc)==wt,"inventory migration idempotent");
+ File.WriteAllText(ic,"[d2rloader.plugins]\nload_order = false\n");Reject(()=>Updater.MigrateInventory101(inv),"malformed load order rejected");Check(File.ReadAllText(wc)==wt,"failed migration leaves other config untouched");
+ File.WriteAllText(ic,"");Updater.MigrateInventory101(inv);Check(File.ReadAllText(ic).Contains("[\"fmmp-mercenary-charms\",\"*\"]"),"fresh configuration receives required inventory defaults");
  Console.WriteLine($"{passed} checks passed");
 }finally{Directory.Delete(root,true);}

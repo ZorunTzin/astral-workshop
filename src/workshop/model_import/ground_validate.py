@@ -15,7 +15,7 @@ for unit in list(json.loads(Path(os.environ.get('SC2_IMPORT_CONFIG',str(Path(__f
   maxerr=0;bounds=[]
   for frame in sorted(set([0,len(clip['times'])//4,len(clip['times'])//2,len(clip['times'])-1])):
    t=clip['times'][frame];pose=pose_at(sk,clips[key],t,keep_root_translation=True)
-   m=np.array(clip['matrices'][frame]);m[:,:3,3]*=5/12;m=np.concatenate([np.eye(4)[None],m]);expected=sk.worlds(m)
+   m=np.array(clip['matrices'][frame]);m[:,:3,3]*=json.loads(Path(os.environ.get('SC2_IMPORT_CONFIG',str(Path(__file__).parent/'ground-config.json'))).read_text())[unit]['scale'];m=np.concatenate([np.eye(4)[None],m]);expected=sk.worlds(m)
    err=np.max(np.abs(expected-pose.worlds));maxerr=max(maxerr,float(err));assert err<.003,(unit,key,frame,err)
    pos,_,_=skin(meshes[0],sk,pose);assert np.isfinite(pos).all();assert np.max(np.abs(pos))<150,(unit,key,'exploding geometry')
    bounds.append([pos.min(0).tolist(),pos.max(0).tolist()])
@@ -23,8 +23,10 @@ for unit in list(json.loads(Path(os.environ.get('SC2_IMPORT_CONFIG',str(Path(__f
   pose=pose_at(sk,clips[key],clip['times'][len(clip['times'])//4],keep_root_translation=True);pos,_,_=skin(meshes[0],sk,pose)
   source=np.load(root/'mesh.npz');np.savez_compressed(root/(key+'-preview.npz'),pos=pos,uv=source['uv'],tris=source['tris'])
  for p in (out/'textures').glob('*.texture'):
-  fmt,w,h,mips=read_texture(p);assert fmt in (61,62)
-  for i,m in enumerate(mips):assert len(m)==((max(1,w>>i)+3)//4)*((max(1,h>>i)+3)//4)*16
+  fmt,w,h,mips=read_texture(p);assert fmt in (31,61,62)
+  for i,m in enumerate(mips):
+   expected_size=max(1,w>>i)*max(1,h>>i)*4 if fmt==31 else ((max(1,w>>i)+3)//4)*((max(1,h>>i)+3)//4)*16
+   assert len(m)==expected_size,(p,i,len(m),expected_size)
  report[unit]=result;print('PASS',unit,'binds, animation poses, geometry, BC3 mips')
 # Alternate buried graphics must preserve the same skin and source pose.
 for unit in ([] if os.environ.get('SC2_IMPORT_CONFIG') else ['swarmhost','lurker']):
@@ -34,7 +36,7 @@ for unit in ([] if os.environ.get('SC2_IMPORT_CONFIG') else ['swarmhost','lurker
   clip=rig['clips'][source]
   for frame in [0,len(clip['times'])//2,len(clip['times'])-1]:
    pose=pose_at(sk,clips[name],clip['times'][frame],keep_root_translation=True)
-   m=np.array(clip['matrices'][frame]);m[:,:3,3]*=5/12;m=np.concatenate([np.eye(4)[None],m]);assert np.max(np.abs(sk.worlds(m)-pose.worlds))<.003
+   m=np.array(clip['matrices'][frame]);m[:,:3,3]*=json.loads(Path(os.environ.get('SC2_IMPORT_CONFIG',str(Path(__file__).parent/'ground-config.json'))).read_text())[unit]['scale'];m=np.concatenate([np.eye(4)[None],m]);assert np.max(np.abs(sk.worlds(m)-pose.worlds))<.003
    pos,_,_=skin(meshes[0],sk,pose);assert np.isfinite(pos).all() and np.max(np.abs(pos))<150
  print('PASS',unit,'buried alternate poses')
 (R/('building-validation.json' if os.environ.get('SC2_IMPORT_CONFIG') else 'validation.json')).write_text(json.dumps(report,indent=2))

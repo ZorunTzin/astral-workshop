@@ -5,7 +5,7 @@ Shield	shie	shld		1	1	rarm	larm			0	0	0	0		1	0	0	3	25	3	40	4	0	3			0							armo	
 Armor	tors	armo		1	1	tors	tors			0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							armo	0	armor	r_arm		
 Gold	gold	misc		0	0					0	0	0	0			1	0	0	25	0	40	0	0	3			0								0				
 Bow Quiver	bowq	misl	seco	0	1	rarm	larm		bow	0	1	0	1		1	0	0	0	25	0	40	0	0	3			0							misc	0	ammo			
-Crossbow Quiver	xboq	misl	seco	0	1	rarm	larm		xbow	0	1	0	1		1	0	0	0	25	0	40	0	0	3			0							misc	0	ammo			
+Crossbow Quiver	xboq	bowq	seco	0	1	rarm	larm		xbow	0	1	0	1		1	0	0	0	25	0	40	0	0	3			0							misc	0	ammo			
 Player Body Part	play	misc		0	0					0	0	0	0			1	0	0	25	0	40	0	0	3			0							misc	0				
 Herb	herb	misc		0	0					0	0	0	0			0	0	0	25	0	40	0	0	3			0							misc	0				
 Potion	poti	misc		0	0					0	0	0	0			1	1	0	25	0	40	0	0	3			0							misc	0	potis			
@@ -34,7 +34,7 @@ Hammer	hamm	blun	afwe	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							w
 Knife	knif	blde	afwe	1	1	rarm	larm			0	0	0	0		1	0	0	2	25	3	40	3	0	3	war		0							weap	0	daggs	r_mel		
 Spear	spea	sppl		1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							weap	0	spear	r_mel		
 Polearm	pole	sppl		1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							weap	0	poles	r_mel		
-Crossbow	xbow	miss		1	1	rarm	larm	xboq		0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							weap	0	xbows	r_mis		
+Crossbow	xbow	miss	bow	1	1	rarm	larm	xboq		0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							weap	0	xbows	r_mis		
 Mace	mace	blun	afwe	1	1	rarm	larm			0	0	0	0		1	0	0	3	25	4	40	6	0	3			0							weap	0	maces	r_mel		
 Helm	merc			1	1	head	head			0	0	0	0		1	0	0	2	25	2	40	4	0	3			0							armo	0				
 Missile Potion	tpot	thro		0	1	rarm	larm			1	1	1	1			1	0	0	25	0	40	0	0	3			0							misc	0	throw			

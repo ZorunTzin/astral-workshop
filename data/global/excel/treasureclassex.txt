@@ -2055,9 +2055,9 @@ Ws League 2 2 (H) Tiers			1					0	Lp1	50	Lp2	32	Lp3	15	Lp4	3																				
 Ws League 0 0			1					7891	Ws League 0 0 Tiers	109																												0
 Ws League 0 1			1					2555	Ws League 0 1 Tiers	109																												0
 Ws League 0 2			1					691	Ws League 0 2 Tiers	109																												0
-Ws League 1 0			1					3891	Ws League 1 0 Tiers	109																												0
-Ws League 1 1			1					1223	Ws League 1 1 Tiers	109																												0
-Ws League 1 2			1					291	Ws League 1 2 Tiers	109																												0
+Ws League 1 0			1					3782	Ws League 1 0 Tiers	218																												0
+Ws League 1 1			1					1114	Ws League 1 1 Tiers	218																												0
+Ws League 1 2			1					182	Ws League 1 2 Tiers	218																												0
 Ws League 2 0			1					3891	Ws League 2 0 Tiers	109																												0
 Ws League 2 1			1					1223	Ws League 2 1 Tiers	109																												0
 Ws League 2 2			1					291	Ws League 2 2 Tiers	109																												0
@@ -2067,12 +2067,12 @@ Ws League 0 1 (N)			1					2555	Ws League 0 1 (N) Tiers	109																						
 Ws League 0 1 (H)			1					2555	Ws League 0 1 (H) Tiers	109																												0
 Ws League 0 2 (N)			1					691	Ws League 0 2 (N) Tiers	109																												0
 Ws League 0 2 (H)			1					691	Ws League 0 2 (H) Tiers	109																												0
-Ws League 1 0 (N)			1					3891	Ws League 1 0 (N) Tiers	109																												0
-Ws League 1 0 (H)			1					3891	Ws League 1 0 (H) Tiers	109																												0
-Ws League 1 1 (N)			1					1223	Ws League 1 1 (N) Tiers	109																												0
-Ws League 1 1 (H)			1					1223	Ws League 1 1 (H) Tiers	109																												0
-Ws League 1 2 (N)			1					291	Ws League 1 2 (N) Tiers	109																												0
-Ws League 1 2 (H)			1					291	Ws League 1 2 (H) Tiers	109																												0
+Ws League 1 0 (N)			1					3782	Ws League 1 0 (N) Tiers	218																												0
+Ws League 1 0 (H)			1					3782	Ws League 1 0 (H) Tiers	218																												0
+Ws League 1 1 (N)			1					1114	Ws League 1 1 (N) Tiers	218																												0
+Ws League 1 1 (H)			1					1114	Ws League 1 1 (H) Tiers	218																												0
+Ws League 1 2 (N)			1					182	Ws League 1 2 (N) Tiers	218																												0
+Ws League 1 2 (H)			1					182	Ws League 1 2 (H) Tiers	218																												0
 Ws League 2 0 (N)			1					3891	Ws League 2 0 (N) Tiers	109																												0
 Ws League 2 0 (H)			1					3891	Ws League 2 0 (H) Tiers	109																												0
 Ws League 2 1 (N)			1					1223	Ws League 2 1 (N) Tiers	109																												0

@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <cstring>
 #include "item_auras.h"
+#include "../widget_access.h"
+#include "../local_player.h"
 
 namespace AuraBuffs {
 #include "aura_bindings.h"
@@ -17,6 +19,7 @@ using ItemFn=void(__fastcall*)(void*,void*,int,int,int);
 inline SkillFn OriginalBuff=nullptr;
 inline int (*CustomCast)(void*,void*,int,int)=nullptr;
 inline ItemFn OriginalItem=nullptr;
+inline int (*ReservedPulse)(void*,void*,unsigned,int)=nullptr;
 inline std::array<SkillFn,Count> Native{};
 inline thread_local bool ItemCall=false;
 inline void* Session=nullptr;
@@ -66,7 +69,7 @@ inline int Level(void* game,void* unit,unsigned index) {
     return std::max(0,Curses::EvalCalc4(game,unit,Definitions[index].levelHelper,1,0));
 }
 inline unsigned Delay(void* game,void* unit,unsigned index,int level) {
-    if(Definitions[index].skill==258||Definitions[index].skill==267)return 50;
+    if(Definitions[index].skill==258||Definitions[index].skill==267||Definitions[index].function==18||Definitions[index].function==23||Definitions[index].function==25||Definitions[index].function==29||Definitions[index].function==68||Definitions[index].function==124)return 50;
     void* row=Curses::Record(Ramp::Version(game),Definitions[index].skill);
     if(!row)return 50;
     const int formula=*reinterpret_cast<int*>(static_cast<unsigned char*>(row)+0x180);
@@ -121,6 +124,7 @@ inline void SyncReservation(void* game,void* unit,const Player& player) {
     Curses::Update(unit,"Aura reservation",0);
 }
 inline int Pulse(void* game,void* unit,unsigned index,int level) {
+    if(ReservedPulse){int result=ReservedPulse(game,unit,index,level);if(result>=0)return result;}
     if(FeaturePulse&&FeaturePulse(game,unit,index,level))return 1;
     const int result=(Definitions[index].function==18?OriginalBuff:Native[index])(game,unit,Definitions[index].skill,level);
     if(AfterNativePulse)AfterNativePulse(game,unit,index,level);

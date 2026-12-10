@@ -66,7 +66,17 @@ inline void __cdecl Death(const D2RL::PluginContext*,const D2RL::Lifecycle::Mons
  hit={};
 }
 inline AuraBuffs::SkillFn NativeSummon=nullptr;
-inline int __fastcall Summon(void* g,void* u,int skill,int level){if(skill!=ZerglingSkill)return NativeSummon(g,u,skill,level);Reset(g);if(!Curses::Player(u)||!AuraFeatures::Alive(u)||!Has(u,2))return 0;auto p=Track(u);if(!p||Last<p->ready)return 0;
+inline int __fastcall Summon(void* g,void* u,int skill,int level){if(skill!=ZerglingSkill){
+  if((skill!=227&&skill!=237)||!Curses::Player(u))return NativeSummon(g,u,skill,level);
+  std::vector<unsigned> previous;
+  AuraFeatures::Units(g,1,[&](void* pet){if(Curses::SkeletonOwner(g,pet)==u)previous.push_back(Barbarian::Id(pet));});
+  int result=NativeSummon(g,u,skill,level);
+  if(result)AuraFeatures::Units(g,1,[&](void* pet){
+   if(Curses::SkeletonOwner(g,pet)!=u||std::find(previous.begin(),previous.end(),Barbarian::Id(pet))!=previous.end()||!AuraFeatures::Alive(pet))return;
+   // The native summon applies max-life passives after initializing current HP.
+   Ramp::SetUnit(pet,6,Ramp::GetUnit(pet,7,0),0);Curses::Update(pet,"New wolf full life",0);
+  });return result;
+ }Reset(g);if(!Curses::Player(u)||!AuraFeatures::Alive(u)||!Has(u,2))return 0;auto p=Track(u);if(!p||Last<p->ready)return 0;
  int count=std::clamp(9+Ramp::GetUnit(u,468,0),1,128),made=0;for(int i=0;i<count;++i)made+=NativeSummon(g,u,skill,level)!=0;if(made)p->ready=Last+TreeStats::Duration(u,1500);return made?1:0;
 }
 // A non-null unit sends properties to the player, not the item (native ITEMMODS contract).

@@ -27,7 +27,7 @@ def install(root):
    for member in members:items.append((member['item'],int(member['*ID'])))
    for input_name in [r['index'] for r in members]+[token]:
     for choice,member in enumerate(members):
-     row={k:'' for k in ch};row.update(description='Workshop - Direct set reforge '+input_name+' -> '+member['index'],enabled='1',version='100',numinputs='1',op='6',param=str(local[len(members)]),value=str(choice),**{'input 1':input_name,'output':member['index'],'ilvl':'100','*eol':'0'});new.append(row)
+     row={k:'' for k in ch};row.update(description='Workshop - Direct set reforge '+input_name+' -> '+member['index'],enabled='1',version='100',numinputs='1',op='6',param=str(local[len(members)]),value=str(choice),**{'input 1':input_name,'output':member['index'],'lvl':str(max(100,int(member['lvl'] or 0))),'ilvl':'0','plvl':'0','*eol':'0'});new.append(row)
   out=(items,spans,names)
   assert catalog is None or catalog==out;catalog=out
   assert bindings is None or bindings==local;bindings=local

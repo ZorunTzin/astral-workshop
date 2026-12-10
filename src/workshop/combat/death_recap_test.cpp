@@ -38,6 +38,12 @@ int main(){
  Overlay=&overlay;LeagueStorage::LocalPlayer=[]()->void*{return &player;};
  D2RL::Overlay::Frame screen{};screen.screenWidth=3840;screen.screenHeight=2160;Draw(nullptr,&screen,nullptr);assert(textCalls==11);
  player.mode=1;DeathRecap::Frame(game);assert(!p->dead);*reinterpret_cast<void**>(game+0x2230)=nullptr;
+ // Native HP updates outside the old damage callback must not show all zeros.
+ DeathRecap::Players={};DeathRecap::Views={};player.mode=1;player.stats[6]=1000*256;::Frame(510);Reset(game);auto sampled=Find(&player);Sample(*sampled,&player);
+ player.stats[6]-=75*256;::Frame(511);Reset(game);Sample(*sampled,&player);assert(sampled->history.total(511)[8]==75*256);
+ auto w=Begin(game,&player,packet,false);player.stats[6]-=100*256;End(game,&player,w);Sample(*sampled,&player);assert(sampled->history.recorded==175*256);
+ player.stats[6]=0;player.mode=17;::Frame(512);Reset(game);Sample(*sampled,&player);Freeze(*sampled);assert(sampled->history.recorded==1000*256);player.mode=1;player.stats[6]=1000*256;
+ puts("PASS recap fallback: real HP loss captured, observed callbacks not double-counted, lethal sample frozen.");
  // Both new buffs use the native buff function through its trampoline, without recursion.
  AuraBuffs::Players={};AuraBuffs::OriginalBuff=Aura;player.lists.clear();player.stats[9]=1000*256;player.stats[8]=1000*256;
  for(int sid:{258,267}){player.levels[sid]=10;assert(AuraBuffs::Cost(AuraBuffs::Index(sid),10)==(sid==258?135:270));assert(AuraBuffs::Toggle(game,&player,sid,10)==1);}

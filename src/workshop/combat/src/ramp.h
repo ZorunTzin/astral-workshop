@@ -25,6 +25,7 @@ inline SetFn Set = nullptr;
 inline SkillFn Skill = nullptr;
 inline HitFn OriginalHit = nullptr;
 inline RegenFn OriginalRegen = nullptr;
+inline bool (*OverrideRegen)(void*,void*,int,int) noexcept = nullptr;
 inline bool (*BlockRegen)(void*, void*) = nullptr;
 inline UnitGetFn GetUnit = nullptr;
 inline UnitSetFn SetUnit = nullptr;
@@ -221,6 +222,7 @@ inline void __fastcall OnRegen(void* game, void* unit, int a, int b) noexcept {
         Schedule(game, unit, 3, static_cast<int>(Frame(game) + 1), a, b, 0);
         return;
     }
+    if(OverrideRegen&&OverrideRegen(game,unit,a,b))return;
     auto watch=DamageWatch::Begin?DamageWatch::Begin(game,unit,nullptr,true):DamageWatch::Observation{};
     OriginalRegen(game, unit, a, b);
     if(DamageWatch::End)DamageWatch::End(game,unit,watch);

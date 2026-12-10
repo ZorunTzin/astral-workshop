@@ -51848,5 +51848,22 @@
     "ptBR": "Mana reserved: %d",
     "ruRU": "Mana reserved: %d",
     "zhCN": "Mana reserved: %d"
+  },
+  {
+    "id": 61991,
+    "Key": "WorkshopCometDescription",
+    "enUS": "Call down a comet at the target location.",
+    "zhTW": "Call down a comet at the target location.",
+    "deDE": "Call down a comet at the target location.",
+    "esES": "Call down a comet at the target location.",
+    "frFR": "Call down a comet at the target location.",
+    "itIT": "Call down a comet at the target location.",
+    "koKR": "Call down a comet at the target location.",
+    "plPL": "Call down a comet at the target location.",
+    "esMX": "Call down a comet at the target location.",
+    "jaJP": "Call down a comet at the target location.",
+    "ptBR": "Call down a comet at the target location.",
+    "ruRU": "Call down a comet at the target location.",
+    "zhCN": "Call down a comet at the target location."
   }
 ]

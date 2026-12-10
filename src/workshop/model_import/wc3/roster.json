@@ -1,0 +1,22 @@
+{
+  "wc3_ghoul": "undead/ghoul/ghoul",
+  "wc3_cryptfiend": "undead/cryptfiend/cryptfiend",
+  "wc3_abomination": "undead/abomination/abomination",
+  "wc3_necromancer": "undead/necromancer/necromancer",
+  "wc3_skeleton": "undead/skeleton/skeleton",
+  "wc3_skeletonmage": "undead/skeletonmage/skeletonmage",
+  "wc3_scarab": "undead/scarab/scarab",
+  "wc3_infernal": "demon/infernal/infernal",
+  "wc3_deathknight": "undead/herodeathknight/herodeathknight",
+  "wc3_lich": "undead/herolich/herolich",
+  "wc3_dreadlord": "undead/herodreadlord/herodreadlord",
+  "wc3_cryptlord": "undead/herocryptlord/herocryptlord",
+  "wc3_varimathras": "undead/tichondrius/tichondrius",
+  "wc3_tichondrius": "undead/tichondrius/tichondrius",
+  "wc3_archimonde": "demon/warlock/warlock",
+  "wc3_mannoroth": "demon/mannoroth/mannoroth",
+  "wc3_doomguard": "demon/doomguard/doomguard",
+  "wc3_felguard": "demon/felgaurd/felgaurd",
+  "wc3_felhound": "demon/felhound/felhound",
+  "wc3_succubus": "demon/demoness/demoness"
+}

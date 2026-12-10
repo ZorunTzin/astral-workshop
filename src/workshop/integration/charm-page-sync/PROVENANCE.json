@@ -1,0 +1,17 @@
+{
+  "purpose": "Resolve extended custom inventory identity in native client item headers",
+  "loader_sha256": "ebca4731f2a9e0115b50efe397b0c4028c40d1f0da9f4d75905c0350ce2d12a5",
+  "core_sha256": "ee2ad5b74b4c2bd2bb76b7dbcf3a6c24e7bb5bad005987995655ccd8e4517d2a",
+  "files": {
+    "d2rl-workshop-charm-page-sync.dll": "d13d2dea27b59532e01213b9fd0e3e78f8f952aad1751a0c2a31083d715d76a0",
+    "page_sync.cpp": "185a185d4f54fe885a31b56b795e95382a642959d0eb430a24672302133bec08",
+    "page_identity.h": "348d82ec6434b030e5f9f2ec3bc06dc922c5bf1cb3f8368eb01693a2f9088bf4",
+    "page_sync.rc": "3c356421632784a7cf643224dc3443e76e51da0e0db4a7c3762f641e8612d3e1",
+    "build.cmd": "1f946d8a64da95904cfdc7baec4be2d2f82dd58a810bd36d24c4ceb7fc061c1c",
+    "verify.cpp": "b5e7ac935fb434b651b5c61705f91829d18292963e37f46ddcebc9ffc1f5f568",
+    "verify.cmd": "fc2627e698aefa5a8dd3950f2191c30c641dd90233773af883c6d765b210e9e9"
+  },
+  "gameplay_validation": "Pending user; game not launched by assistant",
+  "version": "0.1.1",
+  "metadata_validation": "ABI5; flags7 = Client + NativeHooks + ModScopedOnly, verified through built DLL GetPluginInfo without calling LoadPlugin"
+}

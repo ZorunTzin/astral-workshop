@@ -182,7 +182,7 @@ enabled = true
 # Sites: RVA 001C7360, 001C738C (client);
 #        RVA 004F2FA0, 004F306E, 004F40C0, 004F4140 (server).
 # Default: true
-enabled = true
+enabled = false
 
 
 [whirlwind_with_bows]

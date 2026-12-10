@@ -3,7 +3,7 @@
   "name": "buffhud/BuffHud",
   "fields": {
     "anchor": {
-      "x": 1.0,
+      "x": 0.0,
       "y": 1.0
     },
     "priority": 101
@@ -14,7 +14,7 @@
       "name": "BuffGrid",
       "fields": {
         "rect": {
-          "x": -700,
+          "x": 40,
           "y": -770,
           "width": 660,
           "height": 411

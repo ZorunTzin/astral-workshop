@@ -1,4 +1,6 @@
 @echo off
+python "%~dp0generate_merc_stat_encoding.py"
+if errorlevel 1 exit /b 1
 setlocal EnableDelayedExpansion
 pushd "%~dp0"
 if not defined WORKSHOP_MOD_ROOT (

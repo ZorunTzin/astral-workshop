@@ -517,8 +517,8 @@ Charged1	Magic Arrow	100	1	1	1	12	1		ama	1	1	44	charged	6	300	1										miss	ab
 Charged1	Magic Arrow	100	1	1	8	25	10		ama	1	1	44	charged	6	300	10										miss	abow	glov										0	0
 Charged1	Fire Arrow	100	1	1	1	18	1		ama	1	1	44	charged	7	300	1										miss	abow	glov										0	0
 Charged1	Fire Arrow	100	1	1	12	30	12		ama	1	1	44	charged	7	300	11										miss	abow	glov										0	0
-Charged1	Inner Sight	100	1	1	1	18	1		ama	1	1	44	charged	8	33	1										amul	amaz	circ	glov									0	0
-Charged1	Inner Sight	100	1	1	30		35		ama	1	1	44	charged	8	33	11										glov	amul	amaz	circ									0	0
+Charged1	Inner Sight	100	1	1	1	18	1		ama	1	1	44	charged	Multiple Shot	33	1										amul	amaz	circ	glov									0	0
+Charged1	Inner Sight	100	1	1	30		35		ama	1	1	44	charged	Multiple Shot	33	11										glov	amul	amaz	circ									0	0
 Charged1	Jab	100	1	1	6	24	6		ama	6	1	44	charged	10	300	1										aspe	ajav											0	0
 Charged1	Jab	100	1	1	18	32	20		ama	6	1	44	charged	10	300	12										aspe	ajav											0	0
 Charged1	Cold Arrow	100	1	1	6	24	6		ama	6	1	44	charged	11	300	1										miss	abow	glov										0	0
@@ -531,8 +531,8 @@ Charged1	Poison Javelin	100	1	1	12	30	12		ama	12	1	44	charged	15	300	1										
 Charged1	Poison Javelin	100	1	1	25	41	27		ama	12	1	44	charged	15	300	15										glov	circ	amul										0	0
 Charged1	Exploding Arrow	100	1	1	12	30	12		ama	12	1	44	charged	16	300	1										miss	abow	glov										0	0
 Charged1	Exploding Arrow	100	1	1	30	50	30		ama	12	1	44	charged	16	300	17										glov	miss	abow										0	0
-Charged1	Slow Missiles	100	1	1	12	30	12		ama	12	1	44	charged	17	35	1										amaz	glov	amul										0	0
-Charged1	Slow Missiles	100	1	1	50		55		ama	12	1	44	charged	17	35	15										glov	amul	amaz										0	0
+Charged1	Slow Missiles	100	1	1	12	30	12		ama	12	1	44	charged	Multiple Shot	35	1										amaz	glov	amul										0	0
+Charged1	Slow Missiles	100	1	1	50		55		ama	12	1	44	charged	Multiple Shot	35	15										glov	amul	amaz										0	0
 Charged1	Impale	100	1	1	12	30	12		ama	12	1	44	charged	19	300	1										spea	aspe	glov										0	0
 Charged1	Impale	100	1	1	29	48	29		ama	12	1	44	charged	19	300	17										glov	spea	aspe										0	0
 Charged1	Lightning Bolt	100	1	1	12	30	12		ama	12	1	44	charged	20	300	1										amul	circ	glov										0	0
@@ -555,36 +555,36 @@ Charged1	Lightning Strike	100	1	1	30	48	33		ama	30	1	44	charged	34	300	3								
 Charged1	Lightning Strike	100	1	1	80		74		ama	30	1	44	charged	34	300	15										glov	spea	aspe										0	0
 Charged1	Lightning Fury	100	1	1	30	48	33		ama	30	1	44	charged	35	300	3										amul	circ	glov										0	0
 Charged1	Lightning Fury	100	1	1	80		74		ama	30	1	44	charged	35	300	15										glov	amul	circ										0	0
-Charged1	Fire Bolt	100	1	1	1	18	1		sor	1	1	44	charged	36	300	1										weap	ring	circ										0	0
-Charged1	Fire Bolt	100	1	1	11	30	12		sor	1	1	44	charged	36	300	10										weap	ring	circ										0	0
+Charged1	Fire Bolt	100	1	1	1	18	1		sor	1	1	44	charged	Fire Ball	300	1										weap	ring	circ										0	0
+Charged1	Fire Bolt	100	1	1	11	30	12		sor	1	1	44	charged	Fire Ball	300	10										weap	ring	circ										0	0
 Charged1	Charged Bolt	100	1	1	1	18	1		sor	1	1	44	charged	38	300	1										weap	ring	circ										0	0
 Charged1	Charged Bolt	100	1	1	12	30	13		sor	1	1	44	charged	38	300	11										weap	ring	circ										0	0
-Charged1	Ice bolt	100	1	1	1	18	1		sor	1	1	44	charged	39	300	1										weap	ring	circ										0	0
-Charged1	Ice bolt	100	1	1	10	30	9		sor	1	1	44	charged	39	300	9										weap	ring	circ										0	0
-Charged1	Frozen Armor	100	1	1	1	18	1		sor	1	1	44	charged	40	25	1										orb	tors											0	0
-Charged1	Frozen Armor	100	1	1	30		35		sor	1	1	44	charged	40	25	10										orb	tors											0	0
+Charged1	Ice bolt	100	1	1	1	18	1		sor	1	1	44	charged	Fire Ball	300	1										weap	ring	circ										0	0
+Charged1	Ice bolt	100	1	1	10	30	9		sor	1	1	44	charged	Fire Ball	300	9										weap	ring	circ										0	0
+Charged1	Frozen Armor	100	1	1	1	18	1		sor	1	1	44	charged	Charged Bolt	25	1										orb	tors											0	0
+Charged1	Frozen Armor	100	1	1	30		35		sor	1	1	44	charged	Charged Bolt	25	10										orb	tors											0	0
 Charged1	Static Field	100	1	1	6	24	6		sor	6	1	44	charged	42	50	1										weap	ring	circ										0	0
 Charged1	Static Field	100	1	1	40		45		sor	6	1	44	charged	42	50	17										weap	ring	circ										0	0
-Charged1	Telekenesis	100	1	1	6	24	6		sor	6	1	44	charged	43	50	1										weap	ring	circ										0	0
-Charged1	Telekenesis	100	1	1	26	70	26		sor	6	1	44	charged	43	50	20										weap	ring	circ										0	0
+Charged1	Telekenesis	100	1	1	6	24	6		sor	6	1	44	charged	Fire Ball	50	1										weap	ring	circ										0	0
+Charged1	Telekenesis	100	1	1	26	70	26		sor	6	1	44	charged	Fire Ball	50	20										weap	ring	circ										0	0
 Charged1	Frost Nova	100	1	1	6	24	6		sor	6	1	44	charged	44	300	1										weap	amul	circ										0	0
 Charged1	Frost Nova	100	1	1	12	40	15		sor	6	1	44	charged	44	300	10										weap	amul	circ										0	0
 Charged1	Ice Blast	100	1	1	6	24	6		sor	6	1	44	charged	45	300	1										weap	ring	circ										0	0
 Charged1	Ice Blast	100	1	1	15	35	15		sor	6	1	44	charged	45	300	9										weap	ring	circ										0	0
-Charged1	Blaze	100	1	1	12	30	12		sor	12	1	44	charged	46	75	1										staf	orb	boot										0	0
-Charged1	Blaze	100	1	1	24	42	24		sor	12	1	44	charged	46	75	12										boot	staf	orb										0	0
+Charged1	Blaze	100	1	1	12	30	12		sor	12	1	44	charged	Fire Ball	75	1										staf	orb	boot										0	0
+Charged1	Blaze	100	1	1	24	42	24		sor	12	1	44	charged	Fire Ball	75	12										boot	staf	orb										0	0
 Charged1	Fire Ball	100	1	1	12	30	12		sor	12	1	44	charged	47	300	1										weap												0	0
 Charged1	Fire Ball	100	1	1	24	60	30		sor	12	1	44	charged	47	300	18										weap												0	0
 Charged1	Nova	100	1	1	12	30	12		sor	12	1	44	charged	48	300	1										weap	shld											0	0
 Charged1	Nova	100	1	1	24	58	30		sor	12	1	44	charged	48	300	15										weap	shld											0	0
 Charged1	Lightning	100	1	1	12	30	12		sor	12	1	44	charged	49	300	1										weap												0	0
 Charged1	Lightning	100	1	1	24	40	24		sor	12	1	44	charged	49	300	12										weap												0	0
-Charged1	Shiver Armor	100	1	1	12	30	12		sor	12	1	44	charged	50	45	1										weap	tors											0	0
-Charged1	Shiver Armor	100	1	1	50		55		sor	12	1	44	charged	50	45	16										weap	tors											0	0
+Charged1	Shiver Armor	100	1	1	12	30	12		sor	12	1	44	charged	Ice Blast	45	1										weap	tors											0	0
+Charged1	Shiver Armor	100	1	1	50		55		sor	12	1	44	charged	Ice Blast	45	16										weap	tors											0	0
 Charged1	Fire Wall	100	1	1	18	36	18		sor	18	1	44	charged	51	100	1										weap												0	0
 Charged1	Fire Wall	100	1	1	54		65		sor	18	1	44	charged	51	100	25										weap												0	0
-Charged1	Enchant	100	1	1	18	36	18		sor	18	1	44	charged	52	15	1										weap												0	0
-Charged1	Enchant	100	1	1	60		65		sor	18	1	44	charged	52	15	25										weap												0	0
+Charged1	Enchant	100	1	1	18	36	18		sor	18	1	44	charged	Fire Ball	15	1										weap												0	0
+Charged1	Enchant	100	1	1	60		65		sor	18	1	44	charged	Fire Ball	15	25										weap												0	0
 Charged1	Chain Lightning	100	1	1	18	36	18		sor	18	1	44	charged	53	300	1										weap												0	0
 Charged1	Chain Lightning	100	1	1	35	75	35		sor	18	1	44	charged	53	300	22										weap												0	0
 Charged1	Teleport	100	1	1	18	36	18		sor	18	1	44	charged	54	300	1										weap	amul											0	0
@@ -593,14 +593,14 @@ Charged1	Glacial Spike	100	1	1	18	36	18		sor	18	1	44	charged	55	300	1										w
 Charged1	Glacial Spike	100	1	1	40	70	40		sor	18	1	44	charged	55	300	19										weap												0	0
 Charged1	Meteor	100	1	1	24	42	25		sor	24	1	44	charged	56	300	2										weap												0	0
 Charged1	Meteor	100	1	1	62		65		sor	24	1	44	charged	56	300	22										weap												0	0
-Charged1	Thunder Storm	100	1	1	24	42	25		sor	24	1	44	charged	57	25	2										weap												0	0
-Charged1	Thunder Storm	100	1	1	55		55		sor	24	1	44	charged	57	25	15										weap												0	0
-Charged1	Energy Shield	100	1	1	24	42	25		sor	24	1	44	charged	58	15	2										weap	helm											0	0
-Charged1	Energy Shield	100	1	1	40		42		sor	24	1	44	charged	58	15	10										helm	weap											0	0
+Charged1	Thunder Storm	100	1	1	24	42	25		sor	24	1	44	charged	Chain Lightning	25	2										weap												0	0
+Charged1	Thunder Storm	100	1	1	55		55		sor	24	1	44	charged	Chain Lightning	25	15										weap												0	0
+Charged1	Energy Shield	100	1	1	24	42	25		sor	24	1	44	charged	Lightning	15	2										weap	helm											0	0
+Charged1	Energy Shield	100	1	1	40		42		sor	24	1	44	charged	Lightning	15	10										helm	weap											0	0
 Charged1	Blizzard	100	1	1	24	42	25		sor	24	1	44	charged	59	200	2										weap												0	0
 Charged1	Blizzard	100	1	1	57		60		sor	24	1	44	charged	59	200	17										weap												0	0
-Charged1	Chilling Armor	100	1	1	24	42	25		sor	24	1	44	charged	60	35	2										weap	tors											0	0
-Charged1	Chilling Armor	100	1	1	70		75		sor	24	1	44	charged	60	35	15										tors	weap											0	0
+Charged1	Chilling Armor	100	1	1	24	42	25		sor	24	1	44	charged	Blizzard	35	2										weap	tors											0	0
+Charged1	Chilling Armor	100	1	1	70		75		sor	24	1	44	charged	Blizzard	35	15										tors	weap											0	0
 Charged1	Hydra	100	1	1	30	48	33		sor	30	1	44	charged	62	250	3										weap												0	0
 Charged1	Hydra	100	1	1	80		85		sor	30	1	44	charged	62	250	25										weap												0	0
 Charged1	Frozen Orb	100	1	1	30	48	33		sor	30	1	44	charged	64	300	3										weap												0	0
@@ -609,8 +609,8 @@ Charged1	Amplify Damage	100	1	1	1	18	1		nec	1	1	44	charged	66	75	1										weap
 Charged1	Amplify Damage	100	1	1	15		20		nec	1	1	44	charged	66	75	15										weap	head											0	0
 Charged1	Teeth	100	1	1	1	18	1		nec	1	1	44	charged	67	300	1										weap	head											0	0
 Charged1	Teeth	100	1	1	11	27	12		nec	1	1	44	charged	67	300	10										weap	head											0	0
-Charged1	Bone Armor	100	1	1	1	18	1		nec	1	1	44	charged	68	30	1										weap	tors	head										0	0
-Charged1	Bone Armor	100	1	1	30		35		nec	1	1	44	charged	68	30	15										tors	weap	head										0	0
+Charged1	Bone Armor	100	1	1	1	18	1		nec	1	1	44	charged	Teeth	30	1										weap	tors	head										0	0
+Charged1	Bone Armor	100	1	1	30		35		nec	1	1	44	charged	Teeth	30	15										tors	weap	head										0	0
 Charged1	Raise Skeleton	100	1	1	1	18	1		nec	1	1	44	charged	70	25	1										weap	amul	head	circ									0	0
 Charged1	Raise Skeleton	100	1	1	26		26		nec	1	1	44	charged	70	25	10										amul	circ	weap	head									0	0
 Charged1	Dim Vision	100	1	1	6	24	6		nec	6	1	44	charged	71	25	1										ring	circ	head	weap									0	0
@@ -677,12 +677,12 @@ Charged1	Bash	100	1	1	1	18	1		bar	1	1	44	charged	126	300	1										phlm	mele			
 Charged1	Bash	100	1	1	10	23	10		bar	1	1	44	charged	126	300	10										mele	phlm						staf	wand	orb			0	0
 Charged1	Howl	100	1	1	1	18	1		bar	1	1	44	charged	130	50	1										phlm	mele											0	0
 Charged1	Howl	100	1	1	12	27	9		bar	1	1	44	charged	130	50	12										phlm	mele											0	0
-Charged1	Find Potion	100	1	1	1	18	1		bar	1	1	44	charged	131	55	1										phlm	mele											0	0
-Charged1	Find Potion	100	1	1	15	65	15		bar	1	1	44	charged	131	55	15										phlm	mele											0	0
+Charged1	Find Potion	100	1	1	1	18	1		bar	1	1	44	charged	Battle Cry	55	1										phlm	mele											0	0
+Charged1	Find Potion	100	1	1	15	65	15		bar	1	1	44	charged	Battle Cry	55	15										phlm	mele											0	0
 Charged1	Taunt	100	1	1	6	24	6		bar	6	1	44	charged	137	65	1										phlm	mele											0	0
 Charged1	Taunt	100	1	1	18	51	18		bar	6	1	44	charged	137	65	12										phlm	mele											0	0
-Charged1	Shout	100	1	1	6	24	6		bar	6	1	44	charged	138	25	3										phlm	mele											0	0
-Charged1	Shout	100	1	1	40		45		bar	6	1	44	charged	138	25	20										phlm	mele											0	0
+Charged1	Shout	100	1	1	6	24	6		bar	6	1	44	charged	Howl	25	3										phlm	mele											0	0
+Charged1	Shout	100	1	1	40		45		bar	6	1	44	charged	Howl	25	20										phlm	mele											0	0
 Charged1	Tectonic Slam	100	1	1	12	30	12		bar	12	1	44	charged	139	55	1										phlm	slam						staf	wand	orb			0	0
 Charged1	Tectonic Slam	100	1	1	24	50	24		bar	12	1	44	charged	139	55	12										slam	phlm											0	0
 Charged1	Find Item	100	1	1	12	30	12		bar	12	1	44	charged	142	300	1										phlm	mele											0	0
@@ -691,38 +691,38 @@ Charged1	Cocentrate	100	1	1	18	36	18		bar	18	1	44	charged	144	300	1										phl
 Charged1	Cocentrate	100	1	1	40		36		bar	18	1	44	charged	144	300	19										mele	phlm						staf	wand	orb			0	0
 Charged1	Battle Cry	100	1	1	18	36	18		bar	18	1	44	charged	146	35	1										phlm	mele											0	0
 Charged1	Battle Cry	100	1	1	36	65	36		bar	18	1	44	charged	146	35	18										phlm	mele											0	0
-Charged1	Battle Orders	100	1	1	24	42	25		bar	24	1	44	charged	149	35	2										phlm	mele											0	0
-Charged1	Battle Orders	100	1	1	55		55		bar	24	1	44	charged	149	35	18										phlm	mele											0	0
-Charged1	Korlics Fury	100	1	1	24	42	25		bar	24	1	44	charged	150	35	2										phlm	mele	amul										0	0
-Charged1	Korlics Fury	100	1	1	50		68		bar	24	1	44	charged	150	35	15										amul	phlm	mele										0	0
+Charged1	Battle Orders	100	1	1	24	42	25		bar	24	1	44	charged	Battle Cry	35	2										phlm	mele											0	0
+Charged1	Battle Orders	100	1	1	55		55		bar	24	1	44	charged	Battle Cry	35	18										phlm	mele											0	0
+Charged1	Korlics Fury	100	1	1	24	42	25		bar	24	1	44	charged	Battle Cry	35	2										phlm	mele	amul										0	0
+Charged1	Korlics Fury	100	1	1	50		68		bar	24	1	44	charged	Battle Cry	35	15										amul	phlm	mele										0	0
 Charged1	War Cry	100	1	1	30	48	33		bar	30	1	44	charged	154	35	3										phlm	mele											0	0
 Charged1	War Cry	100	1	1	63		63		bar	30	1	44	charged	154	35	13										phlm	mele											0	0
-Charged1	Battle Command	100	1	1	30	48	33		bar	30	1	44	charged	155	35	3										phlm	mele											0	0
-Charged1	Battle Command	100	1	1	50		53		bar	30	1	44	charged	155	35	20										phlm	mele											0	0
+Charged1	Battle Command	100	1	1	30	48	33		bar	30	1	44	charged	War Cry	35	3										phlm	mele											0	0
+Charged1	Battle Command	100	1	1	50		53		bar	30	1	44	charged	War Cry	35	20										phlm	mele											0	0
 Charged1	Firestorm	100	1	1	1	18	1		dru	1	1	44	charged	225	75	1										mele												0	0
 Charged1	Firestorm	100	1	1	13	26	13		dru	1	1	44	charged	225	75	12										mele												0	0
 Charged1	Molten Boulder	100	1	1	6	24	6		dru	6	1	44	charged	229	300	1										mele												0	0
 Charged1	Molten Boulder	100	1	1	20	53	21		dru	6	1	44	charged	229	300	14										mele												0	0
 Charged1	Eruption	100	1	1	12	30	12		dru	12	1	44	charged	234	300	1										mele												0	0
 Charged1	Eruption	100	1	1	36	68	36		dru	12	1	44	charged	234	300	15										mele												0	0
-Charged1	Cyclone Armor	100	1	1	12	30	12		dru	12	1	44	charged	235	75	1										mele	tors											0	0
-Charged1	Cyclone Armor	100	1	1	60		55		dru	12	1	44	charged	235	75	19										tors	mele											0	0
+Charged1	Cyclone Armor	100	1	1	12	30	12		dru	12	1	44	charged	Firestorm	75	1										mele	tors											0	0
+Charged1	Cyclone Armor	100	1	1	60		55		dru	12	1	44	charged	Firestorm	75	19										tors	mele											0	0
 Charged1	Twister	100	1	1	18	36	18		dru	18	1	44	charged	240	300	1										mele	amul	circ										0	0
 Charged1	Twister	100	1	1	60		65		dru	18	1	44	charged	240	300	25										amul	circ	mele										0	0
 Charged1	Volcano	100	1	1	24	42	25		dru	24	1	44	charged	244	125	2										mele												0	0
 Charged1	Volcano	100	1	1	54		50		dru	24	1	44	charged	244	125	18										mele												0	0
 Charged1	Tornado	100	1	1	24	42	25		dru	24	1	44	charged	245	200	2										mele	amul	circ										0	0
 Charged1	Tornado	100	1	1	70		75		dru	24	1	44	charged	245	200	15										amul	circ	mele										0	0
-Charged1	Armageddon	100	1	1	30	48	33		dru	30	1	44	charged	249	100	3										mele												0	0
-Charged1	Armageddon	100	1	1	60		70		dru	30	1	44	charged	249	100	30										mele												0	0
-Charged1	Hurricane	100	1	1	30	48	33		dru	30	1	44	charged	250	100	3										mele	amul	circ										0	0
-Charged1	Hurricane	100	1	1	80		85		dru	30	1	44	charged	250	100	28										amul	circ	mele										0	0
+Charged1	Armageddon	100	1	1	30	48	33		dru	30	1	44	charged	Volcano	100	3										mele												0	0
+Charged1	Armageddon	100	1	1	60		70		dru	30	1	44	charged	Volcano	100	30										mele												0	0
+Charged1	Hurricane	100	1	1	30	48	33		dru	30	1	44	charged	Eruption	100	3										mele	amul	circ										0	0
+Charged1	Hurricane	100	1	1	80		85		dru	30	1	44	charged	Eruption	100	28										amul	circ	mele										0	0
 Charged1	Ice Barrage	100	1	1	1	18	1		ass	1	1	44	charged	253	150	1										helm	mele											0	0
 Charged1	Ice Barrage	100	1	1	8	28	10		ass	1	1	44	charged	253	150	10										helm	mele											0	0
 Charged1	Shock Field	100	1	1	6	24	6		ass	6	1	44	charged	256	300	1										glov	mele											0	0
 Charged1	Shock Field	100	1	1	15	28	12		ass	6	1	44	charged	256	300	9										glov	mele											0	0
-Charged1	Quickness	100	1	1	6	24	6		ass	6	1	44	charged	258	25	1										boot	mele											0	0
-Charged1	Quickness	100	1	1	40		45		ass	6	1	44	charged	258	25	12										boot	mele											0	0
+Charged1	Quickness	100	1	1	6	24	6		ass	6	1	44	charged	Shock Field	25	1										boot	mele											0	0
+Charged1	Quickness	100	1	1	40		45		ass	6	1	44	charged	Shock Field	25	12										boot	mele											0	0
 Charged1	Charged Bolt Sentry	100	1	1	12	30	12		ass	12	1	44	charged	261	150	1										glov	mele											0	0
 Charged1	Charged Bolt Sentry	100	1	1	24	61	24		ass	12	1	44	charged	261	150	12										glov	mele											0	0
 Charged1	Wake of Fire Sentry	100	1	1	12	30	12		ass	12	1	44	charged	262	150	1										glov	mele											0	0
@@ -730,8 +730,8 @@ Charged1	Wake of Fire Sentry	100	1	1	24	61	24		ass	12	1	44	charged	262	150	13			
 Charged1	Snowlash Sentry	100	1	1	18	36	18		ass	18	1	44	charged	264	55	1										amul	mele											0	0
 Charged1	Snowlash Sentry	100	1	1	60		65		ass	18	1	44	charged	264	55	15										amul	mele											0	0
 Charged1	Blade Fury	100	1	1	38	80	38		ass	18	1	44	charged	266	300	20										tors	mele											0	0
-Charged1	Fade	100	1	1	18	36	18		ass	18	1	44	charged	267	35	1										tors	amul	mele										0	0
-Charged1	Fade	100	1	1	50		53		ass	18	1	44	charged	267	35	12										tors	amul	mele										0	0
+Charged1	Fade	100	1	1	18	36	18		ass	18	1	44	charged	Shock Field	35	1										tors	amul	mele										0	0
+Charged1	Fade	100	1	1	50		53		ass	18	1	44	charged	Shock Field	35	12										tors	amul	mele										0	0
 Charged1	Shadow Warrior	100	1	1	18	36	18		ass	18	1	44	charged	268	15	1										amul	mele											0	0
 Charged1	Shadow Warrior	100	1	1	33		33		ass	18	1	44	charged	268	15	15										amul	mele											0	0
 Charged1	Lightning Sentry	100	1	1	24	42	25		ass	24	1	44	charged	271	150	2										glov	mele											0	0
@@ -740,12 +740,12 @@ Charged1	Flameburst Sentry	100	1	1	24	42	25		ass	24	1	44	charged	272	150	2						
 Charged1	Flameburst Sentry	100	1	1	35	75	35		ass	24	1	44	charged	272	150	10										glov	mele											0	0
 Charged1	Glacial Burst Sentry	100	1	1	24	42	25		ass	24	1	44	charged	273	55	2										helm	mele											0	0
 Charged1	Glacial Burst Sentry	100	1	1	48	86	48		ass	24	1	44	charged	273	55	22										helm	mele											0	0
-Charged1	Death Sentry	100	1	1	30	48	33		ass	30	1	44	charged	276	100	3										glov	mele											0	0
-Charged1	Death Sentry	100	1	1	70		60		ass	30	1	44	charged	276	100	17										glov	mele											0	0
-Charged1	Blade Shield	100	1	1	30	48	33		ass	30	1	44	charged	277	35	3										tors	mele											0	0
-Charged1	Blade Shield	100	1	1	50		50		ass	30	1	44	charged	277	35	20										tors	mele											0	0
-Charged1	Venom	100	1	1	30	48	33		ass	30	1	44	charged	278	55	3										glov	mele											0	0
-Charged1	Venom	100	1	1	57		61		ass	30	1	44	charged	278	55	19										glov	mele											0	0
+Charged1	Death Sentry	100	1	1	30	48	33		ass	30	1	44	charged	Shock Field	100	3										glov	mele											0	0
+Charged1	Death Sentry	100	1	1	70		60		ass	30	1	44	charged	Shock Field	100	17										glov	mele											0	0
+Charged1	Blade Shield	100	1	1	30	48	33		ass	30	1	44	charged	Shock Field	35	3										tors	mele											0	0
+Charged1	Blade Shield	100	1	1	50		50		ass	30	1	44	charged	Shock Field	35	20										tors	mele											0	0
+Charged1	Venom	100	1	1	30	48	33		ass	30	1	44	charged	Shock Field	55	3										glov	mele											0	0
+Charged1	Venom	100	1	1	57		61		ass	30	1	44	charged	Shock Field	55	19										glov	mele											0	0
 Charged1	Shadow Master	100	1	1	30	48	33		ass	30	1	44	charged	279	10	3										amul	mele											0	0
 Charged1	Shadow Master	100	1	1	80		85		ass	30	1	44	charged	279	10	18										amul	mele											0	0
 Burning	+# to Fire Skills	100	1	1	50		42	sor			2	125	skilltab	3	1	1										glov												0	0

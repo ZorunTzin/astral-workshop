@@ -1,0 +1,16 @@
+{
+  "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
+  "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
+  "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
+  "combat_sha256": "ed1ce90e2295be35e54136ff6e6fbabe675a7fd4ee980fd7fc2662d840c109cb",
+  "files": {
+    "Inventory Deposit.dll": "e61ddb6f5dee9bb23dbc944a31df8faf0e5418d2077b0ae521e3d810fc8afab8",
+    "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
+    "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "e19ebe08c2760d95281fd4f6fe0a4c96652bc92f7f7de6bb406444cd87ba768e",
+    "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "6774c2fb2195dd13a66a9ab58967d77f5918850122d157938db7e37cbb004217",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "cf4ae58429d511b7ec4a484704605e7348f8b4e50a4ed2a8744cb08f7db151e6"
+  },
+  "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs."
+}

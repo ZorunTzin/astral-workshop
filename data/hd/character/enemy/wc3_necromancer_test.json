@@ -1,0 +1,215 @@
+{
+  "dependencies": {
+    "particles": [],
+    "models": [
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/torso.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/skeleton/wc3_necromancer_test.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/textures/alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/textures/nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/textures/orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/textures/mask.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/wc3_necromancer_test/wc3_necromancer_test_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/bone_spirit.json"
+      },
+      {
+        "path": "data/hd/missiles/frost_nova.json"
+      },
+      {
+        "path": "data/hd/missiles/poison_nova.json"
+      },
+      {
+        "path": "data/hd/missiles/poison_sparks.json"
+      },
+      {
+        "path": "data/hd/missiles/workshop_wc3_locust.json"
+      },
+      {
+        "path": "data/hd/missiles/bone_spear.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_spines.json"
+      }
+    ],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "UnitDefinition",
+  "name": "wc3_necromancer_test",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1726594725,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "data/hd/character/enemy/wc3_necromancer_test/wc3_necromancer_test_state_machine.json",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0.0,
+            "y": 0.3826834,
+            "z": 0.0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        },
+        {
+          "type": "SkeletonDefinitionComponent",
+          "name": "component_skeleton",
+          "filename": "data/hd/character/enemy/wc3_necromancer_test/skeleton/wc3_necromancer_test.skeleton",
+          "enableWeaponAttachInertialization": false
+        },
+        {
+          "type": "MoveAnimationSelectComponent",
+          "name": "entity_root_MoveAnimationSelect",
+          "animationOptions": [
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_0",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 2.0,
+              "maxMoveSpeed": 5.0,
+              "baseMoveSpeed": 3.0,
+              "animationName": "Walk"
+            },
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_1",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 6.0,
+              "maxMoveSpeed": 99.0,
+              "baseMoveSpeed": 7.0,
+              "animationName": "Run"
+            }
+          ],
+          "defaultAnimationName": "Walk"
+        },
+        {
+          "type": "DeadAnimationSpeedOverrideComponent",
+          "name": "entity_root_DeadAnimationSpeedOverride",
+          "speed": 1.0
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "workshop_wc3_preload",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_0",
+              "filename": "data/hd/missiles/bone_spirit.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_1",
+              "filename": "data/hd/missiles/frost_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_2",
+              "filename": "data/hd/missiles/poison_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_3",
+              "filename": "data/hd/missiles/poison_sparks.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_4",
+              "filename": "data/hd/missiles/workshop_wc3_locust.json"
+            }
+          ],
+          "overlays": [],
+          "minions": []
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "workshop_wc3_native_preload",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_0",
+              "filename": "data/hd/missiles/bone_spirit.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_1",
+              "filename": "data/hd/missiles/frost_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_2",
+              "filename": "data/hd/missiles/poison_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_3",
+              "filename": "data/hd/missiles/sc2_spines.json"
+            }
+          ],
+          "overlays": [],
+          "minions": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_torso",
+      "id": 2581918558,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "component_part_torso",
+          "part": "torso",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "component_model_torso",
+          "filename": "data/hd/character/enemy/wc3_necromancer_test/torso.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    }
+  ]
+}

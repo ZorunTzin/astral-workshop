@@ -3,9 +3,11 @@ import json,struct,math,random
 from PIL import Image,ImageDraw,ImageColor
 from pathlib import Path
 
-def install(root):
- root=Path(root);out=root/'data/hd/global/ui/Workshop';out.mkdir(parents=True,exist_ok=True);assets=[]
+def install(root, write_sprites=True):
+ root=Path(root);out=root/'data/hd/global/ui/Workshop';assets=[]
+ if write_sprites:out.mkdir(parents=True,exist_ok=True)
  def sprite(name,w,h,frames,color='#d8b773',border_only=False):
+  if not write_sprites:return
   image=Image.new('RGBA',(w*frames,h));draw=ImageDraw.Draw(image)
   for i in range(frames):
    x=i*w;draw.rounded_rectangle((x+2,2,x+w-3,h-3),22,fill=None if border_only else ('#251238' if i!=3 else '#40234f'),outline=color,width=4)
@@ -64,6 +66,22 @@ def install(root):
   for pos in range(5):
    for digit in range(10):children.append(text(f'Value_{row}_{pos}_{digit}',600+pos*55,-390+row*95,55,90,str(digit),False))
  children += [widget('ButtonWidget','ActiveNext',rect=dict(x=-210,y=410),filename='Workshop\\trial-active',pressedFrame=1,disabledFrame=2,hoveredFrame=3,onClickMessage='PanelManager:ClosePanel:TrialActiveNext',visible=False),text('ActiveNextLabel',-200,415,400,65,'NEXT PAGE',False),text('ActiveHelp',-1020,550,2040,60,'Total selected bonuses. Click ACTIVE MODIFIERS again to return.',False),text('ActiveEmpty',-900,-100,1800,150,'No selected modifiers yet.',False)]
+ # Keep the text catalog outside the native widget tree. Only fixed display
+ # fields are instantiated; hidden layout fields are not reliable on reopen.
+ entries=[(c['name'],c['fields']['text']) for c in children if c['name'].startswith(('Offer_0_', 'LeagueOffer_0_', 'Active_0_'))]
+ compact=[]
+ variant=('Offer_', 'LeagueOffer_', 'Category_', 'NextWave_', 'RerollCount_', 'BanishCount_', 'Active_', 'Value_')
+ for c in children:
+  if not c['name'].startswith(variant):compact.append(c)
+ for slot in range(3):
+  x=-1030+705*slot
+  compact.extend([text(f'OfferText_{slot}',x+32,-275,586,600,''),text(f'CategoryText_{slot}',x+32,-372,586,65,'')])
+ compact.append(text('WaveText',-820,-503,180,70,''))
+ for name,x in [('Reroll',-1030),('Banish',610)]:compact.append(text(name+'Text',x+10,425,400,65,''))
+ for row in range(8):compact.append(text(f'ActiveText_{row}',-980,-390+row*95,1960,90,'',False))
+ children=compact
+ catalog_header='struct ChoiceTextEntry { const char* key; const char* text; };\ninline constexpr ChoiceTextEntry ChoiceTextCatalog[]={\n'+''.join('{'+json.dumps(k)+','+json.dumps(v)+'},\n' for k,v in entries)+'};\n'
+ (root/'workshop/endgame/panel_text.h').write_text(catalog_header)
  panel=widget('Panel','workshop-curses/TrialChoices',anchor=dict(x=.5,y=.5),priority=8600);panel['children']=children
  literal=json.dumps(panel);(root/'workshop/endgame/panel_layout.h').write_text('inline constexpr char NativeChoiceLayout[]=\n'+'\n'.join('R"trial('+literal[j:j+6000]+')trial"' for j in range(0,len(literal),6000))+';\n')
  return assets

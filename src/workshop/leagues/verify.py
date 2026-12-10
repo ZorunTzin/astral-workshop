@@ -21,8 +21,8 @@ for base in ('','base/'):
   for rank in range(3):
    for diff,suffix in enumerate(('',' (N)',' (H)')):
     tc=tcs[f'Ws League {m} {rank}'+suffix];pool=tcs[tc['Item1']]
-    assert tc['Picks']=='1' and tc['Prob1']=='109'
-    assert int(tc['NoDrop'])==(4*[900,233,0][rank]+400)*(2 if m==0 else 1)-109
+    assert tc['Picks']=='1' and tc['Prob1']==str(218 if m==1 else 109)
+    assert int(tc['NoDrop'])==(4*[900,233,0][rank]+400)*(2 if m==0 else 1)-(218 if m==1 else 109)
     assert [pool[f'Item{i+1}'] for i in range(4)]==codes[m*4:m*4+4]
     assert [int(pool[f'Prob{i+1}']) for i in range(4)]==cfg['orbTierWeights'][diff]
    for v in range(len(cfg['mechanics'][m]['monsters'])):
@@ -95,9 +95,9 @@ for m in range(3):
  for rank in range(3):
   for diff,suffix in enumerate(('',' (N)',' (H)')):
    tc=tcs[f'Ws League {m} {rank}'+suffix];prob=int(tc['Prob1']);total=int(tc['NoDrop'])+prob
-   assert Fraction(prob,total)==Fraction(109,4*[900,233,0][rank]+400)*(Fraction(1,2) if m==0 else 1)
+   assert Fraction(prob,total)==Fraction(109,4*[900,233,0][rank]+400)*(Fraction(1,2) if m==0 else 2 if m==1 else 1)
    pool=tcs[tc['Item1']];assert sum(int(pool[f'Prob{i}']) for i in range(1,5))==100
-print('PASS: Night-only half drop rate; Normal/Nightmare/Hell tier distributions; unchanged Breach/Beyond total odds.')
+print('PASS: Night-only half drop rate; Normal/Nightmare/Hell tier distributions; doubled Breach and unchanged Beyond total odds.')
 
 # Saved properties, safe recipe gating and every equipment/family/tier combination.
 import sys

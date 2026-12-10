@@ -73,6 +73,7 @@ show_current_mod = false # Astral Workshop is drawn by the mod automap overlay.
 # always_enable_rotw_legacy_graphics_keybind = false
 
 [d2rcore.save_format]
+mode = "extended"
 # Choose how this mod saves characters and shared stashes.
 # "retail" is the default. It uses D2R's normal save format.
 # "extended" can save the higher IDs used by larger mod tables:
@@ -94,6 +95,7 @@ show_current_mod = false # Astral Workshop is drawn by the mod automap overlay.
 # suppress_global_extensions = false
 
 [d2rloader.plugins]
+load_order = ["fmmp-mercenary-charms", "*"]
 # Activate enabled plugins in this order. Use each plugin's stable id, not its DLL name.
 # "*" keeps every unlisted plugin in the normal mod-then-global order at that position.
 # Without "*", unlisted plugins activate after the listed ids.
@@ -107,3 +109,5 @@ show_auras = true
 show_aura_levels = true
 show_resistances = true
 replace_immunity_text = false
+# astral-monster-hud-resistance-migration-1
+

@@ -382,3 +382,10 @@ sc2_ground_LurkerBurrow	379				1						1																																									
 workshop_sc_guardian_shield	380					1																																																																				0
 workshop_sc_ultra_speed	381																																																																									0
 ws_sc2_items	382					1							1																																																													0
+wc3_slow	383																																																																									0
+wc3_decrepify	384						1	1													1																						cursedecrepify					curse_hit		skill_decrepify												necromancer_decrepify								1				0
+wc3_lowerresist	385						1	1															1	1	1	1																	curselowerresist					curse_hit		lightresist																				1				0
+wc3_frostarmor	386													1																													frozenarmor							skill_armor_percent																				1				0
+wc3_unholy	387					1																																					staminafront	staminaback						maxstamina												paladin_aura_stamina								1				0
+wc3_carapace	388					1																																					aura_thorns_front	aura_thorns_back																		paladin_aura_thorns								1				0
+wc3_sleep	389		1																																								stun																											1				0

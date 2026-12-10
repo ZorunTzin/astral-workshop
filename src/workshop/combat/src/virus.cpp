@@ -9,6 +9,7 @@
 #include "curses_native.h"
 #include "soul_harvest.h"
 #include "../aura_buffs.h"
+#include "../merc_unique_bridge.h"
 #include "../resource_callback_guard.h"
 #include <array>
 #include <cstdint>
@@ -482,11 +483,13 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const D2RL::PluginContext* c) noexce
     if (!ResourceCallbackGuard::Install(c)) return false;
     if (!NativeProbe::Register(c))
         return false;
+    if (!MercUniqueBridge::Install(c)) c->LogWarn("Merc unique adapter unavailable: plugin hash/callback or ItemService mismatch; original merc plugin remains active.");
     Virus::Log(
         "Curse overhaul 0.20.2 active: Counted ground Guardians, reduced aura effects and increased reservation.");
     return true;
 }
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+    MercUniqueBridge::Uninstall();
     Virus::Context = nullptr;
     Ramp::Log = nullptr;
     Curses::ObservedGame = nullptr;

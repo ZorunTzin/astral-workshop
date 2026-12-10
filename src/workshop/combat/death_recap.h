@@ -2,7 +2,7 @@
 #include "death_recap_engine.h"
 #include <mutex>
 namespace DeathRecap {
-struct Player {unsigned id=~0u;History history{};bool dead=false;unsigned hints=0;std::uint64_t hintUntil=0;Totals frozen{};};
+struct Player {unsigned id=~0u;History history{};bool dead=false;unsigned hints=0;std::uint64_t hintUntil=0;Totals frozen{};int sampledHp=-1;std::uint64_t sampledRecorded=0;};
 inline std::array<Player,16> Players{};
 struct View {unsigned id=~0u;bool dead=false;std::uint64_t hintUntil=0;Totals damage{};};
 inline std::array<View,16> Views{};inline std::mutex Mutex;
@@ -19,7 +19,8 @@ inline DamageWatch::Observation Begin(void* game,void* unit,void* packet,bool pe
  DamageWatch::Observation o;if(!game||!Curses::Player(unit))return o;
  Reset(game);auto p=Find(unit);if(!p)return o;
  o.hp=std::max(0,Ramp::GetUnit(unit,6,0));if(!o.hp)return o;
- if(p->dead){if(Dying(unit))return o;p->history={};p->dead=false;p->frozen={};Publish(*p);}
+ if(p->dead){if(Dying(unit))return o;p->history={};p->dead=false;p->frozen={};p->sampledHp=o.hp;p->sampledRecorded=0;Publish(*p);}
+ if(p->sampledHp<0){p->sampledHp=o.hp;p->sampledRecorded=p->history.recorded;}
  o.valid=true;o.recorded=p->history.recorded;
  if(periodic){
   if(Ramp::OriginalList&&Ramp::Get)for(auto pair:{std::pair<int,int>{2,5},{9,5},{19,5},{115,6},{62,7}})
@@ -46,10 +47,15 @@ inline bool HasSigil(void* u){
  for(void* item=LeagueStorage::First(inv);item&&n++<4096;item=LeagueStorage::Next(item))if(LeagueStorage::Code(item)==D2RL::Items::MakeItemCode("Wsig"))return true;
  return false;
 }
-inline void Frame(void* game){if(!game)return;Reset(game);if(Last%5)return;
+inline void Sample(Player& p,void* u){
+ int hp=std::max(0,Ramp::GetUnit(u,6,0));
+ if(!p.dead&&p.sampledHp>=0){auto observed=p.history.recorded-p.sampledRecorded;p.history.add(Last,std::int64_t(p.sampledHp)-hp-std::int64_t(observed),{});}
+ p.sampledHp=hp;p.sampledRecorded=p.history.recorded;
+}
+inline void Frame(void* game){if(!game)return;Reset(game);
  AuraFeatures::Units(game,0,[&](void* u){if(!Curses::Player(u))return;auto p=Find(u);if(!p)return;
-  if(Dying(u)){Freeze(*p);return;}
-  if(p->dead){p->history={};p->dead=false;p->frozen={};}
+  Sample(*p,u);if(Dying(u)){Freeze(*p);return;}
+  if(p->dead){p->history={};p->dead=false;p->frozen={};p->sampledHp=std::max(0,Ramp::GetUnit(u,6,0));p->sampledRecorded=0;}
   int level=Ramp::GetUnit(u,12,0);bool eligible=HintEligible(level,HasSigil(u));
   if(eligible&&!(p->hints&(1u<<level))){p->hints|=1u<<level;p->hintUntil=GetTickCount64()+10000;}
   if(!eligible)p->hintUntil=0;Publish(*p);

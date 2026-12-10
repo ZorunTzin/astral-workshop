@@ -1,0 +1,2 @@
+class	code	uniqueOrSet	count	quality	x	y
+ama			0	0	0	0

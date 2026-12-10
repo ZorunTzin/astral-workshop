@@ -1,0 +1,23 @@
+{
+  "loader": "1.4.0-beta",
+  "loader_core_sha256": "ee2ad5b74b4c2bd2bb76b7dbcf3a6c24e7bb5bad005987995655ccd8e4517d2a",
+  "sources": {
+    "deposit": "https://github.com/Pyre-Flies/D2R-Mods/releases/tag/release-2026.12.02.1",
+    "charm": "https://www.nexusmods.com/diablo2resurrected/mods/1174"
+  },
+  "versions": {
+    "deposit": "1.4.0+rev.0",
+    "charm": "1.1.0"
+  },
+  "files": {
+    "charm-inv.toml": "b17af813401e2250f89226e09ed663c7f3157c55b4b46abf28001078129726f7",
+    "charm-table-schemas.json": "b0f7c2095fdaea076e006d6093f100d2967c2195239a7c2652fba67a63c12dfd",
+    "charminvstart.txt": "bb744bbbf8efdc848eec1af2b4a0c1086ff8ce5eaa93c76087e9378c6e392c19",
+    "d2rl-charm-inv.dll": "33b21315f9c28ad42058a331ff78def8a6bbb15e91350f0f384a7e13d14b0081",
+    "d2rl-charm-inv.mpq": "2f8e3162229f5881b23145b0cc4cce2547db50c17d3ef1a7bf202f2f9be7342f",
+    "Inventory Deposit.dll": "25212d99c6515f5bd4e0139da7757ea7260a37ac87290ac2573590e900d26a35",
+    "Inventory-Deposit-LICENSE.txt": "07cc443a5f127470a55e1e80f83cba87db04cc2ebb0e21ec07020868c08fcc9b",
+    "inventory-deposit.toml": "fb57b11cc8ca1570c6cc8fd6e77e8b6f43ae5b2098fe4d617bbfdfb589263a49"
+  },
+  "validation": "Static compatibility and packaging only; gameplay testing is performed by the user."
+}

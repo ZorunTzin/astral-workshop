@@ -1,0 +1,24 @@
+diff --git a/spike/MdxProbe/Program.cs b/spike/MdxProbe/Program.cs
+index 2513da0..ba52b9e 100644
+--- a/spike/MdxProbe/Program.cs
++++ b/spike/MdxProbe/Program.cs
+@@ -1194,7 +1194,7 @@ if (args.Contains("--export1"))
+ {
+     int pi = Array.IndexOf(args, "--export1");
+     using var es = new Wc3Storage(install);
+-    var raw = es.TryReadFile(args[pi + 1]) ?? throw new FileNotFoundException(args[pi + 1]);
++    var raw = File.Exists(args[pi + 1]) ? File.ReadAllBytes(args[pi + 1]) : es.TryReadFile(args[pi + 1]) ?? throw new FileNotFoundException(args[pi + 1]);
+     var mdl = Wc3ModelViewer.Core.Formats.MdxReader.Read(raw);
+     // --fly [units/s] flies the root in a circle so a world-space trail ribbon has something to
+     // extrude along; nothing the user can open moves a model for us. Applied before Attach so the
+@@ -1296,7 +1296,9 @@ if (args.Contains("--export1"))
+             ? float.Parse(args[hc + 1], System.Globalization.CultureInfo.InvariantCulture)
+             : new Wc3ModelViewer.Core.Convert.M3ExportOptions().HdrEmisCap,
+     };
+-    var res = new Wc3ModelViewer.Core.Convert.M3Exporter(mdl, opts).Export(new Wc3TextureCache(es) { PreferHd = mdl.IsReforged }, args[pi + 1]);
++    var exportCache = new Wc3TextureCache(es) { PreferHd = mdl.IsReforged };
++    if (File.Exists(args[pi + 1])) exportCache.LocalRoots.Add(Path.GetDirectoryName(Path.GetFullPath(args[pi + 1]))!);
++    var res = new Wc3ModelViewer.Core.Convert.M3Exporter(mdl, opts).Export(exportCache, File.Exists(args[pi+1]) ? "" : args[pi + 1]);
+     // --export1 <casc> map  (or the Assets path itself) writes straight into the unpacked test
+     // map, flat, the way the editor wants it; see Deploy.cs.
+     string dir = MdxProbe.Deploy.Resolve(args[pi + 2], opts.ModelName);

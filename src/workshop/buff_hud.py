@@ -12,9 +12,9 @@ def install(root):
     license=root/'d2rloader/licenses/Buff-HUD-LICENSE.txt';license.parent.mkdir(exist_ok=True)
     copy2(source/'LICENSE.txt',license)
     layout=json.loads((source/'BuffHudhd.json').read_text(encoding='utf-8-sig'))
-    layout['fields']['anchor']['x']=1.0
+    layout['fields']['anchor']['x']=0.0
     grid=next(c for c in layout['children'] if c['name']=='BuffGrid')
-    grid['fields']['rect'].update(x=-700,y=-770,width=660,height=411)
+    grid['fields']['rect'].update(x=40,y=-770,width=660,height=411)
     for child in grid['children']:
         if child['name'].startswith('BuffSlot'):
             index=int(child['name'][-2:]);child['fields']['rect'].update(x=(index%6)*112,y=(3-index//6)*105)

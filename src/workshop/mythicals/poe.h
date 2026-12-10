@@ -7,6 +7,8 @@ constexpr int Sin=267,Svalinn=304,Dream=309,Rathpith=310,Aegis=311,Nimis=312,Pro
 constexpr unsigned Invalid=0xffffffffU;
 inline int Stat(void* u,int s){return u?Ramp::GetUnit(u,s,0):0;}
 inline bool Has(void* u,int s){return Curses::Player(u)&&Stat(u,s)>0;}
+// Nimis is evaluated on the projectile owner, never inherited from its player.
+inline bool NimisOwner(void* g,void* u){return u&&Stat(u,Nimis)>0&&(Curses::Player(u)||(Curses::Monster(u)&&Curses::Player(Curses::SkeletonOwner(g,u))));}
 inline int Clamp(long long n){return int(std::clamp<long long>(n,0,0x3fffffff));}
 inline int Read(void* p,unsigned o){int v=0;if(p)std::memcpy(&v,static_cast<unsigned char*>(p)+o,4);return v;}
 inline void Write(void* p,unsigned o,int v){std::memcpy(static_cast<unsigned char*>(p)+o,&v,4);}
@@ -19,7 +21,7 @@ inline int Resistance(void* game,void* u,int stat){int penalty=game?std::clamp(i
 inline thread_local int CastingSkill=-1;
 struct Barrier{unsigned id=Invalid,until=0;int value=0;};
 inline std::array<Barrier,16> Barriers{};
-struct Flight{unsigned id=Invalid,cls=0,owner=Invalid,born=0,end=0;int skill=-1,level=1,x=0,y=0;bool returning=false,ready=false,published=false,extra=false;std::array<int,std::size(Amazon::DamageStats)> damage{};};
+struct Flight{unsigned id=Invalid,cls=0,owner=Invalid,born=0,end=0;int skill=-1,level=1,x=0,y=0,ownerType=0;bool returning=false,ready=false,published=false,extra=false;std::array<int,std::size(Amazon::DamageStats)> damage{};};
 inline std::array<Flight,4096> Flights{};
 inline std::vector<Flight> Pending,Extras;
 inline thread_local bool ReturnSpawn=false,ExtraSpawn=false;
@@ -93,11 +95,11 @@ template<size_t... I> constexpr auto Casts(std::index_sequence<I...>){return std
 inline bool Eligible(int cls){return cls!=Amazon::Return&&(cls==Amazon::MultiArrow||cls==Amazon::MultiBolt||(Amazon::Stage(cls)<0&&std::find(std::begin(ReturnClasses),std::end(ReturnClasses),cls)!=std::end(ReturnClasses)));}
 inline int ReturnFrames(int cls,int level,int dx,int dy){auto it=std::find(std::begin(ReturnClasses),std::end(ReturnClasses),cls);if(it==std::end(ReturnClasses))return 1;auto& v=ReturnVelocity[it-std::begin(ReturnClasses)];double velocity=std::max(1,v[0]+v[1]*std::max(0,level-1))*0.75;return std::clamp(int(std::floor(std::hypot(double(dx),double(dy))*16/velocity)),1,125);}
 inline bool Filter(void* g,void* raw)noexcept{
- auto p=static_cast<Pulse::Params*>(raw);if(!p||!ExtraSpawn||ReturnSpawn||!Has(p->owner,Nimis)||!Eligible(p->missile))return true;
+ auto p=static_cast<Pulse::Params*>(raw);if(!p||!ExtraSpawn||ReturnSpawn||!NimisOwner(g,p->owner)||!Eligible(p->missile))return true;
  double angle=SetSelectors::Draw(36000)*0.00017453292519943295;p->flags=0x8021U;p->target=nullptr;p->origin=p->owner;p->x=Amazon::X(p->owner);p->y=Amazon::Y(p->owner);p->targetX=p->x+int(std::lround(30*std::cos(angle)));p->targetY=p->y+int(std::lround(30*std::sin(angle)));p->range=25;p->initializeFunction=0;p->initializeArgument=0;return true;
 }
 inline void Created(void* g,void* raw,void* m)noexcept{
- auto p=static_cast<Pulse::Params*>(raw);if(!p||!m||!Curses::Player(p->owner))return;Reset(g);unsigned id=Barbarian::Id(m);auto& f=Flights[id%Flights.size()];f={};f.id=id;f.cls=p->missile;f.owner=Barbarian::Id(p->owner);f.skill=p->skill;f.level=p->level;f.born=Ramp::Frame(g);f.end=f.born+250;f.extra=!ExtraSpawn&&!ReturnSpawn&&Has(p->owner,Nimis)&&Eligible(p->missile);f.returning=!ExtraSpawn||ReturnSpawn;if(!f.returning)Write(m,0x124,Read(m,0x124)|0x00200000u);
+ auto p=static_cast<Pulse::Params*>(raw);if(!p||!m||(!Curses::Player(p->owner)&&!NimisOwner(g,p->owner)))return;Reset(g);unsigned id=Barbarian::Id(m);auto& f=Flights[id%Flights.size()];f={};f.id=id;f.cls=p->missile;f.owner=Barbarian::Id(p->owner);f.ownerType=static_cast<int*>(p->owner)[0];f.skill=p->skill;f.level=p->level;f.born=Ramp::Frame(g);f.end=f.born+250;f.extra=!ExtraSpawn&&!ReturnSpawn&&NimisOwner(g,p->owner)&&Eligible(p->missile);f.returning=!ExtraSpawn||ReturnSpawn;if(!f.returning)Write(m,0x124,Read(m,0x124)|0x00200000u);
 }
 inline void BeforeTick(void* g,void* m)noexcept{
  if(!m)return;Reset(g);auto& f=Flights[Barbarian::Id(m)%Flights.size()];if(f.id!=Barbarian::Id(m)||(!f.extra&&f.returning))return;
@@ -154,13 +156,13 @@ inline void Frame(void* g){
  Reset(g);for(auto& b:Barriers)if(b.id!=Invalid){auto u=Curses::Find(g,0,b.id);if(!u||!Has(u,Aegis)||!AuraFeatures::Alive(u)||b.until<=Ramp::Frame(g))b={};}
  for(auto& f:Flights)if(f.id!=Invalid&&(!f.returning||f.extra)){auto m=Curses::Find(g,3,f.id);if(m&&static_cast<unsigned*>(m)[1]==f.cls){if(!f.returning&&!f.published&&Amazon::PublishMissiles){void* shots[]={m};Amazon::PublishMissiles(m,shots,1,m,nullptr,0);f.published=true;}BeforeTick(g,m);}else if(f.ready&&!f.returning){if(Pending.size()<4096)Pending.push_back(f);f.returning=true;}if(f.end<=Ramp::Frame(g))f.returning=true;}
  auto extras=std::move(Extras);Extras.clear();
- for(auto& f:extras){auto u=Curses::Find(g,0,f.owner);if(!AuraFeatures::Alive(u)||!Has(u,Nimis))continue;
+ for(auto& f:extras){auto u=Curses::Find(g,f.ownerType,f.owner);if(!AuraFeatures::Alive(u)||!NimisOwner(g,u))continue;
   Pulse::Params p{};p.flags=0x8021;p.owner=u;p.origin=u;p.missile=f.cls==Amazon::MultiArrow?0:f.cls==Amazon::MultiBolt?31:int(f.cls);p.skill=f.skill;p.level=f.level;
   ExtraSpawn=true;auto m=Pulse::OnCreate(g,&p);ExtraSpawn=false;
   if(m)for(unsigned i=0;i<f.damage.size();++i)Ramp::SetUnit(m,Amazon::DamageStats[i],f.damage[i],0);
  }
  auto pending=std::move(Pending);Pending.clear();
- for(auto& f:pending){auto u=Curses::Find(g,0,f.owner);if(!AuraFeatures::Alive(u)||!Has(u,Nimis))continue;Pulse::Params p{};p.flags=0x8021;p.owner=u;p.origin=u;p.missile=int(f.cls);p.skill=f.skill;p.level=f.level;p.x=f.x;p.y=f.y;p.targetX=Amazon::X(u);p.targetY=Amazon::Y(u);double dx=p.targetX-p.x,dy=p.targetY-p.y,dist=std::hypot(dx,dy);if(dist<2)continue;p.x+=int(std::lround(dx/dist));p.y+=int(std::lround(dy/dist));p.range=ReturnFrames(f.cls,f.level,p.targetX-p.x,p.targetY-p.y);
+ for(auto& f:pending){auto u=Curses::Find(g,f.ownerType,f.owner);if(!AuraFeatures::Alive(u)||!NimisOwner(g,u))continue;Pulse::Params p{};p.flags=0x8021;p.owner=u;p.origin=u;p.missile=int(f.cls);p.skill=f.skill;p.level=f.level;p.x=f.x;p.y=f.y;p.targetX=Amazon::X(u);p.targetY=Amazon::Y(u);double dx=p.targetX-p.x,dy=p.targetY-p.y,dist=std::hypot(dx,dy);if(dist<2)continue;p.x+=int(std::lround(dx/dist));p.y+=int(std::lround(dy/dist));p.range=ReturnFrames(f.cls,f.level,p.targetX-p.x,p.targetY-p.y);
   ReturnSpawn=true;auto m=Pulse::OnCreate(g,&p);ReturnSpawn=false;if(m){for(unsigned i=0;i<f.damage.size();++i)Ramp::SetUnit(m,Amazon::DamageStats[i],f.damage[i],0);unsigned flags=Read(m,0x124);Write(m,0x124,int(flags|0x00200000u));if(Amazon::PublishMissiles){void* shots[]={m};Amazon::PublishMissiles(m,shots,1,m,nullptr,0);}}}
 }
 inline MonsterRuntime::DropFn NativeDrop=nullptr;

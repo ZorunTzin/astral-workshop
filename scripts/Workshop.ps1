@@ -51,6 +51,7 @@ function Copy-WorkshopSources {
     if ($LASTEXITCODE -ge 8) { throw 'Documentation staging failed.' }
     Invoke-WorkshopCommand $workshopPython @('-c',"import sys;from pathlib import Path;sys.path.insert(0,r'$workshopSource');from atlas_assets import export;export(Path(r'$workshopStage'),[])")
     Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'integration/loader14_assets.py'),$workshopStage)
+    Invoke-WorkshopCommand $workshopPython @((Join-Path $workshopSource 'dec10_fixes.py'),$workshopStage)
 }
 Push-Location $workshopRepository
 try {

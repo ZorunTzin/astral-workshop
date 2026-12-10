@@ -1,5 +1,6 @@
 #pragma once
 #include "panel_layout.h"
+#include "panel_text.h"
 inline const PanelService* ChoicePanels=nullptr;
 inline const WidgetService* ChoiceWidgets=nullptr;
 inline const ThreadService* ChoiceThreads=nullptr;
@@ -8,75 +9,74 @@ inline std::atomic<bool> ChoiceSyncPending{false};
 inline unsigned ChoiceShownEpoch=0;
 inline bool ChoiceHidden=false,ToggleWasDown=false;inline unsigned HiddenEpoch=0;
 inline bool ShowActive=false;inline int ActivePage=0;
+// Only UI-thread code accesses these snapshots. Never retain widget handles.
+inline bool ChoiceSessionActive=false;
+inline std::string ChoiceAppliedKey;
+inline bool ChoiceApplyComplete=false;
+inline std::string ChoiceKey(const Run& r){
+ std::string key;auto add=[&](int n){key+=std::to_string(n);key+=',';};
+ add(r.owner);add(r.epoch);add(r.stage);add(r.wave);add(r.rerolls);add(r.banishes);add(ShowActive);add(ActivePage);
+ for(const auto& o:r.offers){add(int(o.mod));add(o.tier);add(o.value);}
+ for(int n:r.bonuses)add(n);return key;
+}
+inline const char* ChoiceText(const std::string& key){
+ for(const auto& entry:ChoiceTextCatalog)if(key==entry.key)return entry.text;
+ return nullptr;
+}
 inline int SetWidgetOffers(const Run& run) noexcept {
- int stage=run.stage;const Offer* offers=run.offers.data();int active[ModCount]{},activeCount=0;
- for(int i=0;i<ModCount;++i)if(run.bonuses[i])active[activeCount++]=i;
- int page=ActivePage%std::max(1,(activeCount+7)/8),shown=0;
+ ChoiceApplyComplete=false;
+ if(!WorkshopWidgets::Supported(ChoiceWidgets)||!ChoiceWidgets->setText)return 0;
  Widgets::WidgetHandle root=0;
  if(ChoiceWidgets->findPanel(Context,"workshop-curses/TrialChoices",&root)!=Widgets::Result::Success)return 0;
- WorkshopWidgets::Names(NativeChoiceLayout,[&](const char* key){
-    int slot,s,m,t,league;bool visible=false,isOffer=false;
-    if(std::sscanf(key,"LeagueOffer_%d_%d_%d_%d_%d",&slot,&s,&m,&t,&league)==5&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier&&league==offers[slot].value;}
-    else if(std::sscanf(key,"Offer_%d_%d_%d_%d",&slot,&s,&m,&t)==4&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier;}
-    else if(std::sscanf(key,"Category_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==int(Positive[int(offers[slot].mod)]);
-    else if(std::sscanf(key,"NextWave_%d_%d",&s,&t)==2){int powers[]={10000,1000,100,10,1};int next=run.wave+1;visible=s>=0&&s<5&&next/powers[s]%10==t&&(s==4||next>=powers[s]);}
-    else if(std::sscanf(key,"RerollCount_%d",&t)==1)visible=!ShowActive&&t==run.rerolls;
-    else if(std::sscanf(key,"BanishCount_%d",&t)==1)visible=!ShowActive&&t==run.banishes;
-    else if(!std::strcmp(key,"Reroll")||!std::strcmp(key,"Banish"))visible=!ShowActive;
-    else if(std::sscanf(key,"Rarity_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==offers[slot].tier;
-    else if(std::sscanf(key,"Active_%d_%d",&slot,&m)==2)visible=ShowActive&&slot>=0&&slot<8&&page*8+slot<activeCount&&active[page*8+slot]==m;
-    else if(std::sscanf(key,"Value_%d_%d_%d",&slot,&s,&t)==3){int index=page*8+slot;int powers[]={10000,1000,100,10,1};visible=ShowActive&&slot>=0&&slot<8&&s>=0&&s<5&&index<activeCount&&run.bonuses[active[index]]/powers[s]%10==t&&(s==4||run.bonuses[active[index]]>=powers[s]);}
-    else if(!std::strcmp(key,"ActiveNext")||!std::strcmp(key,"ActiveNextLabel"))visible=ShowActive&&activeCount>8;
-    else if(!std::strcmp(key,"ActiveHelp"))visible=ShowActive;
-    else if(!std::strcmp(key,"ActiveEmpty"))visible=ShowActive&&!activeCount;
-    else if(!std::strncmp(key,"Card",4)||!std::strcmp(key,"Finish")||!std::strcmp(key,"FinishLabel")||!std::strcmp(key,"Hint"))visible=!ShowActive;
-    else return;
-    if(WorkshopWidgets::Visible(Context,ChoiceWidgets,root,key,visible)&&isOffer&&visible)++shown;
- });
- ChoiceWidgets->releaseHandle(Context,root);return shown;
+ ChoiceApplyComplete=true;
+ auto set=[&](const std::string& key,bool visible,const char* text=nullptr){
+  Widgets::WidgetHandle child=0;
+  if(ChoiceWidgets->findWidget(Context,root,key.c_str(),&child)!=Widgets::Result::Success){ChoiceApplyComplete=false;return;}
+  if(text&&ChoiceWidgets->setText(Context,child,text)!=Widgets::Result::Success)ChoiceApplyComplete=false;
+  if(ChoiceWidgets->setWidgetVisible(Context,child,visible)!=Widgets::Result::Success)ChoiceApplyComplete=false;
+  ChoiceWidgets->releaseHandle(Context,child);
+ };
+ // Explicitly update every conditional field, including initially hidden ones.
+ // Native panel roots can be recreated with all children visible.
+ for(int slot=0;slot<3;++slot){
+  const auto& offer=run.offers[slot];auto suffix=std::to_string(slot);
+  std::string key="Offer_0_"+std::to_string(run.stage)+"_"+std::to_string(int(offer.mod))+"_"+std::to_string(offer.tier);
+  if(offer.mod==Mod::LeagueWave)key="League"+key+"_"+std::to_string(offer.value);
+  auto text=ChoiceText(key);if(!text)ChoiceApplyComplete=false;
+  set("OfferText_"+suffix,!ShowActive,text?text:"");
+  set("CategoryText_"+suffix,!ShowActive,Positive[int(offer.mod)]?"CHARACTER BONUS":"MONSTER MODIFIER");
+  set("Card"+suffix,!ShowActive);
+  for(int tier=0;tier<5;++tier)set("Rarity_"+suffix+"_"+std::to_string(tier),!ShowActive&&tier==offer.tier);
+ }
+ set("WaveText",true,std::to_string(run.wave+1).c_str());
+ set("RerollText",!ShowActive,("REROLLS: "+std::to_string(run.rerolls)).c_str());
+ set("BanishText",!ShowActive,("BANISHES: "+std::to_string(run.banishes)).c_str());
+ for(auto key:{"Reroll","Banish","Finish","FinishLabel","Hint"})set(key,!ShowActive);
+ int active[ModCount]{},count=0;
+ for(int i=0;i<ModCount;++i)if(run.bonuses[i])active[count++]=i;
+ int page=ActivePage%std::max(1,(count+7)/8);
+ for(int row=0;row<8;++row){
+  int index=page*8+row;std::string value;
+  if(index<count){auto text=ChoiceText("Active_0_"+std::to_string(active[index]));if(!text)ChoiceApplyComplete=false;
+   value=(text?text:"")+std::string(" : ")+std::to_string(run.bonuses[active[index]]);}
+  set("ActiveText_"+std::to_string(row),ShowActive&&index<count,value.c_str());
+ }
+ set("ActiveNext",ShowActive&&count>8);set("ActiveNextLabel",ShowActive&&count>8);
+ set("ActiveHelp",ShowActive);set("ActiveEmpty",ShowActive&&!count);
+ ChoiceWidgets->releaseHandle(Context,root);
+ return ChoiceApplyComplete&&!ShowActive?3:0;
 }
-// Same guarded child traversal and visibility setter as Astral Atlas. Avoid
-// findWidget: the installed loader faults while resolving native child paths.
-inline int SetNativeOffers(const Run& run) noexcept {
- if(WorkshopWidgets::Supported(ChoiceWidgets))return SetWidgetOffers(run);
- int stage=run.stage;const Offer* offers=run.offers.data();int active[ModCount]{},activeCount=0;
- for(int i=0;i<ModCount;++i)if(run.bonuses[i])active[activeCount++]=i;
- int page=ActivePage%std::max(1,(activeCount+7)/8);
- __try {
-  auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
-  auto exe=reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
-  const unsigned char guard[]={0xff,0x25,0xf2,0x51,0xb3,0x03};
-  if(!core||!exe||std::memcmp(exe+0x2f5020,guard,sizeof(guard)))return 0;
-  auto global=*reinterpret_cast<unsigned char***>(core+0x701bb0);if(!global||!*global)return 0;
-  auto roots=*reinterpret_cast<unsigned char***>(*global+0x58);auto count=*reinterpret_cast<size_t*>(*global+0x60);if(count>2048)return 0;
-  int totalShown=0;
-  for(size_t j=0;j<count;++j){auto root=roots[j];if(!root)continue;auto name=*reinterpret_cast<const char**>(root+8);
-   if(!name||std::strcmp(name,"workshop-curses/TrialChoices"))continue;
-   auto children=*reinterpret_cast<unsigned char***>(root+0x58);auto n=*reinterpret_cast<size_t*>(root+0x60);if(n>16384)return 0;int shown=0;
-   for(size_t k=0;k<n;++k){auto widget=children[k];if(!widget)continue;auto key=*reinterpret_cast<const char**>(widget+8);if(!key)continue;
-    int slot,s,m,t,league;bool visible=false,isOffer=false;
-    if(std::sscanf(key,"LeagueOffer_%d_%d_%d_%d_%d",&slot,&s,&m,&t,&league)==5&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier&&league==offers[slot].value;}
-    else if(std::sscanf(key,"Offer_%d_%d_%d_%d",&slot,&s,&m,&t)==4&&slot>=0&&slot<3){isOffer=true;visible=!ShowActive&&s==stage&&m==int(offers[slot].mod)&&t==offers[slot].tier;}
-    else if(std::sscanf(key,"Category_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==int(Positive[int(offers[slot].mod)]);
-    else if(std::sscanf(key,"NextWave_%d_%d",&s,&t)==2){int powers[]={10000,1000,100,10,1};int next=run.wave+1;visible=s>=0&&s<5&&next/powers[s]%10==t&&(s==4||next>=powers[s]);}
-    else if(std::sscanf(key,"RerollCount_%d",&t)==1)visible=!ShowActive&&t==run.rerolls;
-    else if(std::sscanf(key,"BanishCount_%d",&t)==1)visible=!ShowActive&&t==run.banishes;
-    else if(!std::strcmp(key,"Reroll")||!std::strcmp(key,"Banish"))visible=!ShowActive;
-    else if(std::sscanf(key,"Rarity_%d_%d",&slot,&t)==2&&slot>=0&&slot<3)visible=!ShowActive&&t==offers[slot].tier;
-    else if(std::sscanf(key,"Active_%d_%d",&slot,&m)==2)visible=ShowActive&&slot>=0&&slot<8&&page*8+slot<activeCount&&active[page*8+slot]==m;
-    else if(std::sscanf(key,"Value_%d_%d_%d",&slot,&s,&t)==3){int index=page*8+slot;int powers[]={10000,1000,100,10,1};visible=ShowActive&&slot>=0&&slot<8&&s>=0&&s<5&&index<activeCount&&run.bonuses[active[index]]/powers[s]%10==t&&(s==4||run.bonuses[active[index]]>=powers[s]);}
-    else if(!std::strcmp(key,"ActiveNext")||!std::strcmp(key,"ActiveNextLabel"))visible=ShowActive&&activeCount>8;
-    else if(!std::strcmp(key,"ActiveHelp"))visible=ShowActive;
-    else if(!std::strcmp(key,"ActiveEmpty"))visible=ShowActive&&!activeCount;
-    else if(!std::strncmp(key,"Card",4)||!std::strcmp(key,"Finish")||!std::strcmp(key,"FinishLabel")||!std::strcmp(key,"Hint"))visible=!ShowActive;
-    else continue;
-    auto table=*reinterpret_cast<void***>(widget);auto show=reinterpret_cast<void(__fastcall*)(void*,bool)>(table[10]);
-    const unsigned char setter[]={0x88,0x51,0x51,0xc3};
-    if(!show||std::memcmp(reinterpret_cast<const void*>(show),setter,sizeof(setter)))return 0;
-    show(widget,visible);if(isOffer&&visible&&widget[0x51])++shown;
-   }totalShown=std::max(totalShown,shown);
-  }return totalShown;
- }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+inline int SetNativeOffers(const Run& run) noexcept {return SetWidgetOffers(run);}
+inline void __cdecl ChoiceSessionEvent(const PluginContext* c,const Lifecycle::GameplayEvent* event,void*) noexcept {
+ if(!event)return;
+ using K=Lifecycle::GameplayEventKind;
+ if(event->kind!=K::GameJoined&&event->kind!=K::GameLeft&&event->kind!=K::LocalPlayerReady)return;
+ // Lifecycle listeners run on the UI thread, even when AfterGameUi stops.
+ ChoiceSessionActive=event->kind==K::LocalPlayerReady;
+ {std::lock_guard<std::mutex> lock(ViewMutex);Display={};}
+ Command=0;ChoiceHidden=false;ToggleWasDown=false;ShowActive=false;ActivePage=0;
+ ChoiceAppliedKey.clear();ChoiceShownEpoch=0;
+ if(ChoicePanels&&ChoicePanel)ChoicePanels->closePanel(c,ChoicePanel);
 }
 inline void __cdecl SyncChoicePanel(const PluginContext* c,void*) noexcept {
  try {
@@ -87,18 +87,26 @@ inline void __cdecl SyncChoicePanel(const PluginContext* c,void*) noexcept {
   DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);
   bool down=pid==GetCurrentProcessId()&&(GetAsyncKeyState(VK_CONTROL)&0x8000)&&(GetAsyncKeyState('J')&0x8000);
   if(down&&!ToggleWasDown&&view.visible)ChoiceHidden=!ChoiceHidden;ToggleWasDown=down;
-  bool wanted=view.visible&&view.run.phase==Phase::Choice&&view.choiceReady&&!ChoiceHidden;
-  if(!wanted){if(open)ChoicePanels->closePanel(c,ChoicePanel);ChoiceShownEpoch=0;ShowActive=false;ActivePage=0;}
+  bool wanted=ChoiceSessionActive&&view.visible&&view.run.phase==Phase::Choice&&view.choiceReady&&!ChoiceHidden;
+  if(!wanted){if(open)ChoicePanels->closePanel(c,ChoicePanel);ChoiceShownEpoch=0;ChoiceAppliedKey.clear();ShowActive=false;ActivePage=0;}
   else {
-   if(!open){auto result=ChoicePanels->openPanel(c,ChoicePanel);ChoiceShownEpoch=0;if(result!=Panels::Result::Success)c->LogWarn("Arena native choice panel could not open");}
+   if(!open){auto result=ChoicePanels->openPanel(c,ChoicePanel);ChoiceShownEpoch=0;ChoiceAppliedKey.clear();if(result!=Panels::Result::Success)c->LogWarn("Arena native choice panel could not open");}
    // Also retry after opening: the first native root can still be cached.
-   if(SetNativeOffers(view.run)==3&&ChoiceShownEpoch!=view.run.epoch){ChoiceShownEpoch=view.run.epoch;c->LogInfo("Arena native choice panel: three offer texts visible");}
+   auto key=ChoiceKey(view.run);
+   if(key!=ChoiceAppliedKey){
+    static ULONGLONG retryAt=0;auto now=GetTickCount64();if(now<retryAt){ChoiceSyncPending=false;return;}
+    ChoiceApplyComplete=true;int shown=SetNativeOffers(view.run);
+    if(ChoiceApplyComplete&&(ShowActive||shown==3)){ChoiceAppliedKey=std::move(key);retryAt=0;}
+    else retryAt=now+250;
+    if(shown==3&&ChoiceShownEpoch!=view.run.epoch){ChoiceShownEpoch=view.run.epoch;c->LogInfo("Arena native choice panel: three offer texts visible");}
+   }
   }
  }catch(...){}
  ChoiceSyncPending=false;
 }
 inline void RequestPanelSync(){
  if(!ChoiceThreads||!ChoicePanels||!Context)return;
+ static ULONGLONG next=0;auto now=GetTickCount64();if(now<next)return;next=now+50;
  if(!ChoiceSyncPending.exchange(true)&&ChoiceThreads->runOnUiThread(Context,SyncChoicePanel,nullptr)!=Threads::Result::Success)ChoiceSyncPending=false;
 }
 inline SharedEvents::UiMessageAction __cdecl ChoiceMessage(const PluginContext*,const SharedEvents::UiMessageEvent* e,void*) noexcept {
@@ -117,12 +125,19 @@ inline SharedEvents::UiMessageAction __cdecl ChoiceMessage(const PluginContext*,
  return SharedEvents::UiMessageAction::Consume;
 }
 inline bool InstallChoicePanel(const PluginContext* c){
- (void)c->QueryService(&ChoiceWidgets);
+ if(c->QueryService(&ChoiceWidgets)!=ServiceQueryResult::Success||!WorkshopWidgets::Supported(ChoiceWidgets)||!ChoiceWidgets->setText)return false;
+ const LifecycleService* lifecycle=nullptr;
+ if(c->QueryService(&lifecycle)!=ServiceQueryResult::Success||!lifecycle->registerGameplayEventListener)return false;
  const ResourceService* resources=nullptr;const SharedEventService* events=nullptr;
  if(c->QueryService(&ChoicePanels)!=ServiceQueryResult::Success||c->QueryService(&ChoiceThreads)!=ServiceQueryResult::Success||c->QueryService(&resources)!=ServiceQueryResult::Success||c->QueryService(&events)!=ServiceQueryResult::Success)return false;
  Resources::ResourceRegistration resource{.structSize=Resources::ResourceRegistrationSize,.path="data/global/ui/layouts/workshop-curses/TrialChoiceshd.json",.bytes=NativeChoiceLayout,.byteCount=sizeof(NativeChoiceLayout)-1};Resources::RegistrationHandle resourceHandle=0;
  Panels::PanelRegistration reg{.structSize=Panels::PanelRegistrationSize,.flags=Panels::PanelFlags::None,.localId="TrialChoices"};
  if(resources->registerResource(c,&resource,&resourceHandle)!=Resources::Result::Success||ChoicePanels->registerPanel(c,&reg,&ChoicePanel)!=Panels::Result::Success)return false;
  SharedEvents::UiMessageListener listener{.structSize=SharedEvents::UiMessageListenerSize,.callback=ChoiceMessage};SharedEvents::ListenerHandle handle=0;
+ for(auto kind:{Lifecycle::GameplayEventKind::GameJoined,Lifecycle::GameplayEventKind::GameLeft,Lifecycle::GameplayEventKind::LocalPlayerReady}){
+  Lifecycle::GameplayEventListener session{.structSize=Lifecycle::GameplayEventListenerSize,.kind=kind,.callback=ChoiceSessionEvent};
+  Lifecycle::ListenerHandle sessionHandle=0;
+  if(lifecycle->registerGameplayEventListener(c,&session,&sessionHandle)!=Lifecycle::Result::Success)return false;
+ }
  return events->registerUiMessageListener(c,&listener,&handle)==SharedEvents::Result::Success;
 }

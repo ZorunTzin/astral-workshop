@@ -40,7 +40,7 @@ inline void (*SpawnGoblinWave)(void*,unsigned)=nullptr;
 inline bool (*GoblinWaveBusy)()=nullptr;
 inline int (*GoblinWaveRemaining)()=nullptr;
 inline bool BossWave(const Run& run){return !GoblinWave(run)&&!LeagueWave(run)&&run.wave>0&&run.wave%10==0;}
-inline int WaveCount(const Run& run){return run.count()+(BossWave(run)?8:0);}
+inline int WaveCount(const Run& run){return (LeagueWave(run)?(run.count()*3+1)/2:run.count())+(BossWave(run)?8:0);}
 // Explicit ranks on milestone escorts override the random one-wave event.
 inline int MilestoneRank(const Run& run,int index){if(!BossWave(run)||index<run.count())return 0;int n=index-run.count();return n==0?3:n<=5?1:2;}
 inline bool TrackedClass(int cls){return (LeagueClass&&LeagueClass(cls))||std::find(std::begin(MonsterClasses),std::end(MonsterClasses),cls)!=std::end(MonsterClasses)||std::find(std::begin(BossClasses),std::end(BossClasses),cls)!=std::end(BossClasses);}
@@ -341,7 +341,7 @@ inline void __cdecl Draw(const PluginContext* c,const Overlay::Frame* f,void*) n
   Overlay::Color gold{.92f,.79f,.43f,1},white{.9f,.9f,.95f,1};
   auto box=[&](Overlay::Rect rect,Overlay::Color color,float rounding){Overlay::FilledRectangleRequest b{.structSize=Overlay::FilledRectangleRequestSize,.canvas=f->canvas,.rect=rect,.color=color,.rounding=rounding};OverlayApi->drawFilledRectangle(c,&b);};
   char line[240]{};
-  if(choice)return; // Choice cards are native UI, not overlay drawing.
+  if(choice||r.phase==Phase::Fighting||r.phase==Phase::Countdown)return; // Keep combat unobstructed; choice cards use the native panel.
   if(choice){
    POINT mouse{};GetCursorPos(&mouse);HWND window=GetForegroundWindow();DWORD pid{};GetWindowThreadProcessId(window,&pid);
    bool foreground=pid==GetCurrentProcessId();ScreenToClient(window,&mouse);RECT client{};GetClientRect(window,&client);

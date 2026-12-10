@@ -1,0 +1,12 @@
+{
+  "kerrigan": {
+    "race": "zerg",
+    "model": "assets/units/zerg/kerriganinfested/kerriganinfested.m3",
+    "scale": 0.4166666666666667
+  },
+  "zeratul": {
+    "race": "protoss",
+    "model": "assets/units/protoss/zeratul/zeratul.m3",
+    "scale": 0.4166666666666667
+  }
+}

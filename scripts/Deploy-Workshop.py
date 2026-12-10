@@ -11,8 +11,10 @@ assets=["data/hd/global/ui/Workshop/"+s+".sprite" for s in ("unified","major","m
 assets+=["data/global/excel/"+p+s+".txt" for p in ("","base/") for s in ("properties","itemstatcost","misc","cubemain","uniqueitems","runes","setitems","magicsuffix")]
 assets+=["data/local/lng/strings/item-names.json","data/local/lng/strings/monsters.json"]
 assets+=["data/hd/items/items.json","data/hd/items/uniques.json"]
+assets += ["data/global/excel/d2rloader/charm-inv/charminvstart.txt"]
 plugin="d2rloader/plugins/d2rl-astral-workshop.dll"
 plugins=[plugin,"d2rloader/plugins/d2rl-workshop-combat.dll"]
+plugins += ["d2rloader/plugins/"+n for n in ("Inventory Deposit.dll","d2rl-charm-inv.dll","d2rl-charm-inv.mpq")]
 assets += ["data/global/excel/"+p+s+".txt" for p in ("","base/") for s in ("skills","skilldesc","states","missiles","monstats","monequip","monstats2","charstats","pettype")]
 import json
 plugins += ["d2rloader/plugins/"+n for n in ("d2rl-celestialrayone-whirlwind-follow-cursor.dll","d2rl-ruffneckk-mapsense.dll","RuffnecKkMapSenseMapgen.exe","d2rl-buffhud.dll","d2rl-buffhud.mpq")]

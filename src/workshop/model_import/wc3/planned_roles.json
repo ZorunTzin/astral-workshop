@@ -1,0 +1,30 @@
+{
+  "status": "Local gameplay prototype implemented; no public release; in-game verification pending",
+  "morph_skills": [
+    "kerrigan",
+    "zeratul"
+  ],
+  "bosses": [
+    "wc3_deathknight",
+    "wc3_lich",
+    "wc3_lichking",
+    "wc3_cryptlord",
+    "wc3_dreadlord",
+    "wc3_varimathras",
+    "wc3_tichondrius",
+    "wc3_archimonde",
+    "wc3_mannoroth"
+  ],
+  "summon_only": {
+    "wc3_skeleton": "Necromancer",
+    "wc3_skeletonmage": "Necromancer",
+    "wc3_scarab": "Crypt Lord",
+    "wc3_infernal": "Dreadlords and Archimonde; 3 per owner; 30 seconds"
+  },
+  "names": {
+    "wc3_dreadlord": "Mal'ganis",
+    "wc3_varimathras": "Varimathras",
+    "wc3_tichondrius": "Tichondrius",
+    "wc3_archimonde": "Lord Archimonde"
+  }
+}

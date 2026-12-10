@@ -1,0 +1,354 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_head_fire.particles"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_RShoulder_fire.particles"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_LShoulder_fire.particles"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_back_fire.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/torso.model"
+      },
+      {
+        "path": "data/hd/vfx/meshes/missiles/ground_fire_big/fx_mesh_groundFireCylinder.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/skeleton/wc3_infernal_test.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/textures/alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/textures/nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/textures/orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/textures/mask.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/textures/green_fire_gradient.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/default/Black.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/default/White.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/distortion/T_FX_fire_plate_Vertical_distortion_med_02.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/distortion/T_FX_gaussian_distortion_strong.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapCurve_blinkfix.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapLinear.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapLinear_inverted.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_LinearGradient_Inset_portal.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_ParaboloidGradient_Padded_02.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/mask/T_FX_softFlame_mask_.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/mask/vfx_thin_smoke_mask_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/noise/T_FX_Noise_Plasma_Caustic_mono.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/noise/T_FX_Noise_Plasma_Ropey_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/noise/T_FX_gaussian_noise_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/pyro/T_FX_fire_plate_med_03.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/pyro/T_FX_fire_plate_med_04.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/wc3_infernal_test/wc3_infernal_test_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/bone_spirit.json"
+      },
+      {
+        "path": "data/hd/missiles/frost_nova.json"
+      },
+      {
+        "path": "data/hd/missiles/poison_nova.json"
+      },
+      {
+        "path": "data/hd/missiles/poison_sparks.json"
+      },
+      {
+        "path": "data/hd/missiles/workshop_wc3_locust.json"
+      },
+      {
+        "path": "data/hd/missiles/bone_spear.json"
+      },
+      {
+        "path": "data/hd/missiles/sc2_spines.json"
+      }
+    ],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "UnitDefinition",
+  "name": "wc3_infernal_test",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1726594725,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "data/hd/character/enemy/wc3_infernal_test/wc3_infernal_test_state_machine.json",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0.0,
+            "y": 0.3826834,
+            "z": 0.0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        },
+        {
+          "type": "SkeletonDefinitionComponent",
+          "name": "component_skeleton",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/skeleton/wc3_infernal_test.skeleton",
+          "enableWeaponAttachInertialization": false
+        },
+        {
+          "type": "MoveAnimationSelectComponent",
+          "name": "entity_root_MoveAnimationSelect",
+          "animationOptions": [
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_0",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 2.0,
+              "maxMoveSpeed": 5.0,
+              "baseMoveSpeed": 3.0,
+              "animationName": "Walk"
+            },
+            {
+              "type": "MoveAnimationOption",
+              "name": "entity_root_MoveAnimationSelect_animationOptions_1",
+              "validForWalk": true,
+              "validForRun": true,
+              "validInsideTown": true,
+              "validOutsideTown": true,
+              "minMoveSpeed": 6.0,
+              "maxMoveSpeed": 99.0,
+              "baseMoveSpeed": 7.0,
+              "animationName": "Run"
+            }
+          ],
+          "defaultAnimationName": "Walk"
+        },
+        {
+          "type": "DeadAnimationSpeedOverrideComponent",
+          "name": "entity_root_DeadAnimationSpeedOverride",
+          "speed": 1.0
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "workshop_wc3_preload",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_0",
+              "filename": "data/hd/missiles/bone_spirit.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_1",
+              "filename": "data/hd/missiles/frost_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_2",
+              "filename": "data/hd/missiles/poison_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_3",
+              "filename": "data/hd/missiles/poison_sparks.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "wc3_projectile_4",
+              "filename": "data/hd/missiles/workshop_wc3_locust.json"
+            }
+          ],
+          "overlays": [],
+          "minions": []
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "workshop_wc3_native_preload",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_0",
+              "filename": "data/hd/missiles/bone_spirit.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_1",
+              "filename": "data/hd/missiles/frost_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_2",
+              "filename": "data/hd/missiles/poison_nova.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "native_3",
+              "filename": "data/hd/missiles/sc2_spines.json"
+            }
+          ],
+          "overlays": [],
+          "minions": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_torso",
+      "id": 2581918558,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "component_part_torso",
+          "part": "torso",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "component_model_torso",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/torso.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "wc3_green_fire_vfx_head",
+      "id": 2849129051,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_VfxDefinition",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_head_fire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_EntityAttachmentDefinition",
+          "targetbone": "sc2_Bone_Head"
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "wc3_green_fire_vfx_shoulder_R",
+      "id": 2526295779,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_shoulder_VfxDefinition",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_RShoulder_fire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_shoulder_EntityAttachmentDefinition",
+          "targetbone": "sc2_BlizParticleShoulderRight"
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "wc3_green_fire_vfx_shoulder_l",
+      "id": 3984300014,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_shoulder_l_VfxDefinition",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_LShoulder_fire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_shoulder_l_EntityAttachmentDefinition",
+          "targetbone": "sc2_BlizParticleShoulderLeft"
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "wc3_green_fire_vfx_back",
+      "id": 4243365650,
+      "components": [
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_back_EntityAttachmentDefinition",
+          "targetbone": "sc2_Bone_chest"
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_back_VfxDefinition",
+          "filename": "data/hd/character/enemy/wc3_infernal_test/fx/vfx_fire_golem_back_fire.particles",
+          "hardKillOnDestroy": true
+        }
+      ]
+    }
+  ]
+}

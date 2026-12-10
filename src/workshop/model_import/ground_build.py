@@ -36,9 +36,15 @@ def set_skel(t):
  for model in t['Models']:model['Name']='root';model['Skeleton']=sk
  print('bind error',Skeleton(sk).bind_error())
  return sk
+meta=json.loads((R/'materials.json').read_text())
 # Use a regular lit body material, with every texture map redirected.
 g,t=mesh.load_model(D/'torso_lod0.model');set_skel(t)
 keep='legs_loShape';mesh.replace_with_mesh(t,keep,P,data['nrm'],data['uv'],data['tris'],bone_idx=data['bone_idx']+1,weights=data['weights'],bones=names)
+if any(m.get('cutout') for m in meta['materials']):
+ for material in t['Materials']:
+  ex=material['ExtendedData']
+  if ex and 'PrimaryAlphaThresholdEnabled' in ex.obj.f:
+   ex.obj['PrimaryAlphaThresholdEnabled']=1;ex.obj['PrimaryAlphaThreshold']=0.125;ex.obj['IsDoubleSided']=1
 me=t['Meshes'][0];me['ExtendedData'].obj['meshRenderLayer']=1
 maps={'AlbedoTexture':'alb','NormalTexture':'nrm','ORMTexture':'orm','MaskTexture':'mask','ThresholdTexture':'mask'}
 mesh.set_maps(t,keep,{k:f'data/hd/character/enemy/{asset}_test/textures/'+v+'.texture' for k,v in maps.items()})
@@ -79,7 +85,8 @@ albedo=Image.new('RGBA',(size,size),(0,0,0,255));normals=Image.new('RGBA',(size,
 for i,mat in enumerate(meta['materials']):
  a=Image.open(src/mat['diff']).convert('RGBA').resize((tile,tile))
  if mat.get('glow') and mat.get('emis1'):a=Image.open(src/mat['emis1']).convert('RGBA').resize((tile,tile))
- a.putalpha(255);albedo.paste(a,((i%grid)*tile,(i//grid)*tile))
+ if not mat.get('cutout'):a.putalpha(255)
+ albedo.paste(a,((i%grid)*tile,(i//grid)*tile))
  if mat.get('norm'):
   n=np.array(Image.open(src/mat['norm']).convert('RGBA').resize((tile,tile)));out=np.zeros_like(n);out[:,:,0]=255;out[:,:,1]=255-n[:,:,1];out[:,:,3]=n[:,:,3];normals.paste(Image.fromarray(out),((i%grid)*tile,(i//grid)*tile))
 albedo.save(R/'albedo.png');tex.write_bc3(T/'alb.texture',np.array(albedo),mips=10);tex.write_bc3(T/'nrm.texture',np.array(normals),mips=10,linear=True)

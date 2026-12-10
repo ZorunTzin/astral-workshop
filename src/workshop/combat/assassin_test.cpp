@@ -44,19 +44,20 @@ int main(){
  Curses::X=[](void* u)->int{return static_cast<Unit*>(u)->x;};Curses::Y=[](void* u)->int{return static_cast<Unit*>(u)->y;};
  // Every Assassin buff shares the existing budget, renews, toggles off and
  // releases reservation on death. This exercises the real aura integration.
- AuraBuffs::Players={};player.lists.clear();player.stats[6]=1000;player.stats[9]=500*256;player.stats[8]=500*256;
+ AuraBuffs::Players={};player.lists.clear();player.stats[6]=1000;player.stats[9]=4000*256;player.stats[8]=4000*256;
  AuraBuffs::FeaturePulse=Assassin::BuffPulse;AuraBuffs::FeatureDisable=Assassin::Disable;
  for(int sid:{263,278,276,257,277}){
   player.levels[sid]=20;
-  assert(AuraBuffs::Cost(AuraBuffs::Index(sid),20)==75);
-  assert(AuraBuffs::Cost(AuraBuffs::Index(sid),20,100)==37);
+  const int expected=sid==263?337:sid==257?225:675;
+  assert(AuraBuffs::Cost(AuraBuffs::Index(sid),20)==expected);
+  assert(AuraBuffs::Cost(AuraBuffs::Index(sid),20,100)==expected/2);
   assert(AuraBuffs::Toggle(game,&player,sid,20)==1);
  }
- assert(AuraBuffs::Reservation(game,&player)==375*256);
+ assert(AuraBuffs::Reservation(game,&player)==2587*256);
  Frame(200);AuraBuffs::OnFrame(game);
  for(int sid:{263,278,276,257,277})assert(GetList(&player,AuraBuffs::Definitions[AuraBuffs::Index(sid)].state));
  assert(AuraBuffs::Toggle(game,&player,263,20)==1);
- assert(AuraBuffs::Reservation(game,&player)==300*256);
+ assert(AuraBuffs::Reservation(game,&player)==2250*256);
  player.stats[6]=0;Frame(205);AuraBuffs::OnFrame(game);
  assert(AuraBuffs::Reservation(game,&player)==0);
  std::puts("PASS: five Assassin reservations coexist, use efficiency, survive renewal and clean up on toggle/death.");

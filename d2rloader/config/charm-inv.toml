@@ -1,0 +1,8 @@
+[charm-inv]
+allow_inventory_charms = false
+inactive_charm_tint = "yellow"
+inject_inventory_button = true
+size = "default"
+
+[d2rl]
+match = ["charm-inv.size"]

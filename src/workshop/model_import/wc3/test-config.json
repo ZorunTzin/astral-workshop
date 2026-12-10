@@ -1,0 +1,117 @@
+{
+  "wc3_ghoul": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_ghoul.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_cryptfiend": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_cryptfiend.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_abomination": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_abomination.m3",
+    "scale": 0.275
+  },
+  "wc3_necromancer": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_necromancer.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_skeleton": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_skeleton.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_skeletonmage": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_skeletonmage.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_scarab": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_scarab.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_infernal": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_infernal.m3",
+    "scale": 0.275
+  },
+  "wc3_deathknight": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_deathknight.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_lich": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_lich.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_dreadlord": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_dreadlord.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_cryptlord": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_cryptlord.m3",
+    "scale": 0.20833333333333334
+  },
+  "kerrigan": {
+    "race": "zerg",
+    "model": "assets/units/zerg/kerriganinfested/kerriganinfested.m3",
+    "scale": 0.4166666666666667
+  },
+  "zeratul": {
+    "race": "protoss",
+    "model": "assets/units/protoss/zeratul/zeratul.m3",
+    "scale": 0.4166666666666667
+  },
+  "wc3_varimathras": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_varimathras.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_tichondrius": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_tichondrius.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_archimonde": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_archimonde.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_mannoroth": {
+    "race": "demon",
+    "model": "assets/wc3/wc3_mannoroth.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_doomguard": {
+    "race": "demon",
+    "model": "assets/wc3/wc3_doomguard.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_felguard": {
+    "race": "demon",
+    "model": "assets/wc3/wc3_felguard.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_felhound": {
+    "race": "demon",
+    "model": "assets/wc3/wc3_felhound.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_succubus": {
+    "race": "demon",
+    "model": "assets/wc3/wc3_succubus.m3",
+    "scale": 0.20833333333333334
+  },
+  "wc3_lichking": {
+    "race": "undead",
+    "model": "assets/wc3/wc3_lichking.m3",
+    "scale": 0.20833333333333334
+  }
+}

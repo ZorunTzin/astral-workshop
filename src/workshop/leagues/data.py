@@ -35,13 +35,13 @@ def install(root):
   h,tcs=read(p/'treasureclassex.txt')
   for m in range(3):
    for rank in range(3):
-    # Preserve overall Breach/Beyond odds (109 / old total); halve Night only.
+    # Double Breach odds; preserve Beyond and the existing halved Night rate.
     oldtotal=4*[900,233,0][rank]+400
     for diff,suffix in enumerate(('',' (N)',' (H)')):
      name=f'Ws League {m} {rank}'+suffix;r=newrow(tcs,h,'Treasure Class',name);r.update({k:'' for k in h})
-     r.update({'Treasure Class':name,'Picks':'1','NoDrop':str(oldtotal*(2 if m==0 else 1)-109),'*eol':'0'})
+     r.update({'Treasure Class':name,'Picks':'1','NoDrop':str(oldtotal*(2 if m==0 else 1)-(218 if m==1 else 109)),'*eol':'0'})
      # Parent drops keep exact total odds; child selection supplies tier weights.
-     pool=name+' Tiers';r['Item1']=pool;r['Prob1']='109'
+     pool=name+' Tiers';r['Item1']=pool;r['Prob1']=str(218 if m==1 else 109)
      child=newrow(tcs,h,'Treasure Class',pool);child.update({k:'' for k in h});child.update({'Treasure Class':pool,'Picks':'1','NoDrop':'0','*eol':'0'})
      for i,(code,weight) in enumerate(zip(CODES[m],CONFIG['orbTierWeights'][diff]),1):child['Item'+str(i)]=code;child['Prob'+str(i)]=str(weight)
   # Referenced pools precede parents for native TC resolution.
