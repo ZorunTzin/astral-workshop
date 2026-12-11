@@ -32,6 +32,10 @@ if not "!errorlevel!"=="0" exit /b 1
 popd
 
 pushd "%~dp0"
+cl /nologo /std:c++latest /EHsc /O2 /MT /I ..\SDK\include paragon_test.cpp /Fe:paragon_test.exe
+if not "!errorlevel!"=="0" exit /b 1
+paragon_test.exe
+if not "!errorlevel!"=="0" exit /b 1
 cl /nologo /std:c++latest /EHsc /O2 /MT /I ..\SDK\include guardian_test.cpp /Fe:guardian_test.exe
 if not "!errorlevel!"=="0" exit /b 1
 guardian_test.exe

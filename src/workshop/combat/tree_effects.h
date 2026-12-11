@@ -12,7 +12,7 @@ inline int CharmPercent(void* unit){
  return result;
 }
 inline int TotalPercent(void* unit){return CharmPercent(unit)+TreeStats::Value(unit,TreeStats::Splash);}
-inline int RadiusHalfYards(void* unit){return TotalPercent(unit)>0?8+TreeStats::Value(unit,TreeStats::SplashRadius):0;}
+inline int RadiusHalfYards(void* unit){return TotalPercent(unit)>0?int(ParagonBridge::Radius(8+TreeStats::Value(unit,TreeStats::SplashRadius),unit)):0;}
 inline bool Filter(void*,void*) noexcept {return true;}
 inline void Created(void*,void* raw,void* missile) noexcept {
  auto* p=static_cast<Pulse::Params*>(raw);
@@ -22,7 +22,7 @@ inline void Created(void*,void* raw,void* missile) noexcept {
  // Convert the native 50/75/100% payload to additive percentage points.
  // With no charm, the private trigger starts from 50% and scales down/up to Tree.
  const int total=(CharmPercent(p->owner)>0?base:0)+TreeStats::Value(p->owner,TreeStats::Splash);
- for(int stat:Amazon::DamageStats){if(stat==56||stat==59)continue;int n=Ramp::GetUnit(missile,stat,0);if(n>0)Ramp::SetUnit(missile,stat,int(std::min<std::int64_t>(0x1fffffff,std::int64_t(n)*total/base)),0);}
+ for(int stat:Amazon::DamageStats){if(stat==56||stat==59)continue;int n=Ramp::GetUnit(missile,stat,0);if(n>0)Ramp::SetUnit(missile,stat,int(std::min<std::int64_t>(0x1fffffff,std::int64_t(n)*total*(100+ParagonBridge::Bonus(p->owner,18))/(100LL*base))),0);}
 }
 inline bool StandaloneHit(void* attacker,void* packet){
  if(Curses::ProcDepth||!Curses::Player(attacker)||!packet||Amazon::CurrentHitMissile)return false;
@@ -38,7 +38,7 @@ inline void Hit(void*,void* attacker,void* defender,void* packet){
 inline void Incoming(void*,void*,void*,void*){}
 inline Curses::EvalFn NativeEvaluate=nullptr;
 inline int __fastcall Evaluate(unsigned char version,void* unit,int formula,int skill,int level){
- if(skill==SplashRadiusSkill)return Curses::Player(unit)?TreeStats::Value(unit,TreeStats::SplashRadius):0;
+ if(skill==SplashRadiusSkill)return Curses::Player(unit)?int(ParagonBridge::Radius(8+TreeStats::Value(unit,TreeStats::SplashRadius),unit))-8:0;
  if(skill==TrapBonusSkill){
   void* owner=Curses::Player(unit)?unit:Curses::Monster(unit)&&Assassin::NativeSentry(static_cast<unsigned*>(unit)[1])&&Curses::MinionOwner?Curses::MinionOwner(unit):nullptr;
   return Curses::Player(owner)?TreeStats::Value(owner,TreeStats::Trap):0;

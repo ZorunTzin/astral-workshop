@@ -2,15 +2,17 @@
   "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
   "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
   "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
-  "combat_sha256": "ed1ce90e2295be35e54136ff6e6fbabe675a7fd4ee980fd7fc2662d840c109cb",
+  "combat_sha256": "dff98022dafa2b489414ac31269c3904732a4f30f4d808ec1ac3caa23ebf89ae",
   "files": {
-    "Inventory Deposit.dll": "e61ddb6f5dee9bb23dbc944a31df8faf0e5418d2077b0ae521e3d810fc8afab8",
+    "Inventory Deposit.dll": "83cc4838b7033c9257eec196b0d8fe4abdfadc5fac22494f439f7de73f6ef4ca",
     "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
     "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
-    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "e19ebe08c2760d95281fd4f6fe0a4c96652bc92f7f7de6bb406444cd87ba768e",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "4e48e43ac2b1ccacd8458e8d26ba2a234c1544ac48186eaf70f4f7868938f254",
     "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
-    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "6774c2fb2195dd13a66a9ab58967d77f5918850122d157938db7e37cbb004217",
-    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "cf4ae58429d511b7ec4a484704605e7348f8b4e50a4ed2a8744cb08f7db151e6"
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "67a71123ead4f006e510f5980d06fbce26f63a081246d76519ac71478e349e76",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "4a83d3cac2b25a6aa05d93474a2ef5929b41bc4733585e619908a7a73a7ae0a0",
+    "source-overlay/plugins/inventory-deposit/CHANGELOG.md": "037a550715302ad20124688278c47a289445d97e473d8ab8831915b0d49e6f0d"
   },
-  "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs."
+  "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs.",
+  "local_candidate": "Matched combat/Deposit pair included in Workshop 1.1.0"
 }

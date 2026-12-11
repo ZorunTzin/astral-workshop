@@ -11,6 +11,7 @@ int main(){
  std::memcpy(panel+0x28,&stock,8);
  MonsterCaption::Publish(unit,Bit(Poison)|Bit(Gravity)|Bit(Totems));
  WorkshopMonsterCaptionResume=reinterpret_cast<void*>(CaptionTestResume);
+ WorkshopCrushingResistanceResume=reinterpret_cast<void*>(CaptionTestResume); // Shared ASM object also owns this continuation.
  assert(CaptionTestInvoke(unit,panel)==panel);
  const char* result=nullptr;std::memcpy(&result,panel+0x28,8);
  assert(std::strcmp(result,"Life 123 / Resistances / Fire Enchanted\nPlaguebearer / Gravity Core\nTotemic")==0);

@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "sha256": "ba7fdee66fa80c00b132105eb95277f423200bb84e7f83d5287e1e485695325d",
+  "status": "Workshop 1.1.0 targeted mitigation; no gameplay confirmation",
+  "sources": {
+    "bounds.cpp": "cb30fe4738516d47fa9a83f2e0e57f5bbad2d22a2423ecb03438e51868f6fb09",
+    "bounds.h": "3fae30c1a3eaf85b25ee76c7b03252612edee57a2725e58533dfa5fd1b56932d",
+    "bounds.rc": "3c356421632784a7cf643224dc3443e76e51da0e0db4a7c3762f641e8612d3e1",
+    "bounds_test.cpp": "dc0d70674eedae6c2381cbccf77c3421d83ca0a1633e1759deec6b39d3a4bebb",
+    "build.cmd": "97547a65f08e372655457fcc9f03fe427beb11748e82e83864b76300e4f3e07e",
+    "build_guard.h": "9924330c99d7528af50638ecaba7bc42ff7c470cf4eebe5c3fe91144c7b3a743",
+    "README.md": "f5ba5aaf1e7de774adb65f91ed8e3a3b5bdf263944526f1fe472e60c08fe4547"
+  }
+}

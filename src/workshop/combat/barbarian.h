@@ -154,7 +154,7 @@ inline void Hit(void* game,void* attacker,void* defender,void* packet){
         if(t->bleedUntil<now||rate>=t->bleed){t->owner=Id(owner);t->bleed=rate;t->bleedUntil=now+TreeStats::Increase(125,TreeStats::Value(owner,TreeStats::BleedDuration));t->nextBleed=now+25;}}
     if(impale){Impale* slot=nullptr;for(auto& i:t->impales)if(!i.hits||i.until<now){slot=&i;break;}
         if(!slot)slot=&*std::min_element(t->impales.begin(),t->impales.end(),[](const auto& a,const auto& b){return a.until<b.until;});
-        *slot={std::max(1,base/10),now+200,5};}
+        *slot={std::max(1,ParagonBridge::Scale(base/10,owner,14)),now+200,5};}
 }
 // The native allocator rejects MonStats2.isAtt=0 even for positive buffs.
 // These private untargetable summons need a narrowly scoped eligibility window.

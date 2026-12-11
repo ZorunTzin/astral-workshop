@@ -12,7 +12,7 @@ def package(version):
     for folder in ['data','d2rloader']:
         for path in sorted((ROOT/folder).rglob('*')):
             if path.is_symlink(): raise ValueError(f'Linked payload: {path}')
-            if not path.is_file() or path.suffix.lower() in {'.exp','.lib','.log','.pdb','.obj','.res'} or '.disabled' in path.name.lower() or path.name == 'd2rl-workshop-charm-observer.dll' or any(part in {'logs','crashes','__pycache__'} for part in path.relative_to(ROOT).parts): continue
+            if not path.is_file() or path.suffix.lower() in {'.exp','.lib','.log','.pdb','.obj','.res','.wpar','.bak','.tmp'} or '.disabled' in path.name.lower() or path.name == 'd2rl-workshop-charm-observer.dll' or any(part in {'logs','crashes','paragon','__pycache__'} for part in path.relative_to(ROOT).parts): continue
             rel=path.relative_to(ROOT).as_posix()
             if folder=='data': rel='ReimaginedWorkshop.mpq/'+rel
             entries.append((path,rel))
