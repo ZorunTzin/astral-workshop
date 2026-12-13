@@ -389,3 +389,6 @@ wc3_frostarmor	386													1																													frozenarmor							s
 wc3_unholy	387					1																																					staminafront	staminaback						maxstamina												paladin_aura_stamina								1				0
 wc3_carapace	388					1																																					aura_thorns_front	aura_thorns_back																		paladin_aura_thorns								1				0
 wc3_sleep	389		1																																								stun																											1				0
+ws_ascension	390																																									1												Primal Ascension																				0
+ws_creep	391																																									1																																0
+ws_cocoon	392				1						1																																																					1	1858									0

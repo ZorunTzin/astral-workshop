@@ -159,7 +159,7 @@ inline void __fastcall Pick(void* game,void* unit,int champion,int,int,void* ove
  const auto range=RollRange(game?static_cast<unsigned char*>(game)[0x104]:0);
  OriginalPick(game,unit,champion,range.first,range.second,overrides);
 }
-inline int __fastcall RollNative(void* game,void* unit,unsigned char* used,void* overrides){
+inline int RollNativeFiltered(void* game,void* unit,unsigned char* used,void* overrides,Mask excluded){
  // Native 0x49e470 unconditionally reads the weight-map header at +8.
  // Superunique top-ups have no overrides, but must still pass an empty map,
  // not nullptr. The native roll only reads this header and does not own it.
@@ -167,7 +167,7 @@ inline int __fastcall RollNative(void* game,void* unit,unsigned char* used,void*
  if(!overrides)overrides=emptyWeights.data();
  Reset(game);if(!unit||Depth)return OriginalRoll(game,unit,used,overrides);
  auto* actor=Track(game,unit);if(!actor)return OriginalRoll(game,unit,used,overrides);if(actor->mask&Bit(Raid))return 0;
- int vanilla=OriginalRoll(game,unit,used,overrides);Mask eligible=All&~((Mask(1)<<13)-1);eligible&=~actor->mask;
+ int vanilla=OriginalRoll(game,unit,used,overrides);Mask eligible=All&~((Mask(1)<<13)-1);eligible&=~(actor->mask|excluded);
  if(!eligible)return vanilla;
  // Existing native picker still owns eligibility for existing affixes and
  // the outer native loop owns difficulty counts/champion chance.
@@ -179,6 +179,9 @@ inline int __fastcall RollNative(void* game,void* unit,unsigned char* used,void*
  // Native ID 3 has no initializer or callbacks. Never index outside its
  // fixed callback table; custom mechanics stay in the typed sidecar.
  return 3;
+}
+inline int __fastcall RollNative(void* game,void* unit,unsigned char* used,void* overrides){
+ return RollNativeFiltered(game,unit,used,overrides,0);
 }
 inline void __fastcall TeleportInit(void* u,int id,int unique){if(id==26&&unique&&!(MonsterModifiersNative::Rank(u)&4))return;OriginalTeleport(u,id,unique);}
 inline void __fastcall FireMode(void* game,void* u,int id,int unique){if(id==9&&unique&&!(MonsterModifiersNative::Rank(u)&4)){Track(game,u);if(!Living(u))Effects.death(WorldHost,Key(u),Ramp::Frame(game));return;}OriginalFireMode(game,u,id,unique);}

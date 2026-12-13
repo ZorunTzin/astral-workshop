@@ -2,17 +2,17 @@
   "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
   "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
   "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
-  "combat_sha256": "3d43e809d65d08798b33c0f0fdd4595cc6e508a5c16fa979426fd4b01bcc5427",
+  "combat_sha256": "0c4d42e15d2634768dec9ed841c87a79f2e8f829bf55d71675dc215bd7fe247c",
   "files": {
-    "Inventory Deposit.dll": "2f8090d3c25ad406683fbcef0696bec72305900ee0329cd6ddb0350d791e2a81",
+    "Inventory Deposit.dll": "6b97f3cd70b7e15593db44a09e73bb2fbb9d1b5817338311b6a6cd4c27a42b45",
     "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
     "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
-    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "67a9567f47fbbaf2c52cf1d3a139d5e42e9455a8ff8dea953c1ee026dbcc7ff7",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "3f6d0a642398594ea919555af8b258c3e7e870a6875627396f12802bb9540f31",
     "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
-    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "94849bb518429b5be57d6150849456d2821eba9d99d60ca09d92efddb4cf4f69",
-    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "ec873780102da8e8b7f3e9c6a0b72a1468f86dc67b8463cddc0acdf6b4dcee6c",
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "74c8c34b34934e9d083b7d6670567d468da1395cc3fc0af255051ec7b91994b6",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "3fd509bb314790a8253b336b8548552550575bf948935398fef89f655c7d2589",
     "source-overlay/plugins/inventory-deposit/CHANGELOG.md": "037a550715302ad20124688278c47a289445d97e473d8ab8831915b0d49e6f0d"
   },
   "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs.",
-  "local_candidate": "Domain portal and Stronghold experience"
+  "local_candidate": "Kerrigan Hive local test"
 }

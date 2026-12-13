@@ -31,13 +31,14 @@ def verify(out):
  for pre in ('global/excel','global/excel/base'):
   def read(fn):return list(csv.DictReader((out/pre/fn).open(encoding='utf-8-sig'),delimiter='\t'))
   levels=read('levels.txt');presets=read('lvlprest.txt')
-  assert [int(r['Id']) for r in levels if r['Id'].isdigit()]==list(range(174))
-  for lid in ('172','173'):
+  assert [int(r['Id']) for r in levels if r['Id'].isdigit()]==list(range(175 if any(row['LevelName']=='WsHive' for row in levels) else 174))
+  hive=any(r['LevelName']=='WsHive' for r in levels)
+  for lid in (('173','174') if hive else ('172','173')):
    lev=next(r for r in levels if r['Id']==lid)
    p,=[r for r in presets if r['LevelId']==lid]
    assert lev['Act']=='4' and all(lev[k+s]==p[k]=='32' for k in ('SizeX','SizeY') for s in ('','(N)','(H)'))
    assert p['File1']=='Workshop/siege-sanctum.ds1'
-  assert levels[-2]['Portal']=='1' and levels[-1]['Portal']=='0'
+  assert levels[-3 if hive else -2]['Portal']=='1' and levels[-1]['Portal']=='0'
  raw=(out/'global/tiles/workshop/siege-sanctum.ds1').read_bytes()
  assert struct.unpack_from('<3I',raw)==(18,32,32)
  for layer in (0,1,2):

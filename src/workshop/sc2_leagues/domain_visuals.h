@@ -1,4 +1,13 @@
 // Included inside Domain. Only coordinate snapshots cross the simulation/render boundary.
+// Render-only camera. Smooth integer subtile steps and snap on teleports.
+struct Camera{
+ float x=0,y=0;
+ void follow(Point p,float dt){
+  float dx=p.x-x,dy=p.y-y;
+  float t=dx*dx+dy*dy>25||dt<=0?1.f:1.f-std::exp(-dt*32.f);
+  x+=dx*t;y+=dy*t;
+ }
+};
 struct Glow{Point at;float radius;int style;unsigned start,end;Point dir{};};
 struct Scene{Point player{};unsigned now=0;std::vector<Glow> shapes;int crystals=-1;};
 inline std::mutex sceneLock;
@@ -41,8 +50,9 @@ inline void draw(const D2RL::PluginContext* c,const D2RL::Overlay::Frame* frame)
   O::LineRequest l{sizeof(l),0,frame->canvas,{x,y},{a,b},color,width,0};
   api->drawLine(c,&l);
  };
+ static thread_local Camera view;view.follow(snap.player,frame->deltaTimeSeconds);
  for(auto& s:snap.shapes){
-  int dx=s.at.x-snap.player.x,dy=s.at.y-snap.player.y;
+  float dx=s.at.x-view.x,dy=s.at.y-view.y;
   float x=w*.5f+(dx-dy)*unit,y=h*.5f+(dx+dy)*unit*.5f;
   float r=s.radius*unit*1.414214f;
   if(x+r<0||x-r>w||y+r*.5f<0||y-r*.5f>h)continue;
@@ -92,7 +102,10 @@ inline void draw(const D2RL::PluginContext* c,const D2RL::Overlay::Frame* frame)
   }
   if(s.style==1){
    float spin=(snap.now%150)*2*pi/150+(s.at.x%11);
-   disc(r,{.14f,.014f,.25f,.42f},14);
+   disc(r,{.095f,.01f,.19f,.5f},32);
+   disc(.48f*r,{.036f,.003f,.082f,.7f},16);
+   arc(.96f*r,0,2*pi,{.68f,.08f,1,.28f},pen*4,32);
+   arc(.34f*r,-spin,4.7f,{.88f,.54f,1,.79f},pen,14);
    arc(r,0,2*pi,{.7f,.19f,1,.6f},pen,24);
    for(int k=0;k<3;++k){
     float a=spin+k*2*pi/3;

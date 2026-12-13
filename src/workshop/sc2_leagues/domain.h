@@ -19,7 +19,7 @@ struct Point{int x,y;};
 inline Point pos(void* u){return {Amazon::X(u),Amazon::Y(u)};}
 inline bool inside(Point a,Point b,float r){int x=a.x-b.x,y=a.y-b.y;return x*x+y*y<=r*r;}
 inline bool boss(void* u){return Curses::Monster(u)&&static_cast<int*>(u)[1]==Boss;}
-enum Kind {Burn,Wave,Blade,Plasma,Storm};
+enum Kind {Burn,Wave,Blade,Plasma,Storm,Physical};
 constexpr unsigned prisonDelay=75,plasmaDelay=50;
 constexpr float waveRadius=16.f*1.33f;
 constexpr float plasmaRadius=7.8f;
@@ -48,7 +48,7 @@ struct Fight{
  bool prepared=false;std::vector<Stone> stones;std::vector<Remnant> remnants;
  struct Rift{
   Point at;unsigned next,born;
-  float radius(unsigned now)const{return 5.f+2.5f*std::min(now-born,250u)/250.f;}
+  float radius(unsigned now)const{return 2.5f+1.25f*std::min(now-born,250u)/250.f;}
  };
  std::vector<Mark> marks;std::vector<Rift> rifts;
  unsigned appear=0,storm=0,reveal=0,grace=0,viewer=0;
@@ -301,14 +301,15 @@ inline void resolve(void* game,void* source,void* target,void* packet){
  if(s->burn)activeBurn=packet;
  s->used=true;
 }
-inline void hurt(void* b,Id key,const Mark& hit){
+inline void hurt(void* b,Id key,const Mark& hit,bool hive=false){
  auto* v=MonsterRuntime::Find(key);
- if(!b||f.lethal||!v||!MonsterRuntime::Opponent(v)||Arena::Level(v)!=171||pos(v).x<14170)return;
+ if(!b||!v||!MonsterRuntime::Opponent(v))return;
+ if(hive ? Arena::Level(v)!=172 : (f.lethal||Arena::Level(v)!=171||pos(v).x<14170))return;
  int before=Ramp::GetUnit(v,6,0),mx=Ramp::GetUnit(v,7,0);
  if(before<=0)return;
  int extra=int(double(mx)*hit.pct/100.0);
  int elemental=hit.flat*256+(hit.rift?128:0);
- int stat=hit.kind==Blade?52:(hit.kind==Plasma||hit.kind==Storm)?50:hit.kind==Wave?54:48;
+ int stat=hit.kind==Physical?21:hit.kind==Blade?52:(hit.kind==Plasma||hit.kind==Storm)?50:hit.kind==Wave?54:48;
  Strike state{b,v,extra,hit.meteor,stat==48,false};
  if(Pulse::OriginalCreate&&Curses::NativeMissileHit){
   Pulse::Params a{};a.flags=0x8021;a.owner=b;a.origin=b;a.target=v;a.missile=stat==54?1174: ::Hit;a.level=1;
@@ -326,7 +327,7 @@ inline void hurt(void* b,Id key,const Mark& hit){
  // A blocked/missing carrier cannot erase the unavoidable percentage component.
  if(after==v&&MonsterRuntime::Living(after)){
   int hp=Ramp::GetUnit(v,6,0);
-  int resist=std::clamp(Ramp::GetUnit(v,stat==50?41:stat==52?37:stat==54?43:39,0),-100,100);
+  int resist=std::clamp(Ramp::GetUnit(v,stat==21?36:stat==50?41:stat==52?37:stat==54?43:39,0),-100,100);
   int flat=hp==before?elemental*(100-resist)/100:0;
   int owed=hit.meteor?hp:state.used?std::max(0,extra+flat-(before-hp)):extra+flat;
   if(owed>0&&owed<hp){
@@ -334,7 +335,7 @@ inline void hurt(void* b,Id key,const Mark& hit){
    if(SoulHarvest::Refresh)SoulHarvest::Refresh(v);
   }else if(owed>=hp&&hp>0&&Curses::OriginalDamage){
    alignas(8) unsigned char packet[0x180]{};packet[4]=3;
-   std::memcpy(packet+(stat==52?0x30:stat==50?0x24:stat==54?0x2c:0x20),&hp,4);
+   std::memcpy(packet+(stat==21?0x18:stat==52?0x30:stat==50?0x24:stat==54?0x2c:0x20),&hp,4);
    std::memcpy(packet+0x134,&hp,4);
    if(stat==48)activeBurn=packet;
    auto obs=DamageWatch::Begin?DamageWatch::Begin(f.game,v,packet,false):DamageWatch::Observation{};
@@ -344,7 +345,7 @@ inline void hurt(void* b,Id key,const Mark& hit){
    if(after==v&&DamageWatch::End)DamageWatch::End(f.game,v,obs);
   }
  }
- if(!after||!MonsterRuntime::Living(after)){
+ if(!hive&&(!after||!MonsterRuntime::Living(after))){
   f.life=heal(f.life,4000000*256,1);
   if(auto* source=find(f.id,Boss))Ramp::SetUnit(source,6,f.life,0);
  }
@@ -389,7 +390,7 @@ inline void restoreSchedule(unsigned n){
  f.appear=0;f.paused=0;f.grace=n+40;
 }
 inline void pause(){
- stopSound();
+ if(f.id&&!f.paused)stopSound();
  if(f.id&&!f.paused)f.paused=f.last;
  f.marks.clear();f.bolts=0;
  clearPrison();clearScene();
@@ -590,7 +591,7 @@ inline void tick(void* p){
   Point r=target;r.x=std::max(cx-25,r.x);
   for(int tries=0;tries<12&&std::any_of(f.rifts.begin(),f.rifts.end(),[&](auto& a){return inside(r,a.at,9);});++tries)
    r=randomSite(32);
-  mark(b,r,5,25,52,true);f.next[4]=n+200;
+  mark(b,r,2.5f,25,52,true);f.next[4]=n+200;
  }
  attack(b,p,target,n);
  std::vector<Mark> hits;

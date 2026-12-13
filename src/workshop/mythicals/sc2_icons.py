@@ -18,8 +18,8 @@ def install(root):
   if count==62 and base==54:
    # Preserve the classless Void Step frames on subsequent summon builds.
    for y in range(h):
-    start=(y*nw+58*stride)*4
-    pixels[start:start+2*stride*4]=raw[40+start:40+start+2*stride*4]
+    start=(y*nw+54*stride)*4
+    pixels[start:start+6*stride*4]=raw[40+start:40+start+6*stride*4]
   normal=art.resize((fw,h),Image.Resampling.LANCZOS)
   for f,img in enumerate((normal,ImageEnhance.Brightness(normal).enhance(.55)),60):
    data=img.tobytes()

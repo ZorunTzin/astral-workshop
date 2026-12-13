@@ -14,7 +14,7 @@ inline void* Session=nullptr;inline unsigned LastFrame=0,Opened=0;
 inline void Reset(void* game,unsigned frame){if(Session!=game||frame<LastFrame){Session=game;Opened=0;Pending={};}LastFrame=frame;}
 inline int __fastcall Open(void* game,void* player,void* room,int x,int y,int level,void** portal,int object,int permanent){
  if(game)Reset(game,Ramp::Frame(game));
- if(level==171&&(!player||!Arena::Level||Arena::Level(player)!=109))return 0;
+ if((level==171||level==172)&&(!player||!Arena::Level||Arena::Level(player)!=109))return 0;
  const bool trial=level>=FirstLevel&&level<FirstLevel+5;
  if(trial&&(Opened&(1u<<(level-FirstLevel))))return 0;
  TrialCraft::Seal seal;bool captured=false;

@@ -97,6 +97,8 @@ def generate(root,out):
     if existing[key]==num:assert existing['Name']=='Workshop Sanctum Reserve'
   ls.append(('166',dict(ls[-1][1],Name='Workshop Sanctum Reserve',Id='173',Layer='71',OffsetX='3100',Portal='0')))
   ps.append(('1105',dict(ps[-1][1],Name='Workshop Sanctum Reserve',Def='1112',LevelId='173')))
+  if any(row['Id']=='172' and row['LevelName']=='WsHive' for row in csv.DictReader((root/(prefix+'levels.txt')).read_text(encoding='utf-8-sig').splitlines(),delimiter='\t')):
+   ls=ls[:1];ps=ps[:1]
   append('levels','Id',ls);append('lvlprest','Def',ps)
   # Decorative PP gates. No native level lookup or portal interaction.
   gates=[]

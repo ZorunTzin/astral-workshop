@@ -2114,3 +2114,4 @@ Ws SC2 Mythical Test Corpsefire			-4	1024				0	WorkshopMythical92	1	WorkshopMyth
 Ws Mythical Test Original TC Desecrated			1					0	Corpsefire Splash Charm	1																												0
 Ws Mythical Test Original TC(N) Desecrated			1					0	Act 1 (N) Super A	1																												0
 Ws Regent Reward			-6			800		0	WsVoidJewel	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
+Ws Hive Reward			-6			800		0	WsHiveHeart	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0

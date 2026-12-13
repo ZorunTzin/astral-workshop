@@ -156,7 +156,7 @@ inline void StartWave(unsigned now){
  ChampionPack=NaturalRanks&&((Current.random()>>8)%100)<8;
  NextRegen=now+25;NextProc=now;NextWaveDiagnostic=now+250;
 Current.phase=Phase::Countdown;Pending=WaveCount(Current);Attempt=0;ReadyAt=now+75;SpawnDeadline=now+400;Enemies.clear();SpawnRecords.clear();ConfirmedDead.clear();Command=0;}
-inline bool RankWaveMonster(void* u,int rank=0){
+inline bool RankWaveMonster(void* u,int rank=0,MonsterModifiers::Mask excluded=0){
  if(rank==3)return true;
  bool champion=rank==1||(rank==0&&Current.bonuses[int(Mod::ChampionWave)]!=0),elite=rank==2||(rank==0&&Current.bonuses[int(Mod::EliteWave)]!=0);
  if(!champion&&!elite)return true;
@@ -169,7 +169,7 @@ inline bool RankWaveMonster(void* u,int rank=0){
  for(int id:{1,2,4})MonsterRuntime::Init(u,id,1);
  auto range=MonsterModifiers::RollRange(static_cast<unsigned char*>(Game)[0x104]);
  int desired=champion?1:range.first+int((Current.random()>>8)%(range.second-range.first+1));
- for(int slot=0;slot<desired;++slot){int mod=champion?16:MonsterRuntime::RollNative(Game,u,used,weights.data());
+ for(int slot=0;slot<desired;++slot){int mod=champion?16:MonsterRuntime::RollNativeFiltered(Game,u,used,weights.data(),excluded);
   if(mod==0&&(MonsterRuntime::MaskOf(u)&MonsterModifiers::Bit(MonsterModifiers::Raid)))break;
   if(mod<=0||mod>=256)return false;mods[slot]=static_cast<unsigned char>(mod);used[mod]=1;MonsterRuntime::Init(u,mod,1);}
  return true;

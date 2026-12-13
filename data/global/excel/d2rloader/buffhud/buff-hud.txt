@@ -122,3 +122,4 @@ shrine_gull_skill	367	timer	0	0	0	0	1
 shrine_gull_mana	368	timer	0	0	0	0	1
 shrine_gull_stamina	369	timer	0	0	0	0	1
 shrine_gull_experience	370	timer	0	0	0	0	1
+ws_ascension	390	timer	0	0	728	0	1

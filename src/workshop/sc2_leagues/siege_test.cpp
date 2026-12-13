@@ -263,7 +263,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  for(int i=0;i<4;i++)step(14210,10150);
  assert(fight.rifts.empty());step(14210,10150);assert(fight.rifts.size()==1);
  const auto rift=fight.rifts.front();
- assert(rift.radius(n)==5&&rift.radius(n+125)==6.25f&&rift.radius(n+250)==7.5f&&rift.radius(n+500)==7.5f);
+ assert(rift.radius(n)==2.5f&&rift.radius(n+125)==3.125f&&rift.radius(n+250)==3.75f&&rift.radius(n+500)==3.75f);
  int beforePulse=GetUnit(&player,6,0);
  for(int j=0;j<4;j++)step(14210,10150);
  assert(GetUnit(&player,6,0)==beforePulse);

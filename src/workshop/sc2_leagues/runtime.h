@@ -25,9 +25,9 @@ inline void Balance(void* unit,const Event& e,int hpWeight,int damageWeight){
  // Stronghold defenders and gate reinforcements share the level-120 League curve.
  // Preserve zero XP for event waves outside the Stronghold and disposable hazards.
  int xp=0;
- if(!e.trial&&e.area==171){
+ if(!e.trial&&(e.area==171||e.area==172)){
   int cls=static_cast<int*>(unit)[1];
-  int factor=cls==1805?84:cls==1804?50:(cls==1803||cls==1851)?32:
+  int factor=cls==1806?84:cls==1856?32:cls==1855?2:cls==1805?84:cls==1804?50:(cls==1803||cls==1851)?32:
    (cls==1799||cls==1852||std::find(std::begin(Units),std::end(Units),cls)!=std::end(Units))?2:0;
   xp=int(std::min<int64_t>(0x7fffffff,int64_t(League::LevelCurve[diff][120][2])*factor));
  }
