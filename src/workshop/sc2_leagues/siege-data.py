@@ -109,7 +109,7 @@ def generate(root,out):
   append('objects','*ID',gates)
   append('monstats','Id',[('ws_sc2_pylon',dict(Id='ws_photon',NameStr='WsPhoton',BaseId='ws_photon',MonStatsEx='ws_photon',DamageRegen='0',AI='Idle',Velocity='0',Run='0',**{'*hcIdx':'1851'}))])
   append('monstats2','Id',[('ws_sc2_pylon',dict(Id='ws_photon',noGfxHitTest='1',htTop='-85',htLeft='-60',htWidth='120',htHeight='100',isAtt='1',isSel='1',noSel='0',revive='0'))])
-  append('misc','code',[('Wa1',dict(name=ORB_NAME,code='Wpb',normcode='Wpb',ubercode='Wpb',ultracode='Wpb',namestr='Wpb',NightmareUpgrade='Wpb',HellUpgrade='Wpb',cost='1',spawnable='1',AkaraMin='1',AkaraMax='1',PermStoreItem='1',invfile='invsple',flippyfile='flpsple',spelldescstr='WsSiegeHelp'))])
+  append('misc','code',[('Wa1',dict(name=ORB_NAME,code='Wpb',normcode='Wpb',ubercode='Wpb',ultracode='Wpb',namestr='Wpb',NightmareUpgrade='Wpb',HellUpgrade='Wpb',cost='1000000',spawnable='1',AkaraMin='1',AkaraMax='1',PermStoreItem='1',invfile='invsple',flippyfile='flpsple',spelldescstr='WsSiegeHelp'))])
   append('cubemain','description',[('Workshop - Open Arena 1',{'description':'Workshop Siege Portal','min diff':'0','input 1':'Wpb','output':'Red Portal,lvl=171,qty=1'})])
  p='hd/character/monsters.json';models=get(p);models['ws_photon']='ws_photon';put(p,models,None)
  p='hd/items/items.json';items=get(p)

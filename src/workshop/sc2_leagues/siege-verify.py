@@ -1,6 +1,11 @@
 import struct,sys
 from pathlib import Path
 p=Path(sys.argv[1])
+import csv
+for table in ('misc.txt','base/misc.txt'):
+ with (p/'global/excel'/table).open(encoding='utf-8-sig',newline='') as src:
+  portal,=[r for r in csv.DictReader(src,delimiter='\t') if r['code']=='Wpb']
+  assert portal['cost']=='1000000' and portal['AkaraMin']==portal['AkaraMax']=='1'
 import json,runpy
 orb=runpy.run_path(str(Path(__file__).with_name('siege-data.py')))
 labels={r['Key']:r for r in json.loads((p/'local/lng/strings/item-names.json').read_bytes())}
