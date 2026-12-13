@@ -2,17 +2,17 @@
   "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
   "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
   "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
-  "combat_sha256": "dff98022dafa2b489414ac31269c3904732a4f30f4d808ec1ac3caa23ebf89ae",
+  "combat_sha256": "3d43e809d65d08798b33c0f0fdd4595cc6e508a5c16fa979426fd4b01bcc5427",
   "files": {
-    "Inventory Deposit.dll": "83cc4838b7033c9257eec196b0d8fe4abdfadc5fac22494f439f7de73f6ef4ca",
+    "Inventory Deposit.dll": "2f8090d3c25ad406683fbcef0696bec72305900ee0329cd6ddb0350d791e2a81",
     "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
     "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
-    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "4e48e43ac2b1ccacd8458e8d26ba2a234c1544ac48186eaf70f4f7868938f254",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "67a9567f47fbbaf2c52cf1d3a139d5e42e9455a8ff8dea953c1ee026dbcc7ff7",
     "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
-    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "67a71123ead4f006e510f5980d06fbce26f63a081246d76519ac71478e349e76",
-    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "4a83d3cac2b25a6aa05d93474a2ef5929b41bc4733585e619908a7a73a7ae0a0",
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "94849bb518429b5be57d6150849456d2821eba9d99d60ca09d92efddb4cf4f69",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "ec873780102da8e8b7f3e9c6a0b72a1468f86dc67b8463cddc0acdf6b4dcee6c",
     "source-overlay/plugins/inventory-deposit/CHANGELOG.md": "037a550715302ad20124688278c47a289445d97e473d8ab8831915b0d49e6f0d"
   },
   "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs.",
-  "local_candidate": "Matched combat/Deposit pair included in Workshop 1.1.0"
+  "local_candidate": "Domain portal and Stronghold experience"
 }

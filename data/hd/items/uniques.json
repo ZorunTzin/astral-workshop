@@ -3897,5 +3897,12 @@
       "uber": "sc2/workshopmythical95",
       "ultra": "sc2/workshopmythical95"
     }
+  },
+  {
+    "ws_void_jewel": {
+      "normal": "uniquecharm/ws_void_jewel",
+      "uber": "uniquecharm/ws_void_jewel",
+      "ultra": "uniquecharm/ws_void_jewel"
+    }
   }
 ]

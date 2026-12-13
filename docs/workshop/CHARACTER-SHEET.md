@@ -1,4 +1,12 @@
-# Character-sheet display corrections (0.12.17)
+# Skill display checklist
+
+Apply to every new or modified skill, including item-granted skills and oskills.
+
+1. Set the short and long descriptions and the separate character-screen title (`str alt`). Use explicit newlines in localized strings, aim for 40 characters or fewer per line and inspect the actual width in game. Update existing keys as well as newly created ones.
+2. Select a display handler that matches the actual damage source. For a weapon hit, handler 7 takes the **bonus** percentage in `ddam calc1` and the flat amount in `ddam calc2`. Void Step (727) uses 100 and 0 for 200% weapon damage per target. Keep the native weapon snapshot and runtime multiplier independent of this description. Use the appropriate elemental or periodic handler for other sources and clear stale damage formulas on non-damaging skills.
+3. Check both global/excel and global/excel/base. Verify name, handler, formulas, tooltip line lengths and how the skill scales. Include at least one test against the combat formula. Check the equipped skill in the character screen in game. For Void Step use src/workshop/sc2_leagues/verify_regent.py and siege_test.cpp. A table check alone cannot confirm the rendered value.
+
+## Character-sheet display corrections (0.12.17)
 
 Custom skill descriptions now populate `str alt`, the independent Character
 Screen title, rather than retaining Taunt, Double Throw or the original aura

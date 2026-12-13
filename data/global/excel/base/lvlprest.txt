@@ -1110,3 +1110,6 @@ Workshop Desert Trial	1106	167	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-deser
 Workshop Jungle Trial	1107	168	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-jungle.ds1	0	0	0	0	0	1
 Workshop Infernal Trial	1108	169	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-infernal.ds1	0	0	0	0	0	1
 Workshop Frozen Trial	1109	170	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-frozen.ds1	0	0	0	0	0	1
+Protoss Stronghold	1110	171	0	0	0	0	1	1	304	60	0	1	0	0	1	Workshop/siege-base.ds1	0	0	0	0	0	1
+Zeratuls Domain	1111	172	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/siege-sanctum.ds1	0	0	0	0	0	1
+Workshop Sanctum Reserve	1112	173	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/siege-sanctum.ds1	0	0	0	0	0	1

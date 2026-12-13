@@ -331,8 +331,12 @@ inline Overlay::Rect ChoiceRect(int i,float width,float height){
 inline int ChoiceAt(float x,float y,float width,float height){for(int i=0;i<4;++i){auto r=ChoiceRect(i,width,height);if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return i;}return -1;}
 inline bool QueueChoice(unsigned epoch,int choice){std::uint64_t empty=0;return Command.compare_exchange_strong(empty,(std::uint64_t(epoch)<<32)|std::uint64_t(choice+1));}
 #include "panel.h"
+
+inline std::atomic<int> SiegeTargets{-1};
+inline void (*DrawDomain)(const PluginContext*,const Overlay::Frame*)=nullptr;
 inline void __cdecl Draw(const PluginContext* c,const Overlay::Frame* f,void*) noexcept {
- try{RequestPanelSync(); // Refresh native children even while the modal pauses game frames.
+ try{if(DrawDomain&&f&&OverlayApi)DrawDomain(c,f);
+  RequestPanelSync(); // Refresh native children even while the modal pauses game frames.
   View view;{std::lock_guard<std::mutex> lock(ViewMutex);view=Display;}
   static bool held=false;static unsigned shownEpoch=0;
   if(!view.visible){held=false;shownEpoch=0;return;}
@@ -398,3 +402,11 @@ inline bool Install(const PluginContext* c){
  MonsterRuntime::AdditionalLootRolls=NativeLootBonus;Enabled=true;c->LogInfo("Astral Trials 0.20.0: five arenas, six modifiers/five tiers, authoritative waves and native monster loot enabled");return true;
 }
 }
+
+
+
+
+
+
+
+

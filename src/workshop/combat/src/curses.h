@@ -194,6 +194,10 @@ inline void ApplyFirePulse(void* game, void* owner, void* unit, int level) noexc
 inline int (*ScaleOpenWounds)(void*,int)=nullptr;
 inline void* __fastcall OnApply(void* raw) noexcept {
     auto* wounds=static_cast<Curse*>(raw);
+    if(wounds&&Monster(wounds->target)&&static_cast<int*>(wounds->target)[1]==1852){
+        if(wounds->state==62||wounds->state==1||wounds->state==21)return nullptr;
+        if(wounds->stat==67&&wounds->value< -25){Curse adjusted=*wounds;adjusted.value=-25;return OriginalApply(&adjusted);}
+    }
     if(wounds&&wounds->state==62&&wounds->stat==74&&wounds->value<0&&ScaleOpenWounds){
         Curse adjusted=*wounds;adjusted.value=-ScaleOpenWounds(adjusted.target,-adjusted.value);return OriginalApply(&adjusted);
     }

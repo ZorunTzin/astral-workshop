@@ -4,6 +4,7 @@ namespace EliteResistance {
 inline int Reduction(void* u){
  if(!Curses::Monster(u))return 0;
  int cls=static_cast<int*>(u)[1];
+ if(cls==1852)return 100;
  if(std::find(std::begin(BossClasses),std::end(BossClasses),cls)!=std::end(BossClasses))return 75;
  unsigned rank=MonsterModifiersNative::Rank(u);
  if(rank&4)return 25;

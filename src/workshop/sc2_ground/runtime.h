@@ -1,6 +1,7 @@
 #pragma once
 #include "rules.h"
 #include <functional>
+#include <unordered_set>
 #include "bindings.h"
 #include "fx_bindings.h"
 #include "damage_bindings.h"
@@ -10,8 +11,9 @@ using Id=MonsterModifiers::Id;
 constexpr Id Invalid=MonsterModifiers::Invalid;
 struct Actor {Id id=Invalid;Kind kind=Kind::Unknown;unsigned next=0,seen=0,barrierUntil=0,revealUntil=0;int barrier=0;bool cloaked=false,shieldShown=false;Shield shield;Burrow burrow;};
 struct Child {Id id=Invalid,owner=Invalid;unsigned until=0;};
-struct Effect {Id owner=Invalid;Kind kind=Kind::Unknown;int x=0,y=0,damage=0,pulses=1;unsigned at=0,until=0,nextVisual=0;Id exclude=Invalid,target=Invalid;double flightX=0,flightY=0;};
+struct Effect {Id owner=Invalid;Kind kind=Kind::Unknown;int x=0,y=0,damage=0,pulses=1;unsigned at=0,until=0,nextVisual=0;Id exclude=Invalid,target=Invalid;double flightX=0,flightY=0;int sweepX=0,sweepY=0;};
 struct Corpse {Id id;unsigned until;};inline std::vector<Corpse> Corpses;
+inline std::unordered_set<Id> accelerated;
 inline std::array<Actor,1024> Actors{};inline std::vector<Child> Children;inline std::vector<Effect> Effects;
 inline void* Game=nullptr;inline unsigned Last=0,Next=0;inline bool Emitting=false;
 inline Id Key(void* u){return MonsterRuntime::Key(u);}
@@ -21,8 +23,15 @@ inline int (*CanonicalClass)(int)=nullptr;
 inline bool Ultralisk(void* u){if(!Curses::Monster(u))return false;int cls=static_cast<int*>(u)[1];return (CanonicalClass?CanonicalClass(cls):cls)==1780;}
 inline Kind KindOf(void* u){if(!Curses::Monster(u))return Kind::Unknown;int cls=static_cast<int*>(u)[1];if(CanonicalClass)cls=CanonicalClass(cls);for(int i=0;i<16;++i)if(Classes[i]==cls)return static_cast<Kind>(i);return Kind::Unknown;}
 inline int X(void* u){return Assassin::Coordinate(u,false);}inline int Y(void* u){return Assassin::Coordinate(u,true);}
-inline void Reset(void* g){unsigned now=Ramp::Frame(g);if(Game!=g||now<Last){Actors={};Children.clear();Effects.clear();Corpses.clear();Game=g;Next=0;}Last=now;}
-inline Actor* Track(void* u){const Kind k=KindOf(u);if(k==Kind::Unknown)return nullptr;Id id=Key(u);for(auto& a:Actors)if(a.id==id){a.seen=Last;return &a;}for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.kind=k;a.next=Last+25+(Barbarian::Id(u)%25);a.seen=Last;if(Protoss(k))a.shield.init(Ramp::GetUnit(u,7,0));return &a;}return nullptr;}
+inline void Reset(void* g){unsigned now=Ramp::Frame(g);if(Game!=g||now<Last){Actors={};accelerated.clear();Children.clear();Effects.clear();Corpses.clear();Game=g;Next=0;}Last=now;}
+inline Actor* Track(void* u){const Kind k=KindOf(u);if(k==Kind::Unknown)return nullptr;Id id=Key(u);for(auto& a:Actors)if(a.id==id){a.seen=Last;return &a;}for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.kind=k;a.next=Last+25+(Barbarian::Id(u)%25);a.seen=Last;if(Protoss(k)){
+  a.shield.init(Ramp::GetUnit(u,7,0));
+  // Actors can expire and be tracked again while the native unit persists.
+  if(Ramp::SetUnit&&accelerated.insert(id).second){
+   int rate=Ramp::GetUnit(u,68,0);
+   Ramp::SetUnit(u,68,rate+(std::max(100,rate)+2)/4,0);
+  }
+ }return &a;}return nullptr;}
 inline void Visual(void* u,int missile,int x,int y,unsigned duration){MonsterRuntime::Visual(u,missile,x,y,duration);}
 inline void Refresh(void* u,int state){if(SoulHarvest::MarkGfxDirty)SoulHarvest::MarkGfxDirty(u,state,1);if(SoulHarvest::Refresh)SoulHarvest::Refresh(u);if(Curses::Update)Curses::Update(u,"SC2 ground ability",0);}
 inline void State(void* u,int state,bool enabled){if(GuardianCombat::ToggleState){GuardianCombat::ToggleState(u,state,enabled?1:0);Refresh(u,state);}}
@@ -45,11 +54,21 @@ inline void CastAreaVisual(void* anchor,int skill){
  if(!anchor||!Curses::Cast)return;
  Curses::Cast(anchor,skill,1,anchor,0);
 }
-inline void Line(void* u,void* target,int damage,int element){
+// The beam mesh extends along local -Z. Reverse only its visual heading.
+inline void Beam(void* u,int x,int y,int length,int frames){
+ int ax=X(u),ay=Y(u);
+ DirectedVisual(u,FX::beam_a+std::clamp(length,1,20)-1,ax,ay,2*ax-x,2*ay-y,frames);
+}
+inline void SweepBeam(void* u,const Effect& e,int offset){
+ int x=e.x+offset*e.sweepX,y=e.y+offset*e.sweepY;
+ double length=std::hypot(double(x-X(u)),double(y-Y(u)));
+ if(length>=1)Beam(u,x,y,int(std::round(length)),5);
+}
+inline void Line(void* u,void* target,int damage,int element,bool draw=true){
  double ax=X(u),ay=Y(u),dx=X(target)-ax,dy=Y(target)-ay,len=std::sqrt(dx*dx+dy*dy);if(len<1)return;dx/=len;dy/=len;
  const double reach=std::min(20.0,len+2.0);
- if(element==1)DirectedVisual(u,FX::beam_a+std::clamp(int(std::round(len)),1,20)-1,int(ax),int(ay),X(target),Y(target),20);
- else for(double i=1;i<=reach;i+=2.0){int x=int(std::round(ax+dx*i)),y=int(std::round(ay+dy*i));DirectedVisual(u,FX::spines,x,y,int(ax+dx*25),int(ay+dy*25),15);}
+ if(draw&&element==1)Beam(u,X(target),Y(target),int(std::round(len)),20);
+ else if(draw)for(double i=1;i<=reach;i+=2.0){int x=int(std::round(ax+dx*i)),y=int(std::round(ay+dy*i));DirectedVisual(u,FX::spines,x,y,int(ax+dx*25),int(ay+dy*25),15);}
  Targets(u,20,[&](void* v){double vx=X(v)-ax,vy=Y(v)-ay,dot=vx*dx+vy*dy,cross=std::abs(vx*dy-vy*dx);if(dot>=0&&dot<=reach&&cross<1.4)Area(Key(u),X(v),Y(v),damage,element,.3);});
 }
 inline unsigned LivingChildren(Id owner){unsigned n=0;for(auto& c:Children)if(c.owner==owner&&c.until>Last&&Alive(Find(c.id)))++n;return n;}
@@ -69,7 +88,7 @@ inline void Queue(void* u,Kind kind,int x,int y,int damage,unsigned delay,int pu
 inline void GuideEcho(Effect& e){
  if(e.kind!=Kind::Disruptor||Last>=e.at||Last<e.nextVisual)return;
  void* owner=Find(e.owner);void* target=Find(e.target);if(!Alive(owner)||!Alive(target)){e.at=Last;return;}
- double dx=X(target)-e.flightX,dy=Y(target)-e.flightY,d=std::hypot(dx,dy);double step=std::min(d,1.875);
+ double dx=X(target)-e.flightX,dy=Y(target)-e.flightY,d=std::hypot(dx,dy);double step=std::min(d,1.875*1.30);
  DirectedVisual(owner,FX::echo,int(std::round(e.flightX)),int(std::round(e.flightY)),X(target),Y(target),5);
  double nx=e.flightX+(d>0?dx/d*step:0),ny=e.flightY+(d>0?dy/d*step:0),first=2;
  for(int type:{0,1})AuraFeatures::Units(Game,type,[&](void* v){
@@ -116,11 +135,23 @@ inline void Act(Actor& a,void* u,void* target){
  case Kind::Adept:Visual(u,::GravityField,tx,ty,50);Queue(u,a.kind,tx,ty,0,50);break;
  case Kind::Stalker:{double dx=X(u)-tx,dy=Y(u)-ty,len=std::max(1.0,std::sqrt(dx*dx+dy*dy));Visual(u,::GravityField,X(u),Y(u),15);Relocate(u,X(u)+int(dx/len*7),Y(u)+int(dy/len*7));break;}
  case Kind::Sentry:break; // Passive 33% allied damage reduction, applied in Incoming.
- case Kind::HighTemplar:CastAreaVisual(target,storm_cloudVisualSkill);if(Effects.size()<512){Queue(u,a.kind,tx,ty,damage/2,20,4);Effects.back().until=Last+StormDuration;Effects.back().nextVisual=Last;}break;
+ case Kind::HighTemplar:CastAreaVisual(target,storm_cloudVisualSkill);if(Effects.size()<512){Queue(u,a.kind,tx,ty,damage,20,4);Effects.back().until=Last+StormDuration;Effects.back().nextVisual=Last;}break;
  case Kind::DarkTemplar:{double dx=X(u)-tx,dy=Y(u)-ty,len=std::max(1.0,std::hypot(dx,dy));Visual(u,::GravityField,X(u),Y(u),15);Relocate(u,tx+int(dx/len*2),ty+int(dy/len*2));a.revealUntil=Last+50;break;}
  case Kind::Archon:break; // Native melee A1 triggers splash in Incoming.
  case Kind::Immortal:a.barrier=Ramp::GetUnit(u,7,0)/2;a.barrierUntil=Last+75;Visual(u,::GravityField,X(u),Y(u),75);break;
- case Kind::Colossus:Line(u,target,damage,1);if(Effects.size()<512){Queue(u,a.kind,tx,ty,damage/2,20,2);Effects.back().until=Last+70;}break;
+ case Kind::Colossus:{
+  Line(u,target,damage*2,1,Effects.size()>=512);
+  if(Effects.size()<512){
+   Queue(u,a.kind,tx,ty,damage,20,2);
+   auto& e=Effects.back();e.until=Last+70;e.nextVisual=Last+5;
+   // Quantize the perpendicular to eight directions so the five fire tiles stay distinct.
+   double dx=tx-X(u),dy=ty-Y(u),len=std::max(1.0,std::hypot(dx,dy));
+   e.sweepX=int(std::round(-dy/len));e.sweepY=int(std::round(dx/len));
+   if(!e.sweepX&&!e.sweepY)e.sweepX=1;
+   SweepBeam(u,e,-2);
+  }
+  break;
+ }
  case Kind::Disruptor:{if(Effects.size()<512){Queue(u,a.kind,X(u),Y(u),ReferenceDamage(u,true),75);auto& e=Effects.back();e.target=Key(target);e.flightX=X(u);e.flightY=Y(u);GuideEcho(e);}break;}
  default:break;
  }
@@ -132,13 +163,18 @@ inline void Tick(void* g){
  for(Id id:units){void* u=Find(id);if(!Alive(u)||!GuardianCombat::Hostile(g,u))continue;Actor* a=Track(u);if(!a)continue;if(Protoss(a->kind))a->shield.regen(Last);void* target=MonsterModifierSpells::Target(g,u);if(a->kind==Kind::Sentry&&!a->shieldShown){State(u,FX::ShieldState,true);a->shieldShown=true;}
   if(a->kind==Kind::DarkTemplar){unsigned mode=static_cast<unsigned*>(u)[3];if(mode==4||mode==5)a->revealUntil=Last+50;bool cloak=target&&Last>=a->revealUntil&&(Last%125)<75;if(cloak!=a->cloaked){a->cloaked=cloak;State(u,CloakState,cloak);State(u,146,cloak);}}
   if(a->kind==Kind::SwarmHost||a->kind==Kind::Lurker){int state=a->kind==Kind::SwarmHost?HostBurrowState:LurkerBurrowState;int transition=a->burrow.step(Last,target!=nullptr);if(transition==1){Animate(u,target);Visual(u,FX::burrow,X(u),Y(u),35);}if(transition==2)State(u,state,true);if(transition==3)State(u,state,false);if(a->burrow.rooted())Buff(u,u,RootState,15,67,-100);if(transition==4)Expire(u,RootState);if(!a->burrow.attacks())continue;}
-  if(!target||a->kind==Kind::Locust||a->kind==Kind::Archon||Last<a->next)continue;a->next=Last+ScaledCooldown(Cooldown(a->kind),Ramp::GetUnit(u,105,0));Act(*a,u,target);
+  if(!target||a->kind==Kind::Locust||a->kind==Kind::Archon||Last<a->next)continue;a->next=Last+ScaledCooldown(AttackInterval(a->kind),Ramp::GetUnit(u,105,0));Act(*a,u,target);
  }
  for(auto& e:Effects){
   void* owner=Find(e.owner);if(!Alive(owner)){e.pulses=0;e.until=0;continue;}
   GuideEcho(e);
+  if(e.kind==Kind::Colossus&&Last<e.at&&Last>=e.nextVisual){
+   int phase=4-int((e.at-Last+4)/5);
+   SweepBeam(owner,e,phase==3?2:phase-2);
+   e.nextVisual=Last+5;
+  }
   if(Last<e.at||e.pulses<=0)continue;
-  if(e.kind==Kind::Colossus){if(e.pulses==2)for(int offset=-2;offset<=2;++offset)Visual(owner,FX::firewall,e.x+offset,e.y,50);Area(e.owner,e.x,e.y,e.damage,1,3);}
+  if(e.kind==Kind::Colossus){if(e.pulses==2)for(int offset=-2;offset<=2;++offset)Visual(owner,FX::firewall,e.x+offset*e.sweepX,e.y+offset*e.sweepY,50);Area(e.owner,e.x,e.y,e.damage,1,3);}
   else if(e.kind==Kind::Adept)Relocate(owner,e.x,e.y);
   else {int element=e.kind==Kind::Ultralisk?0:e.kind==Kind::Ravager?1:e.kind==Kind::Infestor?5:e.kind==Kind::HighTemplar||e.kind==Kind::Archon?3:4;
    if(e.kind!=Kind::HighTemplar&&e.kind!=Kind::Infestor&&e.kind!=Kind::Archon&&e.kind!=Kind::Ultralisk)Visual(owner,e.kind==Kind::Disruptor?FX::detonation : ::Explosion,e.x,e.y,20);

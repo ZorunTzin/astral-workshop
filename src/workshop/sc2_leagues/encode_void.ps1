@@ -1,0 +1,20 @@
+param([string]$Source,[string]$Dest,[int]$Width,[int]$Height)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Drawing
+$img=[Drawing.Image]::FromFile($Source)
+$bitmap=[Drawing.Bitmap]::new($Width,$Height)
+$graphics=[Drawing.Graphics]::FromImage($bitmap)
+$graphics.InterpolationMode='HighQualityBicubic'
+$graphics.PixelOffsetMode='HighQuality'
+$rect=[Drawing.Rectangle]::new(0,0,$Width,$Height)
+$attr=[Drawing.Imaging.ImageAttributes]::new()
+$attr.SetWrapMode('TileFlipXY')
+$graphics.DrawImage($img,$rect,0,0,$img.Width,$img.Height,[Drawing.GraphicsUnit]::Pixel,$attr)
+$data=$bitmap.LockBits($rect,'ReadOnly','Format32bppArgb')
+$bytes=[byte[]]::new($Width*$Height*4)
+[Runtime.InteropServices.Marshal]::Copy($data.Scan0,$bytes,0,$bytes.Length)
+[IO.File]::WriteAllBytes($Dest,$bytes)
+$bitmap.UnlockBits($data)
+$graphics.Dispose()
+$bitmap.Dispose()
+$img.Dispose()

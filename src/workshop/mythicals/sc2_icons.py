@@ -15,6 +15,11 @@ def install(root):
   if struct.unpack_from('<I',head,32)[0]:struct.pack_into('<I',head,32,nw*h*4)
   pixels=bytearray(nw*h*4)
   for y in range(h):pixels[y*nw*4:y*nw*4+base*stride*4]=raw[40+y*w*4:40+y*w*4+base*stride*4]
+  if count==62 and base==54:
+   # Preserve the classless Void Step frames on subsequent summon builds.
+   for y in range(h):
+    start=(y*nw+58*stride)*4
+    pixels[start:start+2*stride*4]=raw[40+start:40+start+2*stride*4]
   normal=art.resize((fw,h),Image.Resampling.LANCZOS)
   for f,img in enumerate((normal,ImageEnhance.Brightness(normal).enhance(.55)),60):
    data=img.tobytes()
@@ -26,3 +31,5 @@ def install(root):
   assert version==31 and count==1 and fw==w and len(template)==40+w*h*4
   p=root/('data/hd/global/ui/hireables/ws_sc2_zergling'+suffix);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(template[:40]+art.resize((w,h),Image.Resampling.LANCZOS).tobytes());assets.append(p.relative_to(root).as_posix())
  return assets
+
+

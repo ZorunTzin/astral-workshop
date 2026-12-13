@@ -25,6 +25,7 @@ inline DamageWatch::Observation Begin(void* game,void* unit,void* packet,bool pe
  if(periodic){
   if(Ramp::OriginalList&&Ramp::Get)for(auto pair:{std::pair<int,int>{2,5},{9,5},{19,5},{115,6},{62,7}})
    if(void* list=Ramp::OriginalList(unit,pair.first))o.weights[pair.second]+=std::max<std::int64_t>(0,-std::int64_t(Ramp::Get(Ramp::Version(game),list,74,0)));
+ }else if(packet&&packet==Domain::activeBurn){o.weights[6]=1;
  }else if(packet){
   constexpr unsigned offsets[]={0x18,0x20,0x2c,0x24,0x30};
   for(unsigned i=0;i<5;++i){int n=0;std::memcpy(&n,static_cast<unsigned char*>(packet)+offsets[i],4);o.weights[i]=std::max(0,n);}
@@ -103,3 +104,7 @@ inline bool Install(const D2RL::PluginContext* c){
  DamageWatch::Begin=Begin;DamageWatch::End=End;c->LogInfo("Death recap enabled: 125-frame damage window, direct HP loss and periodic damage; level 1-5 Sigil hint.");return true;
 }
 }
+
+
+
+

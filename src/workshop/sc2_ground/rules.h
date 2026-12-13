@@ -6,6 +6,7 @@ namespace SC2Ground {
 enum class Kind { Queen,Ravager,Lurker,Infestor,SwarmHost,Locust,Zealot,Adept,Stalker,Sentry,HighTemplar,DarkTemplar,Archon,Immortal,Colossus,Disruptor,Unknown,Ultralisk };
 inline bool Protoss(Kind k){return k>=Kind::Zealot&&k<=Kind::Disruptor;}
 inline unsigned Cooldown(Kind k){switch(k){case Kind::Queen:return 125;case Kind::Ravager:return 150;case Kind::Lurker:return 50;case Kind::Infestor:return 200;case Kind::SwarmHost:return 200;case Kind::Zealot:return 125;case Kind::Adept:return 175;case Kind::Stalker:return 150;case Kind::Sentry:return 175;case Kind::HighTemplar:return 200;case Kind::DarkTemplar:return 100;case Kind::Archon:return 60;case Kind::Immortal:return 250;case Kind::Colossus:return 75;case Kind::Disruptor:return 225;default:return 100;}}
+inline unsigned AttackInterval(Kind k){return Protoss(k)?Cooldown(k)*4/5:Cooldown(k);}
 inline unsigned ScaledCooldown(unsigned frames,int fcr){return unsigned(std::max<int64_t>(1,(int64_t(frames)*100+std::max(0,fcr)+99)/(100+int64_t(std::max(0,fcr)))));}
 inline int SpellDamage(int level){return std::clamp(8+std::clamp(level,1,200)*2,10,408);}
 constexpr unsigned LocustLifetime=300,LocustCap=4,StormDuration=100;

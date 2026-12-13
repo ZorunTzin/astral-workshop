@@ -24869,3 +24869,4 @@ Workshop League Orb Upgrade Lq3	1				100					5	Lq3,qty=5							Lq4														
 Workshop League Orb Upgrade Lr1	1				100					5	Lr1,qty=5							Lr2																																																																																							0
 Workshop League Orb Upgrade Lr2	1				100					5	Lr2,qty=5							Lr3																																																																																							0
 Workshop League Orb Upgrade Lr3	1				100					5	Lr3,qty=5							Lr4																																																																																							0
+Workshop Siege Portal	1			0	100					1	Wpb							Red Portal,lvl=171,qty=1																																																																																							0

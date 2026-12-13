@@ -21,7 +21,17 @@ inline void Balance(void* unit,const Event& e,int hpWeight,int damageWeight){
  int diff=std::clamp(int(static_cast<unsigned char*>(Game)[0x104]),0,2),level=e.trial?std::clamp(e.level,1,511):League::SpawnLevel(Game,unit,e.level);
  int hp=int(std::clamp<int64_t>(int64_t(League::LevelCurve[diff][level][0])*hpWeight*256/100,256,0x3fffffff));
  if(e.trial)hp=int(std::clamp<int64_t>(int64_t(hp)*Arena::Current.lifePercent()/100,256,0x3fffffff));
- Ramp::SetUnit(unit,12,level,0);Ramp::SetUnit(unit,7,hp,0);Ramp::SetUnit(unit,6,hp,0);Ramp::SetUnit(unit,13,0,0);
+ Ramp::SetUnit(unit,12,level,0);Ramp::SetUnit(unit,7,hp,0);Ramp::SetUnit(unit,6,hp,0);
+ // Stronghold defenders and gate reinforcements share the level-120 League curve.
+ // Preserve zero XP for event waves outside the Stronghold and disposable hazards.
+ int xp=0;
+ if(!e.trial&&e.area==171){
+  int cls=static_cast<int*>(unit)[1];
+  int factor=cls==1805?84:cls==1804?50:(cls==1803||cls==1851)?32:
+   (cls==1799||cls==1852||std::find(std::begin(Units),std::end(Units),cls)!=std::end(Units))?2:0;
+  xp=int(std::min<int64_t>(0x7fffffff,int64_t(League::LevelCurve[diff][120][2])*factor));
+ }
+ Ramp::SetUnit(unit,13,xp,0);
  for(int stat:{21,22,23,24,48,49,50,51,52,53,54,55,57,58})Ramp::SetUnit(unit,stat,0,0);
  int damage=League::LevelCurve[diff][level][1]*damageWeight/100;
  if(e.trial)damage=int(std::min<int64_t>(1000000,int64_t(damage)*Arena::Current.damagePercent()/100));

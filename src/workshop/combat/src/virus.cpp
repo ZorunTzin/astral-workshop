@@ -489,9 +489,12 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const D2RL::PluginContext* c) noexce
     return true;
 }
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+    Domain::stopSound();
     MercUniqueBridge::Uninstall();
     Virus::Context = nullptr;
     Ramp::Log = nullptr;
     Curses::ObservedGame = nullptr;
 }
 #endif
+
+

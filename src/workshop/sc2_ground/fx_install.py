@@ -46,7 +46,8 @@ for label,root in roots:
    if key=='fungal':row.update(CltSubMissile1='poisonpuff',CltParam1='4',CltParam2='3',CltParam3='9')
    if key.startswith('beam_'):row.update(NumDirections='32',Vel='1',MaxVel='1',Light='0',Collision='0')
    if key=='firewall':row.update(Range='50',Light='5',Red='255',Green='100',Blue='20')
-   if key=='echo':row.update(NumDirections='32')
+   if key=='echo':row.update(NumDirections='32',Vel='10',MaxVel='10')
+   if key in ('plasma','phase','cannon'):row.update(Vel='21',MaxVel='21')
    if key=='detonation':row.update(Range='20',Light='5',Red='255',Green='150',Blue='40')
    row={k:v for k,v in row.items() if k in rows[0]}
    if name in by:assert by[name]['*ID']==str(cid);by[name].update(row)
