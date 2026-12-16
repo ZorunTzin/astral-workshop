@@ -83,12 +83,13 @@ struct Shape{
 };
 struct Anchor{
  Point at;int cls;unsigned id=0,next=0;bool dead=false,paid=false;
- int hp=0;unsigned missing=0;int waves=0;
+ int hp=0;unsigned missing=0;int waves=0;BossEvent::Cadence cadence{};
 };
 struct UnitRef{unsigned id;int cls;bool permanent=false;bool arena=false;};
 struct Scene{
  Point viewer{};unsigned clock=0;int evo=-1,mutations=0,adds=0,chambers=0;
- unsigned infection=0,consume=0,incubate=0,apocalypse=0;std::vector<Shape> shapes;
+ unsigned infection=0,consume=0,incubate=0,apocalypse=0;std::vector<Shape> shapes,impacts;
+ std::array<Point,3> shelters{};
 };
 struct Hive {
  void* game=nullptr;unsigned last=0,n=0,seed=1,boss=0,portals[2]={},cooldown=0,missing=0;
@@ -104,6 +105,8 @@ struct Hive {
  std::vector<Anchor> sites,pods;
  std::vector<UnitRef> army;
  std::vector<Shape> marks;
+ // Render tails are never fed back into the damage or cast scheduler.
+ std::vector<Shape> impacts;
  std::array<Point,3> shelters{};
  int totalPods()const{return int(std::count_if(pods.begin(),pods.end(),[](auto& a){return !a.dead;}));}
  bool channel()const{return incubating||pendingFinal||apoc||n<novaUntil||absorb||n<rest;}

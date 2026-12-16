@@ -29,7 +29,7 @@ struct Run {
   // Rare one-wave events: 3% champion / 1% elite per selection, never overwrite the positive slot.
   unsigned event=(random()>>8)%100;if(event<4){int slot=(goodSlot+1+3)%3;Mod m=event<3?Mod::ChampionWave:Mod::EliteWave;int t=event<3?3:4;if(!banned[int(m)])offers[slot]={m,t,1,reward(m,t)};}
   if(event==4&&!banned[int(Mod::LootGoblinWave)]){int slot=goodSlot>=0?goodSlot:0;offers[slot]={Mod::LootGoblinWave,4,1,reward(Mod::LootGoblinWave,4)};}
-  if(event>=5&&event<8&&!banned[int(Mod::LeagueWave)]){int slot=(goodSlot+1+3)%3;offers[slot]={Mod::LeagueWave,2,1+int((random()>>8)%5),reward(Mod::LeagueWave,2)};}
+  if(event>=5&&event<11&&!banned[int(Mod::LeagueWave)]){int slot=(goodSlot+1+3)%3;offers[slot]={Mod::LeagueWave,2,1+int((random()>>8)%5),reward(Mod::LeagueWave,2)};}
   ++epoch;
  }
  bool reroll(bool banish,unsigned expected){if(phase!=Phase::Choice||expected!=epoch||(banish?banishes:rerolls)<=0)return false;if(banish){for(auto o:offers)banned[int(o.mod)]=true;--banishes;}else --rerolls;roll();return true;}
@@ -41,6 +41,9 @@ struct Run {
  int stagePercent()const{constexpr int scales[]={200,300,400,500,600};return scales[std::clamp(stage,1,5)-1];}
  double stageScale()const{return stagePercent()/100.;}
  int lootRollPercent()const{return stagePercent()*(100+lootBonus())/100;}
+ // Apply the quantity cut last, including base rolls and modifier bonuses.
+ // Round a spare roll with the high bit rather than the alternating LCG low bit.
+ int halfLoot(int rolls){return rolls/2+((rolls&1)&&((random()>>31)!=0));}
  int extraLootRolls(){int bonus=lootRollPercent()-100;return bonus/100+(int((random()>>8)%100)<bonus%100?1:0);}
  int lifePercent()const{return int(std::min(100000.,100*stageScale()*(1+.12*(wave-1))*(1+bonuses[0]/100.)));}
  int damagePercent()const{return int(std::min(50000.,50*stageScale()*(1+.08*(wave-1))*(1+bonuses[1]/100.)));}

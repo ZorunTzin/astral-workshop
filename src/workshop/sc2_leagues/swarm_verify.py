@@ -9,11 +9,12 @@ def one(table,k,v):
  a,=[r for r in rows(table) if r[k]==str(v)]
  return a
 for base in ('global/excel','global/excel/base'):
- assert [int(r['Id']) for r in rows('levels') if r['Id'].isdigit()]==list(range(175))
+ assert [int(r['Id']) for r in rows('levels') if r['Id'].isdigit()]==list(range(176))
  level=one('levels','Id',172)
  assert level['Portal']=='1' and level['LevelName']=='WsHive' and level['OffsetX']=='2900'
  assert one('lvlprest','LevelId',172)['File1']=='Workshop/swarm.ds1'
- for i in [173,174]:assert one('levels','Id',i)['Portal']=='0'
+ assert one('levels','Id',175)['Portal']=='0'
+ assert one('levels','Id',174)['Portal']=='1'
  domain=one('misc','code','Wpb')
  orb=one('misc','code','Wkb')
  assert orb['cost']==domain['cost']=='1000000'
@@ -31,8 +32,21 @@ for base in ('global/excel','global/excel/base'):
  assert unique['index']==tc['Item1'] and unique['par8']=='Primal Ascension'
  assert unique['prop4']=='ws-pet-damage' and unique['prop5']=='ws-pet-life'
  pet=one('skills','*Id',729)
- assert pet['summon']=='ws_sc2_zergling_pet' and pet['pettype']=='ws_sc2_zerglings' and pet['srvdofunc']=='119'
- assert not pet['rightskill'] and not pet['leftskill'] and pet['petmax']==one('skills','*Id',355)['petmax']
+ regular=one('skills','*Id',355)
+ assert regular['summon']=='ws_sc2_zergling_pet' and pet['summon']=='ws_primal_zergling'
+ assert pet['pettype']==regular['pettype']=='ws_sc2_zerglings' and pet['srvdofunc']=='119'
+ assert not pet['rightskill'] and not pet['leftskill'] and pet['petmax']==regular['petmax']
+ assert all(pet[k]==v for k,v in regular.items() if k and k.startswith('passive'))
+ original=one('monstats','*hcIdx',1827)
+ brood=one('monstats','*hcIdx',1866)
+ assert original['Id']==regular['summon'] and brood['Id']==brood['BaseId']==brood['MonStatsEx']==pet['summon']
+ assert brood['AI']=='DruidWolf' and brood['threat']==brood['killable']=='0' and brood['Align']=='1'
+ assert all(brood[k]==v for k,v in original.items() if k not in ('Id','*hcIdx','BaseId','NextInClass','MonStatsEx','threat'))
+ model=one('monstats2','Id',brood['MonStatsEx'])
+ assert model['noSel']=='1' and all(model[k]=='0' for k in ('isAtt','isSel','alSel','shiftSel','corpseSel'))
+ common=one('monstats2','Id',original['MonStatsEx'])
+ assert common['isAtt']==common['isSel']=='1' and original['threat']=='10'
+ assert [r['*Id'] for r in rows('skills') if r['summon']==brood['Id']]==['729']
  skill=one('skills','*Id',728)
  assert skill['skill']==unique['par8'] and skill['localdelay']=='750' and not skill['SrcDam']
  desc=one('skilldesc','skilldesc',skill['skilldesc'])
@@ -78,6 +92,7 @@ for suffix in ['.sprite','.lowend.sprite']:
   raw=(root/('hd/global/ui/items/misc/uniquecharm/ws_hive_'+kind+suffix)).read_bytes()
   assert any(raw[43::4])
 m=load('hd/character/monsters.json')
+assert m['ws_primal_zergling']==m['ws_sc2_zergling_pet']=='zergling_test'
 assert m['ws_blades']=='ws_blades' and m['ws_brood']==m['ws_sc2_nyduscanal']
 for rel in ['.json','/animation/combined.animations','/torso_lod0.model','/skeleton/ws_blades.skeleton','/ws_blades_state_machine.json']:
  assert (root/('hd/character/enemy/ws_blades'+rel)).is_file()
@@ -99,5 +114,7 @@ for usage in ('albedo','normal','orm'):
  assert rec['width']==rec['height']==512 and rec['levels']==7
 for lang in ['deDE','enUS']:
  short,=[r[lang] for r in labels if r['Key']=='WsAscShort']
+ assert short==next(r[lang] for r in labels if r['Key']=='WsAscLong')
+ assert ('Gegner ignorieren ihn' if lang=='deDE' else 'enemies ignore') in short
  assert all(x in short for x in ('50%','25%','3%','20%','30'))
 print('PASS Hive data',root,len(road),len(arena),walls)

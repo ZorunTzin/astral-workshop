@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys, csv, json, struct
 from swarm_art import assets
+from primal_brood import BROOD, PET, TEXT
 root,out=map(Path,sys.argv[1:3])
 reference=Path(sys.argv[3]) if len(sys.argv)>3 else root
 def read(path):
@@ -45,11 +46,11 @@ labels={
  'WsQueen':'Kerrigan, the Queen of Blades','WsGrowth':'Creep Tumor','WsBrood':'Brood Chamber',
  'WsHiveHeart':'Heart of the Swarm','WsAscend':'Primal Ascension',
  'WsAscShort':'Embrace the power of the Swarm.',
- 'WsAscLong':'For 10 seconds, gain\n+50% attack, cast and movement speed\n25% physical damage reduction\nRecover 3% of maximum life per second.\nKills have a 20% chance to summon\na Zergling. Cooldown 30 seconds.',
+ 'WsAscLong':'For 10 seconds, gain\n+50% attack, cast and movement speed\n25% physical damage reduction\nRecover 3% of maximum life per second.\nKills have a 20% chance to summon\n' + TEXT['enUS'][1],
  'Wkb':"Portal to Kerrigan's Hive",
  'WsHiveHelp':'\n'.join(reversed(['The earth beneath Harrogath breathes.','From every wound in the mountain,','the Queen of Blades calls her brood.','Silence her before the Swarm answers.','Transmute alone in Harrogath (Act V).','Cross the Expanse to the red portal.']))}
 de={'WsAscend':'Urtümlicher Aufstieg','WsAscShort':'Entfesselt die Macht des Schwarms.',
- 'WsAscLong':'10 Sekunden lang erhaltet Ihr\n+50% Angriffs-, Zauber- und Lauftempo\n25% physische Schadensreduktion\nHeilt jede Sekunde 3% des max. Lebens.\nKills rufen mit 20% Chance einen\nZergling. Abklingzeit 30 Sekunden.',
+ 'WsAscLong':'10 Sekunden lang erhaltet Ihr\n+50% Angriffs-, Zauber- und Lauftempo\n25% physische Schadensreduktion\nHeilt jede Sekunde 3% des max. Lebens.\nKills rufen mit 20% Chance einen\n' + TEXT['deDE'][1],
  'WsGrowth':'Kriechertumor','WsBrood':'Brutkammer','WsHive':'Verseuchte Weiten','WsNest':'Herz des Schwarms','WsHiveHeart':'Herz des Schwarms',
  'WsQueen':'Kerrigan, Königin der Klingen','Wkb':'Portal zu Kerrigans Bau',
  'WsHiveHelp':'\n'.join(reversed(['Der Boden unter Harrogath atmet.','Aus den Wunden des Berges ruft','die Königin der Klingen ihre Brut.','Bringt sie zum Schweigen.','Allein in Harrogath (Akt V) umwandeln.','Durchquert die Weiten zum roten Portal.']))}
@@ -89,7 +90,9 @@ for prefix in ['global/excel/','global/excel/base/']:
  row('skilldesc','skilldesc','ws_ascension',None,IconCel=54,**{'str name':'WsAscend','str short':'WsAscShort','str long':'WsAscLong','str alt':'WsAscend'})
  row('skills','skill','Primal Ascension','Void Step',skilldesc='ws_ascension',**{'*Id':728},localdelay=750,ItemTgtDo='',ItemTarget='',warp='',stsound='',castoverlay='',ItemCastSound='',ItemCastOverlay='',SrcDam='',EType='',aurastate='ws_ascension',auralencalc=250)
  row('skilldesc','skilldesc','ws_primal_brood','ws_sc2_zerglings',SkillPage=0,SkillRow=0,SkillColumn=0,ListRow=0)
- row('skills','skill','Workshop Primal Brood','Summon Zerglings',skilldesc='ws_primal_brood',**{'*Id':729},rightskill='',leftskill='',localdelay='',mana=0,minmana=0,startmana=0,ItemEffect='')
+ # Clean builds add the private class with primal_brood.py after the Council.
+ summon=BROOD if b'\n'+BROOD.encode()+b'\t' in read(prefix+'monstats.txt') else PET
+ row('skills','skill','Workshop Primal Brood','Summon Zerglings',summon=summon,skilldesc='ws_primal_brood',**{'*Id':729},rightskill='',leftskill='',localdelay='',mana=0,minmana=0,startmana=0,ItemEffect='')
  for i,name in enumerate(['ws_ascension','ws_creep']):
   row('states','state',name,None,**{'*ID':390+i},notondead=1,skill='Primal Ascension' if not i else '')
  row('states','state','ws_cocoon','sc2_ground_HostBurrow',**{'*ID':392},gfxclass=1858)

@@ -13,6 +13,7 @@
 #include <bcrypt.h>
 #include <fstream>
 #include "merc_stat_encoding.h"
+#include "mercenary_classes.h"
 #pragma comment(lib,"bcrypt.lib")
 // Compatibility adapter for the exact installed FMMP 0.25.5 binary. Retains
 // its saved page, requirement checks, duplicate policy and timed projection.
@@ -54,12 +55,15 @@ inline bool NativeValidate(const D2RL::Items::ItemInfo& item,const Collection& c
     !Read(static_cast<char*>(unit)+16,data)||!data||!Read(static_cast<char*>(data)+0xa0,inventory)||!inventory||
     !Read(static_cast<char*>(inventory)+8,player)||player!=c.player)return false;
  if(!Read(c.merc,mercType)||mercType!=1||!Read(static_cast<char*>(c.merc)+4,mercClass))return false;
- if(mercClass!=271&&mercClass!=338&&mercClass!=359&&mercClass!=560&&mercClass!=561)return false;
+ if(!MercenaryClass(mercClass))return false;
  return owner(c.merc)==c.player&&!dead(c.merc)&&req(unit,c.merc,0,0,0,0,0)!=0;
 }
 inline bool (*Validate)(const D2RL::Items::ItemInfo&,const Collection&)=NativeValidate;
+// UniqueItems.txt gives Argo's Anchor a distinct carry1 group. FMMP 0.25.5
+// groups it with unrelated uniques, dropping the later item's entire stat list.
+inline constexpr int ArgoAnchorRecord=1383;
 inline unsigned Group(unsigned record){
- const unsigned groups[][2]={{381,1002},{400,1003},{401,1},{402,1},{403,1},{404,1},{405,1},{406,1},{427,1004},{433,1004},{434,1004},{435,1004},{436,1004},{437,1004},{1381,1},{1382,1},{1383,1},{1384,1},{1385,1},{1386,1},{1387,1},{1388,1},{1389,1},{1408,1},{1409,1},{1410,1}};
+ const unsigned groups[][2]={{381,1002},{400,1003},{401,1},{402,1},{403,1},{404,1},{405,1},{406,1},{427,1004},{433,1004},{434,1004},{435,1004},{436,1004},{437,1004},{1381,1},{1382,1},{ArgoAnchorRecord,1103},{1384,1},{1385,1},{1386,1},{1387,1},{1388,1},{1389,1},{1408,1},{1409,1},{1410,1}};
  for(auto& g:groups)if(g[0]==record)return g[1];return 0;
 }
 inline bool Recover(const D2RL::PluginContext* context,const D2RL::Items::ItemInfo& item,Collection& c){
@@ -90,11 +94,27 @@ inline bool Recover(const D2RL::PluginContext* context,const D2RL::Items::ItemIn
 inline Action __cdecl Collect(const D2RL::PluginContext* context,const D2RL::Items::ItemInfo* item,void* raw) noexcept {
  SharedGuard guard;if(!Enabled)return Action::Stop;
  auto* c=static_cast<Collection*>(raw);if(!Original||!c)return Action::Stop;
- const bool valid=c->valid;auto* end=c->entries.end;
+ const bool valid=c->valid;
+ // The native callback may grow the vector. Track counts, not old pointers.
+ auto count=[&](){return c->entries.begin?c->entries.end-c->entries.begin:0;};
+ const auto before=count();
  auto result=Original(context,item,raw);
- if(result!=Action::Stop||!valid||c->valid||!item||item->structSize<D2RL::Items::ItemInfoSize||
+ if(!valid||!item||item->structSize<D2RL::Items::ItemInfoSize||
     item->quality!=D2RL::Items::Quality::Unique||!Cells(item->code)||!(item->stateFlags&D2RL::Items::ItemStateIdentified)||
-    item->container!=D2RL::Items::ItemContainer::CustomPage||item->inventoryPage!=6||c->entries.end!=end)return result;
+    item->container!=D2RL::Items::ItemContainer::CustomPage||item->inventoryPage!=6)return result;
+ const bool argo=item->qualityRecordId==ArgoAnchorRecord;
+ if(argo&&Cells(item->code)!=1)return result;
+ if(result==Action::Continue){
+  // Correct only the eligible item FMMP just appended. Skips and requirement
+  // failures remain authoritative. Recovery below uses the same group table.
+  if(argo&&c->valid&&count()==before+1){
+   auto& entry=c->entries.begin[before];
+   if(entry.eligible&&entry.id==item->runtimeId&&entry.seed==item->itemSeed&&entry.group==1)
+    entry.group=Group(ArgoAnchorRecord);
+  }
+  return result;
+ }
+ if(result!=Action::Stop||c->valid||count()!=before)return result;
  try{if(Recover(context,*item,*c))return Action::Continue;}catch(...){c->valid=false;}
  if(Log&&Rejected++<8)Log->LogInfo("Merc unique recovery rejected: SDK identity/details or native ownership/requirements failed; no stats granted.");
  return result;

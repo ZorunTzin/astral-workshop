@@ -2,7 +2,7 @@
 #include "domain.h"
 namespace Siege {
 constexpr int Base=171,  X=13560,Y=10000;
-constexpr int Pylon=1803, Gate=1804, Nexus=1805, Cannon=1851;
+constexpr int Pylon=1803, Gate=1804, Nexus=1805, Cannon=SC2League::PhotonCannon;
 struct Slot {
  int x,y,cls,percent;
  unsigned id=0, next=0, impact=0;
@@ -11,6 +11,7 @@ struct Slot {
  SC2League::Building gate{};
  unsigned start=0,missingSince=0;
  int savedHp=0;
+ SC2League::CannonShot extra{};
  bool building() const {return cls==Pylon||cls==Gate||cls==Nexus||cls==Cannon;}
 };
 inline std::vector<Slot> Layout(unsigned seed){
@@ -137,19 +138,7 @@ inline void Death(void* g,unsigned id,int cls,unsigned now){
  if(g==session)for(auto& s:slots)if(s.spawned&&s.id==id&&s.cls==cls)s.dead=true;
 }
 inline void Shoot(Slot& s,void* u,void* player,int x,int y,unsigned now){
- int a=Amazon::X(u),b=Amazon::Y(u);
- if(s.impact&&now>=s.impact){
-  s.impact=0;
-  MonsterRuntime::Area(MonsterRuntime::Key(u),s.tx,s.ty,650,4,4);
- }
- int dx=a-x,dy=b-y;
- if(!s.impact&&now>=s.next&&dx*dx+dy*dy<=102*102){
-  unsigned flight=15*std::max(1,int(std::ceil(std::hypot(double(dx),double(dy))/34.0)));
-  s.tx=x;s.ty=y;s.impact=now+flight;s.next=now+40;
-  SC2Ground::Animate(u,player);
-  SC2Ground::DirectedVisual(u,FX::echo,a,b,x,y,flight);
-  SC2Ground::Visual(u,FX::shield,x,y,flight);
- }
+ SC2League::ShootCannon(s,u,player,x,y,now,650,&s.extra);
 }
 inline void Frame(void* g){
  if(!g||SC2League::Game!=g||SC2Ground::Game!=g||MonsterRuntime::Game!=g||
@@ -253,7 +242,7 @@ inline void Frame(void* g){
   if(!u)continue;
   if(Arena::Level(u)!=Base){League::retire(1,s.cls,Barbarian::Id(u));continue;}
   bool restoring=s.spawned;
-  s.spawned=true;s.id=Barbarian::Id(u);s.next=now+30;s.impact=s.missingSince=0;
+  s.spawned=true;s.id=Barbarian::Id(u);s.next=now+BossEvent::interval(30);s.impact=s.missingSince=0;s.extra={};
   if(s.building()){
    SC2League::Balance(u,e,s.cls==Nexus?6200:s.cls==Cannon?4000:2600,0);
    Ramp::SetUnit(u,74,0,0);

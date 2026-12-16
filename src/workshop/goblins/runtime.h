@@ -5,6 +5,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+namespace League { inline int SpawnLevel(void* game,void* unit,int baseline); }
 namespace Goblins {
 inline void* Game=nullptr;inline unsigned Last=0,Next=0,Seed=0;
 inline Schedule Visits;
@@ -76,6 +77,14 @@ inline void OpenPortal(Runner& r,void* unit){
  Curses::Curse effect{unit,unit,0,1,int(r.escape.end-Ramp::Frame(Game)+1),-1,0,EscapeState,nullptr};
  if(Curses::OriginalApply(&effect))r.portal=r.id;
 }
+inline void ApplyLevel(void* unit,int area){
+ if(TrialArea(area)){Arena::WaveProgression(unit);return;}
+ if(area<0||area>=int(std::size(AreaLevels[0])))return;
+ const int difficulty=std::min(2,int(static_cast<unsigned char*>(Game)[0x104]));
+ const int baseline=AreaLevels[difficulty][area];
+ // Empty transition areas have no expansion level. Leave their native stat intact.
+ if(baseline>0)Ramp::SetUnit(unit,12,League::SpawnLevel(Game,unit,baseline),0);
+}
 inline bool Spawn(void* player,int level,unsigned now,int family=-1,bool trialWave=false){
  const int cls=Classes[family>=0&&family<NaturalCount?family:Random(Seed)%NaturalCount];
  const int px=Assassin::Coordinate(player,false),py=Assassin::Coordinate(player,true);
@@ -86,7 +95,7 @@ inline bool Spawn(void* player,int level,unsigned now,int family=-1,bool trialWa
   void* unit=MonsterRuntime::Spawn(Game,room,px+dx[n],py+dy[n],cls,1,-1,0);
   if(!unit)continue;
   if(Arena::Level(unit)!=level){Remove(unit);continue;}
-  if(TrialArea(level))Arena::WaveProgression(unit);else if(level>=0&&level<int(std::size(AreaLevels[0])))Ramp::SetUnit(unit,12,AreaLevels[std::min(2,int(static_cast<unsigned char*>(Game)[0x104]))][level],0);
+  ApplyLevel(unit,level);
   Runner r{Barbarian::Id(unit),cls,level,{},now,now,false};r.escape.start(now,Ramp::GetUnit(unit,6,0));r.trialWave=trialWave;r.lastTick=now;r.x=Assassin::Coordinate(unit,false);r.y=Assassin::Coordinate(unit,true);Runners.push_back(r);
   if(TrialArea(level)&&!trialWave)Visits.trialSpawned[level]=true;
   Log("spawn",level,cls);return true;
@@ -127,7 +136,7 @@ inline void SpawnChildren(const std::vector<unsigned>& players,unsigned now){
   for(unsigned attempt=0;attempt<16&&job.remaining;++attempt){unsigned n=(start+attempt)%8;int radius=2+int(attempt/8)*2;
    void* unit=MonsterRuntime::Spawn(Game,SoulHarvest::Room(anchor),job.x+dx[n]*radius,job.y+dy[n]*radius,job.cls,1,-1,0);
    if(!unit)continue;if(Arena::Level(unit)!=job.level){Remove(unit);continue;}
-   if(TrialArea(job.level))Arena::WaveProgression(unit);else if(job.level>=0&&job.level<int(std::size(AreaLevels[0])))Ramp::SetUnit(unit,12,AreaLevels[std::min(2,int(static_cast<unsigned char*>(Game)[0x104]))][job.level],0);
+   ApplyLevel(unit,job.level);
    Runner child{Barbarian::Id(unit),job.cls,job.level,{},now,now};child.escape.start(now,Ramp::GetUnit(unit,6,0));child.trialWave=job.trialWave;child.lastTick=now;child.x=Assassin::Coordinate(unit,false);child.y=Assassin::Coordinate(unit,true);Runners.push_back(child);if(job.trialWave)TrackWave(unit);--job.remaining;
    Log("gelatinous child",job.level,job.cls);
   }

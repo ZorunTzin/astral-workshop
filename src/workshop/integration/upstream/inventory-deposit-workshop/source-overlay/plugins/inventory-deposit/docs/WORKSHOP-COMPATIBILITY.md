@@ -1,12 +1,12 @@
 # Local Workshop compatibility
 
 Target: D2R 3.4.95032, Loader 1.4.0, Workshop combat SHA256
-0c4d42e15d2634768dec9ed841c87a79f2e8f829bf55d71675dc215bd7fe247c.
-Game RVA 0x3351b0 is hooked to Curses::OnCheck at combat RVA 0x57f90.
+2e49083cc8454b8f6df167b60080fdc7e8fcbafde199a35d8c31e006f01a85d1.
+Game RVA 0x3351b0 is hooked to Curses::OnCheck at combat RVA 0x5fe50.
 The 78-byte body changes only state 57 while stacking curses; Deposit asks
 only for state 54 (0x36), which is forwarded unchanged to OriginalCheck.
-OriginalCheck pointer slot: combat RVA 0x3c57d8, derived from the RIP-relative
-load at 0x57fcf. Accept exactly the reviewed module hash/body, an entry jump
+OriginalCheck pointer slot: combat RVA 0x40fb38, derived from the RIP-relative
+load at 0x5fe8f. Accept exactly the reviewed module hash/body, an entry jump
 directly or through one relay to that body, unchanged bytes after the first
 five-byte instruction, and the original five-byte trampoline plus its jump
 back to game entry+5. Unknown hooks fail closed. No process memory is modified.

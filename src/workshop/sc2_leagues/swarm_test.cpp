@@ -41,6 +41,43 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  Domain::warn=[](){++alerts;};
  MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{assert(tc==2202||tc==6000);++drops;return 1;};
  player.room=109;player.stats[6]=10000;player.stats[7]=20000;
+ {
+  // A closer charm proc must not divert an enemy away from the player.
+  Unit enemy{},ling{};
+  enemy.type=ling.type=1;enemy.id=88;ling.id=89;
+  enemy.room=ling.room=player.room;enemy.stats[6]=ling.stats[6]=1000;
+  enemy.x=16;ling.x=17;
+  auto owner=Curses::Owner;
+  Curses::Owner=[](void*,void*)->void*{return &player;};
+  void* unit=&ling;std::memcpy(game+0x2630,&unit,8);
+  ling.cls=1827;
+  assert(SC2Items::ZerglingPet(&ling)&&MonsterRuntime::Opponent(&ling));
+  assert(MonsterModifierSpells::Target(game,&enemy)==&ling);
+  ling.cls=1866;
+  assert(SC2Items::ZerglingPet(&ling)&&!MonsterRuntime::Opponent(&ling));
+  assert(Curses::SkeletonOwner(game,&ling)==&player);
+  assert(MonsterModifierSpells::Target(game,&enemy)==&player);
+  std::memset(game+0x2230,0,8);
+  assert(!MonsterModifierSpells::Target(game,&enemy));
+  Curses::Find=[](void* g,int type,unsigned id)->void*{
+   void* u=nullptr;std::memcpy(&u,game+0x2630,8);
+   return type==1&&id==89?u:AFind(g,type,id);
+  };
+  Frame(5);SC2Items::Frame(game);
+  assert(SC2Items::Pets[0].id==89&&SC2Items::Pets[0].until==755&&ling.stats[36]==1000);
+  Frame(750);SC2Items::Frame(game);assert(SC2Items::Pets[0].id==89);
+  static int expired=0;
+  Barbarian::RoomDelete=[](void*,unsigned type,unsigned id){assert(type==1&&id==89);};
+  Barbarian::RemovePet=[](void*,void* o,unsigned id,int){assert(o==&player&&id==89);};
+  Barbarian::DeleteUnit=[](void*,void* u){assert(Barbarian::Id(u)==89);++expired;};
+  Frame(755);SC2Items::Frame(game);
+  assert(expired==1&&SC2Items::Pets[0].id==SC2Items::Invalid);
+  Barbarian::RoomDelete=nullptr;Barbarian::RemovePet=nullptr;Barbarian::DeleteUnit=nullptr;
+  ling.cls=1808;assert(!SC2Items::ZerglingPet(&ling));
+  Curses::Find=AFind;Curses::Owner=owner;
+  std::memset(game+0x2630,0,8);std::memcpy(game+0x2230,&p,8);
+  puts("PASS Primal Brood: skipped by enemies, owned and protected for 30 s; regular pet remains targetable.");
+ }
  Frame(1);assert(cast(game,&player,1));assert(!cast(game,&player,1));
  for(int i:{93,96,105})assert(GetUnit(&player,i,0)==50);
  assert(GetUnit(&player,36,0)==25);

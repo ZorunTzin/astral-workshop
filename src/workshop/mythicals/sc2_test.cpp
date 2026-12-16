@@ -2,7 +2,8 @@
 #include "../combat/aura_test.cpp"
 #undef main
 static bool marks[4]{};
-static int __fastcall ItemStats(void* u,int stat,unsigned layer){if(stat==258&&layer>=46&&layer<=49)return static_cast<Unit*>(u)->type==4?static_cast<Unit*>(u)->stats[258]:marks[layer-46];return GetUnit(u,stat,layer);}
+static int lifeOnKill=0;
+static int __fastcall ItemStats(void* u,int stat,unsigned layer){if(stat==251&&layer==14)return lifeOnKill;if(stat==258&&layer>=46&&layer<=49)return static_cast<Unit*>(u)->type==4?static_cast<Unit*>(u)->stats[258]:marks[layer-46];return GetUnit(u,stat,layer);}
 int main(){
  ExistingTests();using namespace SC2Items;
  assert(GoldLines("first\nsecond")=="\xee\x81\xbe" "4first\n\xee\x81\xbe" "4second\xee\x81\xbe" "0");
@@ -52,6 +53,15 @@ int main(){
  char buffer[1024]{};D2RL::SharedEvents::ItemTooltipEvent tip{};tip.text=buffer;tip.capacity=sizeof(buffer);player.stats[9]=1864*256;Tooltip(nullptr,&tip,nullptr);
  assert(std::string(buffer)==GoldLines("Gain Flat Magic damage to attacks\nequal to 100% of your maximum mana\ncurrent: 1864"));PoeMythicals::Items=nullptr;
  puts("PASS live mana tooltip: third gold line current: 1864; authoritative kill snapshot 502; player kill without hit snapshot; duplicate deaths ignored.");
+ marks[3]=false;lifeOnKill=321;player.stats[6]=100*256;player.stats[7]=600*256;
+ event.monster.id=79;event.killer.id=player.id;Death(nullptr,&event,nullptr);Death(nullptr,&event,nullptr);
+ assert(player.stats[6]==421*256&&Pending.empty());
+ event.monster.id=80;event.killer.type=static_cast<D2RL::Lifecycle::UnitType>(3);
+ Hits[80]={80,player.id,Invalid,Last};Death(nullptr,&event,nullptr);assert(player.stats[6]==600*256);
+ event.monster.id=81;event.killer.type=static_cast<D2RL::Lifecycle::UnitType>(0);player.stats[6]=0;
+ Death(nullptr,&event,nullptr);assert(!player.stats[6]);
+ lifeOnKill=0;event.monster.id=82;player.stats[6]=100*256;Death(nullptr,&event,nullptr);assert(player.stats[6]==100*256);
+ puts("PASS Frostmourne life on direct and missile kills, no duplicate, capped, dead or unequipped.");
  Pending.push_back({1,2});::Frame(0);Reset(game);assert(Pending.empty());
  puts("PASS SC2 Mythicals: mana attack damage, shield timing/absorption/misses/non-stacking/life loss/unequip, 500-kill thresholds, summon count/cooldown/forwarding, pending session cleanup.");
  return 0;

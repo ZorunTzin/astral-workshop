@@ -1,5 +1,6 @@
 #pragma once
 #include <mmsystem.h>
+#include "boss_fx.h"
 #pragma comment(lib,"winmm.lib")
 namespace Domain {
 // The supplied waveform remains alive throughout asynchronous playback.
@@ -189,7 +190,7 @@ inline void* spawn(void* player,Point a,int cls){
  Ramp::SetUnit(u,74,0,0);
  return u;
 }
-constexpr int stoneLife=500000*256,wallLife=1000000*256;
+constexpr int stoneLife=BossEvent::life(500000*256),wallLife=1000000*256;
 inline unsigned roll(unsigned n){return SC2League::Random(f.seed)%n;}
 inline Point randomSite(int r){return {cx+int(roll(2*r+1))-r,cy+int(roll(2*r+1))-r};}
 inline void* crystal(void* p,Point a,int hp){
@@ -285,11 +286,11 @@ inline void mark(void* b,Point at,float r,float pct,int flat,bool rift=false,boo
  if((kind==Wave||kind==Plasma||meteor)&&(!f.lastSound||f.last>=f.lastSound+15)){if(warn)warn();f.lastSound=f.last;}
 }
 // A native hit supplies the mitigated element. Apply max-life loss once, after mitigation.
-struct Strike{void* source;void* target;int extra;bool lethal,burn,used;int cold=0,base=0;};
+struct Strike{void* source;void* target;int extra;bool lethal,burn,used;int cold=0,base=0;bool hireling=false,council=false;};
 inline thread_local Strike* strike=nullptr;
 inline void resolve(void* game,void* source,void* target,void* packet){
  auto* s=strike;
- if(!s||s->used||game!=f.game||s->source!=source||s->target!=target||!packet)return;
+ if(!s||s->used||s->hireling||game!=f.game||s->source!=source||s->target!=target||!packet)return;
  auto* bytes=static_cast<unsigned char*>(packet);
  int hp=Ramp::GetUnit(target,6,0),total=0;
  std::memcpy(&total,bytes+0x134,4);
@@ -301,23 +302,32 @@ inline void resolve(void* game,void* source,void* target,void* packet){
  if(s->burn)activeBurn=packet;
  s->used=true;
 }
-inline void hurt(void* b,Id key,const Mark& hit,bool hive=false){
+inline void hurt(void* b,Id key,const Mark& hit,bool hive=false,int councilArea=0,int stunFrames=0){
  auto* v=MonsterRuntime::Find(key);
  if(!b||!v||!MonsterRuntime::Opponent(v))return;
- if(hive ? Arena::Level(v)!=172 : (f.lethal||Arena::Level(v)!=171||pos(v).x<14170))return;
+ if(councilArea){
+  if(Arena::Level(v)!=councilArea)return;
+ }else if(hive ? Arena::Level(v)!=172 : (f.lethal||Arena::Level(v)!=171||pos(v).x<14170))return;
  int before=Ramp::GetUnit(v,6,0),mx=Ramp::GetUnit(v,7,0);
  if(before<=0)return;
  int extra=int(double(mx)*hit.pct/100.0);
  int elemental=hit.flat*256+(hit.rift?128:0);
  int stat=hit.kind==Physical?21:hit.kind==Blade?52:(hit.kind==Plasma||hit.kind==Storm)?50:hit.kind==Wave?54:48;
  Strike state{b,v,extra,hit.meteor,stat==48,false};
- if(Pulse::OriginalCreate&&Curses::NativeMissileHit){
+ // The native elemental hit on a hireling is already halved by Resolved.
+ // Keep percentage damage separate so the fallback cannot add the saved HP back
+ // to the loss. A lethal mark replaces the carrier with half the current life.
+ state.council=councilArea!=0;
+ state.hireling=MercenaryDefense::Hireling(f.game,v);
+ // Pure Council burn uses only the exact fixed-point percentage below.
+ if((!councilArea||elemental||stunFrames)&&!(state.hireling&&hit.meteor)&&Pulse::OriginalCreate&&Curses::NativeMissileHit){
   Pulse::Params a{};a.flags=0x8021;a.owner=b;a.origin=b;a.target=v;a.missile=stat==54?1174: ::Hit;a.level=1;
   a.x=Amazon::X(v)-1;a.y=Amazon::Y(v);a.targetX=a.x+2;a.targetY=a.y;a.range=1;
   if(auto* missile=Pulse::OriginalCreate(f.game,&a)){
    for(int k:Amazon::DamageStats)Ramp::SetUnit(missile,k,0,0);
    for(int k:{stat,stat+1})Ramp::SetUnit(missile,k,std::max(256,elemental),0);
    if(stat==54)Ramp::SetUnit(missile,56,50,0);
+   if(stunFrames)Ramp::SetUnit(missile,66,stunFrames,0);
    strike=&state;++MonsterRuntime::Depth;
    Curses::NativeMissileHit(f.game,missile,v,0);
    --MonsterRuntime::Depth;strike=nullptr;activeBurn=nullptr;
@@ -329,9 +339,14 @@ inline void hurt(void* b,Id key,const Mark& hit,bool hive=false){
   int hp=Ramp::GetUnit(v,6,0);
   int resist=std::clamp(Ramp::GetUnit(v,stat==21?36:stat==50?41:stat==52?37:stat==54?43:39,0),-100,100);
   int flat=hp==before?elemental*(100-resist)/100:0;
-  int owed=hit.meteor?hp:state.used?std::max(0,extra+flat-(before-hp)):extra+flat;
+  int owed;
+  if(state.hireling)owed=hit.meteor?before/2:int((int64_t(extra)+flat)/2);
+  else owed=hit.meteor?hp:state.used?std::max(0,extra+flat-(before-hp)):extra+flat;
   if(owed>0&&owed<hp){
+   auto obs=councilArea&&state.burn&&DamageWatch::Begin?DamageWatch::Begin(f.game,v,nullptr,false):DamageWatch::Observation{};
+   if(obs.valid)obs.weights[6]=1;
    Ramp::SetUnit(v,6,hp-owed,0);
+   if(obs.valid&&DamageWatch::End)DamageWatch::End(f.game,v,obs);
    if(SoulHarvest::Refresh)SoulHarvest::Refresh(v);
   }else if(owed>=hp&&hp>0&&Curses::OriginalDamage){
    alignas(8) unsigned char packet[0x180]{};packet[4]=3;
@@ -345,11 +360,11 @@ inline void hurt(void* b,Id key,const Mark& hit,bool hive=false){
    if(after==v&&DamageWatch::End)DamageWatch::End(f.game,v,obs);
   }
  }
- if(!hive&&(!after||!MonsterRuntime::Living(after))){
+ if(!hive&&!councilArea&&(!after||!MonsterRuntime::Living(after))){
   f.life=heal(f.life,4000000*256,1);
   if(auto* source=find(f.id,Boss))Ramp::SetUnit(source,6,f.life,0);
  }
- if(Ramp::Log&&after&&Curses::Player(after)){
+ if(!councilArea&&Ramp::Log&&after&&Curses::Player(after)){
   char msg[160];std::snprintf(msg,sizeof msg,"Domain: kind=%d fatal=%d native=%d hp256=%d->%d base256=%d cold256=%d extra256=%d cbf=%d",int(hit.kind),int(hit.meteor),int(state.used),before,Ramp::GetUnit(after,6,0),state.base,state.cold,extra,Ramp::GetUnit(after,153,0));Ramp::Log(msg);
  }
 }
@@ -602,8 +617,7 @@ inline void tick(void* p){
  bool cast=false;
  for(auto& m:f.marks)if(n>=m.due){
   if(!m.rift)cast=true;
-  if(m.kind==Wave)flash(m.at,m.radius,5,12,m.direction);
-  else flash(m.at,m.radius,m.meteor?7:m.kind==Plasma?8:m.kind==Storm?6:2);
+  impact(m);
   if(m.kind!=Plasma&&m.kind!=Wave)visual(b,m.rift?FX::firewall:1164,m.at,12);
   hits.push_back(m);
   if(m.rift)f.rifts.push_back({m.at,n+25,n});

@@ -1,8 +1,12 @@
 #pragma once
+#include "sc2_pets.h"
 namespace SC2Items {
-#include "sc2_bindings.h"
 constexpr unsigned Invalid=0xffffffffu;
 constexpr int Counter=299;
+// The native heal-after-kill stat stores only 7 bits. Store the item's full roll
+// in the unused tree layer 14, without changing any character save widths.
+constexpr int FrostmourneStat=251,FrostmourneLayer=14;
+inline int HarvestLife(void* u){return std::clamp(Ramp::GetUnit(u,FrostmourneStat,FrostmourneLayer),0,800);}
 struct Player{unsigned id=Invalid,quiet=0,ready=0,nextWard=0;int ward=0,lastLife=-1;};
 struct Pet{unsigned id=Invalid,owner=Invalid,until=0;};
 struct Kill{unsigned monster=Invalid,owner=Invalid,item=Invalid,frame=0,offhand=Invalid;};
@@ -41,11 +45,12 @@ inline void PlayerTick(void* g,void* u){auto p=Track(u);if(!p)return;
 }
 inline void Before(void* g,void* a,void* d,void* packet){Reset(g);if(!packet||!d)return;
  if(Curses::Monster(d)){auto& hit=Hits[Barbarian::Id(d)%Hits.size()];hit={};
+  if(Curses::Player(a)&&HarvestLife(a)>0)hit={Barbarian::Id(d),Barbarian::Id(a),Invalid,Last};
   if(Curses::Player(a)&&!PoeMythicals::SpellHit()&&PoeMythicals::Read(packet,0x18)>0){auto claws=Claws(a);if(claws[0]||claws[1])hit={Barbarian::Id(d),Barbarian::Id(a),claws[0]?Barbarian::Id(claws[0]):Invalid,Last,claws[1]?Barbarian::Id(claws[1]):Invalid};}
  }
 }
 inline void After(void* g,void*,void* d,void* packet){if(!packet||!d)return;Reset(g);
- if(Curses::Monster(d)&&static_cast<int*>(d)[1]==ZerglingClass){AuraFeatures::ScaleResolvedDamage(packet,0,1);return;}
+ if(ZerglingPet(d)){AuraFeatures::ScaleResolvedDamage(packet,0,1);return;}
  if(!Curses::Player(d))return;auto p=Track(d);if(!p)return;unsigned short flags=0;std::memcpy(&flags,static_cast<unsigned char*>(packet)+4,2);if(!(flags&1)||(flags&0x83b0))return;int total=PoeMythicals::Read(packet,0x134);if(total<=0)return;
  p->quiet=Last;p->nextWard=Last+100;if(!Has(d,1)){p->ward=0;return;}int used=std::min(total,p->ward);p->ward-=used;if(used)AuraFeatures::ScaleResolvedDamage(packet,total-used,total);
 }
@@ -58,10 +63,19 @@ inline void __cdecl Death(const D2RL::PluginContext*,const D2RL::Lifecycle::Mons
  // Missile kills may report the missile rather than its player as direct killer.
  else if(static_cast<unsigned>(e->killer.type)==3&&hit.monster==e->monster.id&&Last-hit.frame<=25)owner=hit.owner;
  if(owner==Invalid||!Curses::Find)return;
- auto player=Curses::Find(Game,0,owner);if(!Curses::Player(player))return;auto claws=Claws(player);if(!claws[0]&&!claws[1])return;
+ auto player=Curses::Find(Game,0,owner);if(!Curses::Player(player))return;auto claws=Claws(player);
+ int heal=HarvestLife(player);
+ if(!heal&&!claws[0]&&!claws[1])return;
  auto at=std::lower_bound(CountedDeaths.begin(),CountedDeaths.end(),e->monster.id);
  if(at!=CountedDeaths.end()&&*at==e->monster.id)return;
  CountedDeaths.insert(at,e->monster.id);
+ if(heal){
+  int current=Ramp::GetUnit(player,6,0),cap=Ramp::GetUnit(player,7,0);
+  if(current>0&&current<cap&&AuraFeatures::Alive(player)){
+   Ramp::SetUnit(player,6,int(std::min<int64_t>(cap,int64_t(current)+heal*256)),0);
+   if(Curses::Update)Curses::Update(player,"Frostmourne",0);
+  }
+ }
  for(auto item:claws)if(item)Pending.push_back({owner,Barbarian::Id(item)});
  hit={};
 }
@@ -85,7 +99,7 @@ inline void Frame(void* g){if(!g)return;Reset(g);
   if(Ramp::GetUnit(item,Counter,0)<4194303){const int before=Ramp::GetUnit(item,Counter,0);D2RL::Items::PropertySpec property{KillProperty,0,1,1};Apply(true,7,nullptr,item,&property,0,0,0,&property,0,0x40,nullptr);PublishKills(item);if(Ramp::Log&&CounterReports++<12){char line[160];std::snprintf(line,sizeof(line),"SC2 evolution: item=%u owner=%u saved kills %d -> %d",q.item,q.owner,before,Ramp::GetUnit(item,Counter,0));Ramp::Log(line);}if(Curses::Update)Curses::Update(item,"Kerrigan evolution counter",0);}}
  Pending.clear();if(Last%5)return;
  AuraFeatures::Units(g,0,[&](void* u){PlayerTick(g,u);});
- AuraFeatures::Units(g,1,[&](void* u){if(static_cast<int*>(u)[1]!=ZerglingClass)return;auto owner=Curses::SkeletonOwner(g,u);if(!Curses::Player(owner))return;Pet* slot=nullptr;for(auto& p:Pets)if(p.id==Barbarian::Id(u)){slot=&p;break;}if(!slot)for(auto& p:Pets)if(p.id==Invalid){p={Barbarian::Id(u),Barbarian::Id(owner),Last+750};slot=&p;break;}
+ AuraFeatures::Units(g,1,[&](void* u){if(!ZerglingPet(u))return;auto owner=Curses::SkeletonOwner(g,u);if(!Curses::Player(owner))return;Pet* slot=nullptr;for(auto& p:Pets)if(p.id==Barbarian::Id(u)){slot=&p;break;}if(!slot)for(auto& p:Pets)if(p.id==Invalid){p={Barbarian::Id(u),Barbarian::Id(owner),Last+750};slot=&p;break;}
   if(!slot)return;if(Last>=slot->until||!AuraFeatures::Alive(owner)){auto id=slot->id;slot->id=Invalid;if(auto room=SoulHarvest::Room(u))Barbarian::RoomDelete(room,1,id);Barbarian::RemovePet(g,owner,id,0);Barbarian::DeleteUnit(g,u);return;}
   // Native pet ownership and passive minion bonuses remain intact.
   for(int stat:{36,37,39,41,43,45})Ramp::SetUnit(u,stat,1000,0);

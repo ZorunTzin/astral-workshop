@@ -504,3 +504,4 @@ ws-orb-pierce	501	1	1	passive_fire_pierce			1	passive_ltng_pierce			1	passive_co
 ws-orb-speeds	502	1	1	item_fasterattackrate			1	item_fastercastrate			1	item_fastermovevelocity			1	item_fasterblockrate			1	item_fastergethitrate																	0
 ws-sc2-kills	503	1	1	ws_sc2_weapon_kills																																	0
 ws-tree	504	1	22	ws_tree_channel																																	0
+ws-ice-absorb	505	1	1	item_absorbfire_percent			3	item_absorblight_percent			3	item_absorbcold_percent																								Elemental absorb (fire, lightning, cold)	0

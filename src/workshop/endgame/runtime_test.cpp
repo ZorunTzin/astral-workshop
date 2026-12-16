@@ -85,12 +85,22 @@ Arena::Enabled=true;Arena::Context=&ctx;void* p=&player;std::memcpy(game+0x2230+
  assert(mobs[0]->stats[12]==105&&mobs[0]->stats[13]==2*Progression::ScaleExperience(baseXP,100,1));
  assert(mobs[0]->stats[7]==2000&&mobs[0]->stats[6]==2000);alignas(8) char packet[0x180]{};int damage=100;std::memcpy(packet+0x18,&damage,4);std::memcpy(packet+0x134,&damage,4);Arena::Damage(game,mobs[0].get(),&player,packet);assert(Barbarian::ReadDamage(packet,0x134)==100);
 
- MonsterRuntime::AdditionalLootRolls=Arena::NativeLootBonus;
+ MonsterRuntime::AdjustLootRolls=Arena::NativeLootRolls;
  MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t)->std::uintptr_t{++created;return 77;};
  Arena::Current.rewardBonus=400;
- assert(Arena::NativeLootBonus(game,mobs[0].get())==9);assert(Arena::NativeLootBonus(game,&player)==0);
- MonsterRuntime::Drop(game,mobs[0].get(),&player,1,0,0,0,0,0,0);assert(created==10);
- MonsterRuntime::Drop(game,mobs[0].get(),&player,1,0,0,0,1,0,0);assert(created==11);
+ assert(Arena::NativeLootRolls(game,mobs[0].get(),1)==5);
+ assert(Arena::NativeLootRolls(game,mobs[0].get(),5)==7); // Raid + stage + reward
+ assert(Arena::NativeLootRolls(game,&player,1)==1);
+ Unit add{};add.type=1;add.id=456789;add.room=Arena::FirstLevel;
+ assert(Arena::NativeLootRolls(game,&add,2)==1);
+ for(unsigned seed:{1u,1000u}){
+  Arena::Current.seed=seed;created=0;
+  auto result=MonsterRuntime::Drop(game,&add,&player,1,0,0,0,0,0,0);
+  assert(created==(seed==1?0:1)&&result==(created?77:0)&&MonsterRuntime::DropDepth==0);
+ }
+ add.room=109;assert(Arena::NativeLootRolls(game,&add,5)==5);created=0;
+ MonsterRuntime::Drop(game,mobs[0].get(),&player,1,0,0,0,0,0,0);assert(created==5);
+ MonsterRuntime::Drop(game,mobs[0].get(),&player,1,0,0,0,1,0,0);assert(created==6);
  Arena::ApplyBuff(&player);assert(GetUnit(&player,80,0)==400);
  Arena::Current.rewardBonus=0;created=0;
  Curses::Owner=[](void*,void*)->void*{return nullptr;};
@@ -104,7 +114,7 @@ Arena::Enabled=true;Arena::Context=&ctx;void* p=&player;std::memcpy(game+0x2230+
  unsigned postId=mobs[1]->id,dropId=mobs[2]->id;
  Arena::ObserveDeath(game,mobs[1].get());assert(Arena::DeathQueue.empty()); // living must not count
  mobs[1]->stats[6]=0;Arena::AfterDamage(game,&player,mobs[1].get(),packet);mobs[1].reset();
- mobs[2]->stats[6]=0;Arena::NativeLootBonus(game,mobs[2].get());mobs[2].reset();
+ mobs[2]->stats[6]=0;Arena::NativeLootRolls(game,mobs[2].get(),1);mobs[2].reset();
  for(auto& u:mobs)if(u)u->stats[6]=0;
  unsigned vanished=mobs[0]->id;mobs[0].reset();Frame(1105);Arena::Frame(game);
  assert(Arena::Current.phase==Arena::Phase::Fighting); // absence alone is not a kill
@@ -219,10 +229,21 @@ Arena::Enabled=true;Arena::Context=&ctx;void* p=&player;std::memcpy(game+0x2230+
   Arena::Current.start(1,player.id,72);Arena::Current.bonuses[int(Arena::Mod::LeagueWave)]=race+4;
   Arena::StartWave(start);blockSpawn=true;Frame(start+500);SC2League::TrialSpawn(&player,start+500);
   assert(Arena::Current.phase==Arena::Phase::Countdown&&Arena::Pending>0&&!SC2League::TrialBusy());
+  // Exercise both footprint sizes on open ground after the failed attempt.
+  SC2League::Seed=timeout?1:2;
   blockSpawn=false;Frame(start+530);SC2League::TrialSpawn(&player,start+530);
   assert(Arena::Current.phase==Arena::Phase::Fighting&&SC2League::TrialBusy());
   auto& ev=SC2League::Events.back();assert(ev.race==race&&ev.trial&&!ev.buildings.empty());
-  for(auto b:ev.buildings)assert(Arena::SafePosition(b.at.x,b.at.y));
+  assert(ev.buildings.size()==(race?4u:7u)+(timeout?1:0));
+  for(unsigned i=0;i<ev.buildings.size();++i){
+   const auto& b=ev.buildings[i];assert(Arena::SafePosition(b.at.x,b.at.y));
+   auto* u=AFind(game,1,b.id);
+   assert(u&&GetUnit(u,6,0)==GetUnit(u,7,0));
+   if(!race&&i>=5){
+    assert(b.kind==SC2League::CannonKind&&b.cls==SC2League::PhotonCannon&&SC2League::Private(b.cls));
+    assert(b.shotDamage>0&&GetUnit(u,21,0)==0&&GetUnit(u,22,0)==0&&b.roster.empty()&&SC2League::Protected(ev.buildings,i));
+   }else assert(b.kind!=SC2League::CannonKind);
+  }
   // Successful destruction and the 60-second event expiry both unlock the next choice.
   if(!timeout)for(auto& b:ev.buildings){SetUnit(AFind(game,1,b.id),6,0,0);SC2League::Death(game,b.id,b.cls,start+535);}
   unsigned end=timeout?ev.start+SC2League::DeadlineFrames:start+540;
@@ -231,6 +252,18 @@ Arena::Enabled=true;Arena::Context=&ctx;void* p=&player;std::memcpy(game+0x2230+
   assert(Arena::Current.phase==Arena::Phase::Choice&&Arena::Current.completed==1);
   Frame(end+75);Arena::Next=0;Arena::Frame(game);assert(Arena::Display.choiceReady);
   assert(Arena::Current.choose(0,Arena::Current.epoch)&&Arena::Current.wave==2);
+ }
+ // Outdoor events use the same guns, with zone scaling instead of Trial scaling.
+ player.room=2;player.x=100;player.y=100;SC2League::Entry[2]={0,0};
+ for(unsigned seed:{1u,2u}){
+  SC2League::Events.clear();mobs.clear();SC2League::Seed=seed;
+  assert(SC2League::Place(&player,0,false));
+  const auto& base=SC2League::Events.back();assert(!base.trial&&base.buildings.size()==(seed==1?8:7));
+  for(unsigned i=5;i<base.buildings.size();++i){
+   const auto& gun=base.buildings[i];auto* u=AFind(game,1,gun.id);
+   assert(gun.cls==SC2League::PhotonCannon&&gun.shotDamage>0&&SC2League::Immune(u));
+   assert(gun.shotDamage==SC2League::WeightedDamage(game[0x104],GetUnit(u,12,0),465,false));
+  }
  }
  Unit troop{},building{};troop.type=building.type=1;
  troop.cls=SC2League::Units[0];building.cls=SC2League::Buildings[3];

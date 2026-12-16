@@ -1,5 +1,6 @@
 #pragma once
 #include "rules.h"
+#include "../sc2_leagues/event_balance.h"
 #include <functional>
 #include <unordered_set>
 #include "bindings.h"
@@ -24,7 +25,7 @@ inline bool Ultralisk(void* u){if(!Curses::Monster(u))return false;int cls=stati
 inline Kind KindOf(void* u){if(!Curses::Monster(u))return Kind::Unknown;int cls=static_cast<int*>(u)[1];if(CanonicalClass)cls=CanonicalClass(cls);for(int i=0;i<16;++i)if(Classes[i]==cls)return static_cast<Kind>(i);return Kind::Unknown;}
 inline int X(void* u){return Assassin::Coordinate(u,false);}inline int Y(void* u){return Assassin::Coordinate(u,true);}
 inline void Reset(void* g){unsigned now=Ramp::Frame(g);if(Game!=g||now<Last){Actors={};accelerated.clear();Children.clear();Effects.clear();Corpses.clear();Game=g;Next=0;}Last=now;}
-inline Actor* Track(void* u){const Kind k=KindOf(u);if(k==Kind::Unknown)return nullptr;Id id=Key(u);for(auto& a:Actors)if(a.id==id){a.seen=Last;return &a;}for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.kind=k;a.next=Last+25+(Barbarian::Id(u)%25);a.seen=Last;if(Protoss(k)){
+inline Actor* Track(void* u){const Kind k=KindOf(u);if(k==Kind::Unknown)return nullptr;Id id=Key(u);for(auto& a:Actors)if(a.id==id){a.seen=Last;return &a;}for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.kind=k;unsigned delay=25+Barbarian::Id(u)%25;a.next=Last+(BossEvent::enemy(Game,u)?BossEvent::interval(delay):delay);a.seen=Last;if(Protoss(k)){
   a.shield.init(Ramp::GetUnit(u,7,0));
   // Actors can expire and be tracked again while the native unit persists.
   if(Ramp::SetUnit&&accelerated.insert(id).second){
@@ -77,6 +78,9 @@ inline void SpawnLocusts(void* u,void* target){
  for(unsigned n=0;n<wanted;++n){void* child=nullptr;for(auto d:std::array<std::pair<int,int>,8>{{{3,0},{0,3},{-3,0},{0,-3},{3,3},{-3,3},{3,-3},{-3,-3}}}){child=MonsterRuntime::Spawn(Game,SoulHarvest::Room(u),X(u)+d.first,Y(u)+d.second,Classes[int(Kind::Locust)],1,-1,0);if(child)break;}
   if(!child)break;int hp=std::clamp(Ramp::GetUnit(u,7,0)/5,256,0x3fffffff);Ramp::SetUnit(child,7,hp,0);Ramp::SetUnit(child,6,hp,0);Ramp::SetUnit(child,12,Ramp::GetUnit(u,12,0),0);
   if(Assassin::SetTarget&&target)Assassin::SetTarget(child,target);if(MonsterRuntime::ChildSpawned)MonsterRuntime::ChildSpawned(u,child);
+  // HP was derived from the already scaled Host. Scale only the child's
+  // own rates before taking the maximum with the parent's current rates.
+  if(BossEvent::enemy(Game,u))BossEvent::lesserSummon(child,true);
   // Swarm Host children inherit its faster combat cadence without double-stacking Trial bonuses.
   for(int stat:{67,68,105})Ramp::SetUnit(child,stat,std::max(Ramp::GetUnit(child,stat,0),Ramp::GetUnit(u,stat,0)),0);
   Children.push_back({Key(child),Key(u),Last+LocustLifetime});
@@ -126,12 +130,12 @@ inline void Act(Actor& a,void* u,void* target){
  if(Ramp::Log){static unsigned reports=0;if(reports++<80){char msg[160]{};std::snprintf(msg,sizeof(msg),"SC ground ability: class=%u kind=%d frame=%u target=%u",static_cast<unsigned*>(u)[1],int(a.kind),Last,Barbarian::Id(target));Ramp::Log(msg);}}
  const int damage=SpellDamage(Ramp::GetUnit(u,12,0));const int tx=X(target),ty=Y(target);Animate(u,target);
  switch(a.kind){
- case Kind::Queen:{void* best=nullptr;double fraction=1;AuraFeatures::Units(Game,1,[&](void* v){if(!Alive(v)||!GuardianCombat::Hostile(Game,v)||!MonsterRuntime::Near(u,v,15))return;int max=Ramp::GetUnit(v,7,0),hp=Ramp::GetUnit(v,6,0);if(max>0&&double(hp)/max<fraction){fraction=double(hp)/max;best=v;}});if(best){int maximum=Ramp::GetUnit(best,7,0);Ramp::SetUnit(best,6,std::min(maximum,Ramp::GetUnit(best,6,0)+maximum/5),0);Visual(best,::GravityField,X(best),Y(best),25);}break;}
+ case Kind::Queen:{void* best=nullptr;double fraction=1;AuraFeatures::Units(Game,1,[&](void* v){if(!Alive(v)||!GuardianCombat::Hostile(Game,v)||!MonsterRuntime::Near(u,v,15))return;int max=Ramp::GetUnit(v,7,0),hp=Ramp::GetUnit(v,6,0);if(max>0&&double(hp)/max<fraction){fraction=double(hp)/max;best=v;}});if(best){int maximum=Ramp::GetUnit(best,7,0);Ramp::SetUnit(best,6,MonsterRuntime::HealedLife(Ramp::GetUnit(best,6,0),maximum,5),0);Visual(best,::GravityField,X(best),Y(best),25);}break;}
  case Kind::Ravager:{unsigned flight=EchoFrames(tx-X(u),ty-Y(u));DirectedVisual(u,FX::bile,X(u),Y(u),tx,ty,flight);Queue(u,a.kind,tx,ty,ReferenceDamage(u,false),flight);break;}
  case Kind::Lurker:if(a.burrow.attacks())Line(u,target,damage,0);break;
  case Kind::Infestor:CastAreaVisual(target,fungalVisualSkill);Targets(u,30,[&](void* v){int dx=X(v)-tx,dy=Y(v)-ty;if(dx*dx+dy*dy<=81)Buff(u,v,SlowState,75,67,-65);});Queue(u,a.kind,tx,ty,damage/2,1,3);break;
  case Kind::SwarmHost:if(a.burrow.attacks())SpawnLocusts(u,target);break;
- case Kind::Zealot:Buff(u,u,ChargeState,50,67,100);break;
+ case Kind::Zealot:Buff(u,u,ChargeState,50,67,BossEvent::enemy(Game,u)?BossEvent::faster(100):100);break;
  case Kind::Adept:Visual(u,::GravityField,tx,ty,50);Queue(u,a.kind,tx,ty,0,50);break;
  case Kind::Stalker:{double dx=X(u)-tx,dy=Y(u)-ty,len=std::max(1.0,std::sqrt(dx*dx+dy*dy));Visual(u,::GravityField,X(u),Y(u),15);Relocate(u,X(u)+int(dx/len*7),Y(u)+int(dy/len*7));break;}
  case Kind::Sentry:break; // Passive 33% allied damage reduction, applied in Incoming.
@@ -158,12 +162,18 @@ inline void Act(Actor& a,void* u,void* target){
 }
 inline void Tick(void* g){
  if(!g||!Curses::Find||!Ramp::GetUnit)return;Reset(g);if(Emitting||Last<Next)return;Next=Last+5;MonsterRuntime::Reset(g);Emitting=true;
- std::vector<Id> units;AuraFeatures::Units(g,1,[&](void* u){int cls=static_cast<int*>(u)[1];if(CanonicalClass)cls=CanonicalClass(cls);if(cls>=1780&&cls<=1802){unsigned mode=static_cast<unsigned*>(u)[3];if(mode==0||mode==12){if(cls==Classes[int(Kind::Sentry)])State(u,FX::ShieldState,false);Id id=Key(u);if(Corpses.size()<1024&&std::none_of(Corpses.begin(),Corpses.end(),[&](auto& c){return c.id==id;}))Corpses.push_back({id,Last+75});return;}if(cls==1781)Ramp::SetUnit(u,68,180,0);if(cls==1780)Buff(u,u,FX::UltraliskSpeedState,20,67,50);}if(KindOf(u)!=Kind::Unknown&&units.size()<1024)units.push_back(Key(u));});
+ std::vector<Id> units;AuraFeatures::Units(g,1,[&](void* u){int cls=static_cast<int*>(u)[1];if(CanonicalClass)cls=CanonicalClass(cls);if(cls>=1780&&cls<=1802){unsigned mode=static_cast<unsigned*>(u)[3];if(mode==0||mode==12){if(cls==Classes[int(Kind::Sentry)])State(u,FX::ShieldState,false);Id id=Key(u);if(Corpses.size()<1024&&std::none_of(Corpses.begin(),Corpses.end(),[&](auto& c){return c.id==id;}))Corpses.push_back({id,Last+75});return;}
+  if(cls==1781)Ramp::SetUnit(u,68,BossEvent::enemy(g,u)?BossEvent::faster(180):180,0);
+  if(cls==1780)Buff(u,u,FX::UltraliskSpeedState,20,67,BossEvent::enemy(g,u)?BossEvent::faster(50):50);
+ }if(KindOf(u)!=Kind::Unknown&&units.size()<1024)units.push_back(Key(u));});
  for(auto& c:Corpses)if(Last>=c.until){void* u=Find(c.id);if(u&&Barbarian::RoomDelete&&Barbarian::DeleteUnit){if(void* room=SoulHarvest::Room(u))Barbarian::RoomDelete(room,1,MonsterModifiers::Number(c.id));Barbarian::DeleteUnit(g,u);}c.id=Invalid;}Corpses.erase(std::remove_if(Corpses.begin(),Corpses.end(),[](auto& c){return c.id==Invalid||!Find(c.id);}),Corpses.end());
  for(Id id:units){void* u=Find(id);if(!Alive(u)||!GuardianCombat::Hostile(g,u))continue;Actor* a=Track(u);if(!a)continue;if(Protoss(a->kind))a->shield.regen(Last);void* target=MonsterModifierSpells::Target(g,u);if(a->kind==Kind::Sentry&&!a->shieldShown){State(u,FX::ShieldState,true);a->shieldShown=true;}
   if(a->kind==Kind::DarkTemplar){unsigned mode=static_cast<unsigned*>(u)[3];if(mode==4||mode==5)a->revealUntil=Last+50;bool cloak=target&&Last>=a->revealUntil&&(Last%125)<75;if(cloak!=a->cloaked){a->cloaked=cloak;State(u,CloakState,cloak);State(u,146,cloak);}}
   if(a->kind==Kind::SwarmHost||a->kind==Kind::Lurker){int state=a->kind==Kind::SwarmHost?HostBurrowState:LurkerBurrowState;int transition=a->burrow.step(Last,target!=nullptr);if(transition==1){Animate(u,target);Visual(u,FX::burrow,X(u),Y(u),35);}if(transition==2)State(u,state,true);if(transition==3)State(u,state,false);if(a->burrow.rooted())Buff(u,u,RootState,15,67,-100);if(transition==4)Expire(u,RootState);if(!a->burrow.attacks())continue;}
-  if(!target||a->kind==Kind::Locust||a->kind==Kind::Archon||Last<a->next)continue;a->next=Last+ScaledCooldown(AttackInterval(a->kind),Ramp::GetUnit(u,105,0));Act(*a,u,target);
+  if(!target||a->kind==Kind::Locust||a->kind==Kind::Archon||Last<a->next)continue;
+  unsigned delay=ScaledCooldown(AttackInterval(a->kind),Ramp::GetUnit(u,105,0));
+  a->next=BossEvent::enemy(g,u)?BossEvent::deadline(Last,a->next,delay):Last+delay;
+  Act(*a,u,target);
  }
  for(auto& e:Effects){
   void* owner=Find(e.owner);if(!Alive(owner)){e.pulses=0;e.until=0;continue;}
@@ -187,4 +197,3 @@ inline void Tick(void* g){
  Children.erase(std::remove_if(Children.begin(),Children.end(),[](auto& c){return c.id==Invalid;}),Children.end());Emitting=false;
 }
 }
-

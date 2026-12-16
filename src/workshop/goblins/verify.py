@@ -3,6 +3,7 @@ from pathlib import Path
 import sys,json,hashlib,collections
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from combat.port import read
+from goblins.data import area_levels_header
 root=Path(sys.argv[1]);here=Path(__file__).resolve().parent
 up=json.loads((here/'UPSTREAM.json').read_text());families=json.loads((here/'definitions.json').read_text())['families']
 for rel,digest in up['files'].items():assert hashlib.sha256((root/rel).read_bytes()).hexdigest()==digest,rel
@@ -32,6 +33,7 @@ for folder in ('data/global/excel','data/global/excel/base'):
   for i in range(1,11):
    item=r.get('Item'+str(i),'')
    if item:assert item in tc or item in codes,item
+ assert (root/'workshop/goblins/area_levels.h').read_text()==area_levels_header(p/'levels.txt'),folder
  _,levels=read(p/'levels.txt')
  assert not any('ws_goblin_' in str(r) for r in levels),'Only controlled runtime spawns allowed'
  # Gem loot must be genuine gems, not the armor code glv (gloves).

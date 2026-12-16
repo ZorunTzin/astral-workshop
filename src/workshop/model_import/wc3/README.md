@@ -103,3 +103,30 @@ References used for engine semantics (legacy reconstructed source, not a guarant
 - https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/D2Game/src/SKILLS/Skills.cpp (SKILLS_CreateMissileRing)
 
 Workflow learned: start from a functioning native donor; keep server skill/missile damage, client publication and HD visual/preload registration separate; preserve native coordinate semantics; count actual creations instead of trusting a dispatcher return code; use isolated regression tests followed by an explicit in-game visual check. Current build and regression checks passed; this follow-up has not been verified in-game.
+
+## Local undead spell update (2026-12-14)
+
+This supersedes the older function 22, Bone Spear and target-centered descriptions.
+Kel'Thuzad and Arthas emit one 64-ray Frost Nova from their own position.
+The Abomination emits one Poison Nova on death without selecting a target.
+A failed launch can retry twice if zero missiles were created. Each successful
+ray carries the native skill damage and is published individually. The combat
+log records created and published counts under "WC3 nova". These counts measure
+the publisher calls. A live visual check is still needed.
+
+Impale uses one physical projectile. Stationary, harmless sc2_spines meshes follow
+the projectile until it disappears. The client cast, trail and hit effects inherited
+from Bone Spear are cleared. Player skills and Death Coil are unchanged.
+
+Run prepare_native.py <staged MPQ root> after prepare_fx.py. The optional header
+argument to the Python prepare(root, header) function isolates generated bindings.
+The two WC3 ring definitions reuse the installed Winters Pulse and Blightburst
+particle files with their own matching names and dependencies. Keep both generated
+JSON files with the HD registry and the actor preloads. Rebuild the combat DLL
+and its compatible Inventory Deposit DLL together.
+
+Run verify_native.py --root <MPQ root> for the shared assets and tables. Add
+--blood-moor only for the local undead test. It keeps Cold Plains and the existing
+density intact. The original verify_prototype.py still requires a separate
+two-area fixture with both factions enabled. In a new game, check outward rings,
+one death trigger, damage and avoidance, and a continuous spike trail ending at walls.

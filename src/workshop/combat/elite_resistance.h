@@ -15,7 +15,12 @@ inline int Scale(void* u,int amount){return int(std::int64_t(std::max(0,amount))
 extern "C" {
  inline void* WorkshopCrushingResistanceResume=nullptr;
  void WorkshopCrushingResistanceHook();
- int WorkshopCrushingResistanceScale(void* u,int amount) noexcept {return EliteResistance::Scale(u,amount);}
+ int WorkshopCrushingResistanceScale(void* u,int amount) noexcept {
+  const int loss=EliteResistance::Scale(u,amount);
+  // Crushing Blow subtracts HP separately. Bleed and Open Wounds already pass
+  // through either a resolved hit or a regeneration event.
+  return MercenaryDefense::Hireling(nullptr,u)?loss/2:loss;
+ }
 }
 namespace EliteResistance {
 inline bool Install(const D2RL::PluginContext* c){

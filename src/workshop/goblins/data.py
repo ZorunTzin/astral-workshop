@@ -5,6 +5,18 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from combat.port import read,write
 HERE=Path(__file__).resolve().parent
 NAMES=[('Treasure Goblin','Schatzgoblin'),('Gem Hoarder','Edelsteinhorter'),('Gilded Baron','Goldener Baron'),('Insufferable Miscreant','Runenräuber'),('Odious Collector','Materialsammler'),('Malevolent Tormentor','Bösartiger Peiniger'),('Gelatinous Sire','Gallertiger Stammvater'),('Gelatinous Goblin','Gallertiger Goblin'),('Small Gelatinous Goblin','Kleiner gallertiger Goblin')]
+def area_levels_header(path):
+ header,levels=read(path)
+ fields=('MonLvlEx','MonLvlEx(N)','MonLvlEx(H)')
+ missing={'Id',*fields}.difference(header)
+ if missing:raise ValueError(f"{path}: missing level columns {sorted(missing)}")
+ area={int(r['Id']):r for r in levels if r['Id'].isdigit()}
+ # Zero marks an unused ID or an empty transition area. Keep the native level there.
+ width=max(area)+1
+ matrix=[[int(area[i][key] or 0) if i in area else 0 for i in range(width)] for key in fields]
+ rows=',\n '.join('{'+', '.join(map(str,row))+'}' for row in matrix)
+ return '#pragma once\nnamespace Goblins {\ninline constexpr int AreaLevels[3]['+str(width)+']={\n '+rows+'\n};\n}\n'
+
 def install(root):
  root=Path(root);up=json.loads((HERE/'definitions.json').read_text());families=up['families'];assets=[]
  manifest=json.loads((HERE/'UPSTREAM.json').read_text())
@@ -127,10 +139,7 @@ def install(root):
  from goblins.glow import install as install_glow
  glow_assets,glow_ids=install_glow(root);assets.extend(glow_assets)
  (out/'bindings.h').write_text('#pragma once\nnamespace Goblins { inline constexpr int NaturalCount=7; inline constexpr int Classes[]={'+','.join(map(str,bindings[0]))+'}; inline constexpr int EscapePortal='+str(portal_ids[0])+'; inline constexpr int EscapeState='+str(state_ids[0])+'; inline constexpr int GlowStates[]={'+','.join(map(str,glow_ids))+'}; }\n')
- _,levels=read(root/'data/global/excel/levels.txt')
- area={int(r['Id']):r for r in levels if r['Id'].isdigit()}
- matrix=[[int(area.get(i,{}).get(k) or 1) for i in range(max(area)+1)] for k in ('MonLvl1Ex','MonLvl2Ex','MonLvl3Ex')]
- (out/'area_levels.h').write_text('#pragma once\nnamespace Goblins { inline constexpr int AreaLevels[3]['+str(max(area)+1)+']='+json.dumps(matrix).replace('[','{').replace(']','}')+'; }\n')
+ (out/'area_levels.h').write_text(area_levels_header(root/'data/global/excel/levels.txt'))
  from goblins.mapsense import install as install_markers
  install_markers(root,bindings[0])
  (out/'assets.json').write_text(json.dumps(sorted(set(assets)),indent=2))

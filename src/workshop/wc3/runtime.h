@@ -1,5 +1,6 @@
 #pragma once
 #include "bindings.h"
+#include "../sc2_leagues/event_balance.h"
 #include "fx_bindings.h"
 #include "native_bindings.h"
 // Local encounter prototype. Persist unit IDs only; summons never enter spawn pools.
@@ -7,28 +8,34 @@ namespace WC3 {
 using Id=MonsterModifiers::Id;
 constexpr Id Invalid=MonsterModifiers::Invalid;
 constexpr unsigned InfernalDeathFrames=125; // Source Death clip is 4.87 seconds.
-struct Actor {Id id=Invalid;unsigned next=0,summon=0,seen=0,cycle=0,aura=0,ultimate=0,secondary=0;};
+struct Actor {Id id=Invalid;unsigned next=0,summon=0,seen=0,cycle=0,aura=0,ultimate=0,secondary=0;BossEvent::Cadence cadence{};};
 struct Child {Id id=Invalid,owner=Invalid;int cls=0;unsigned until=0;};
 struct Dead {Id id=Invalid;unsigned until=0;};
 struct Field {Id owner=Invalid;int x=0,y=0,damage=0;unsigned next=0,until=0;};
 struct Locust {Id owner=Invalid,target=Invalid;double x=0,y=0;unsigned until=0,next=0;int hits=4;bool returning=false;};
 inline std::vector<Locust> Locusts;
-inline std::vector<Id> DeathNovas;
+struct DeathCast {Id id;unsigned attempts=0;};
+inline std::vector<DeathCast> DeathNovas;
 inline std::array<Actor,1024> Actors{};
 inline std::vector<Child> Children;
 inline std::vector<Dead> Corpses;inline std::vector<Field> Fields;
 inline void* Game=nullptr;inline unsigned Last=0,Next=0;
 inline bool Busy=false;
 inline void* Casting=nullptr;inline void* CastTarget=nullptr;inline int CastSkill=0;
-inline AuraBuffs::SkillFn NativeNova=nullptr;
+struct ImpaleFlight {Id missile,owner;int x,y,tx,ty;unsigned until;};
+inline std::vector<ImpaleFlight> Impales;
 inline std::vector<void*> Missiles;
 inline Id Key(void* u){return MonsterRuntime::Key(u);}
 inline void* Find(Id id){return id==Invalid?nullptr:Curses::Find(Game,MonsterModifiers::Type(id),MonsterModifiers::Number(id));}
-inline int Class(void* u){return Curses::Monster(u)?static_cast<int*>(u)[1]:-1;}
+inline int Class(void* u){
+ const int cls=Curses::Monster(u)?static_cast<int*>(u)[1]:-1;
+ // Private blue Army skins share the WC3 brains, never their loot tables.
+ return cls>=1874&&cls<=1877?Ghoul+cls-1874:cls;
+}
 inline bool Known(void* u){for(int c:Classes)if(Class(u)==c)return true;return false;}
 inline bool Alive(void* u){return MonsterRuntime::Living(u);}
 inline int X(void* u){return Assassin::Coordinate(u,false);}inline int Y(void* u){return Assassin::Coordinate(u,true);}
-inline void Reset(void* g){unsigned n=Ramp::Frame(g);if(Game!=g||n<Last){Actors={};Children.clear();Corpses.clear();Fields.clear();Locusts.clear();DeathNovas.clear();Next=0;Game=g;}Last=n;}
+inline void Reset(void* g){unsigned n=Ramp::Frame(g);if(Game!=g||n<Last){Actors={};Children.clear();Corpses.clear();Fields.clear();Locusts.clear();DeathNovas.clear();Impales.clear();Next=0;Game=g;}Last=n;}
 inline unsigned Count(Id owner,int cls=-1){unsigned n=0;for(auto& c:Children)if(c.owner==owner&&(cls<0||c.cls==cls)&&Last<c.until&&Alive(Find(c.id)))++n;return n;}
 inline void Remove(Id id){void* u=Find(id);if(!u||!Barbarian::DeleteUnit||!Barbarian::RoomDelete)return;if(void* room=SoulHarvest::Room(u))Barbarian::RoomDelete(room,1,MonsterModifiers::Number(id));Barbarian::DeleteUnit(Game,u);}
 inline void Cleanup(){for(auto& c:Children){if(!Find(c.id)){c.id=Invalid;continue;}if(Last>=c.until||!Alive(Find(c.owner))){Remove(c.id);c.id=Invalid;}}Children.erase(std::remove_if(Children.begin(),Children.end(),[](auto& c){return c.id==Invalid;}),Children.end());}
@@ -37,6 +44,7 @@ inline void* Spawn(void* owner,void* target,int cls,unsigned lifetime,int x,int 
  void* u=nullptr;for(auto d:std::array<std::pair<int,int>,8>{{{2,0},{0,2},{-2,0},{0,-2},{3,3},{-3,3},{3,-3},{-3,-3}}}){u=MonsterRuntime::Spawn(Game,SoulHarvest::Room(owner),x+d.first,y+d.second,cls,1,-1,0);if(u)break;}
  if(!u)return nullptr;
  if(MonsterRuntime::ChildSpawned)MonsterRuntime::ChildSpawned(owner,u);
+ if(BossEvent::enemy(Game,owner))BossEvent::lesserSummon(u,false);
  if(target&&Assassin::SetTarget)Assassin::SetTarget(u,target);
  Children.push_back({Key(u),Key(owner),cls,Last+lifetime});return u;
 }
@@ -53,16 +61,14 @@ inline bool Raise(void* owner,void* target,bool mage){
 inline bool Filter(void*,void* raw) noexcept {
  if(!Casting||!CastTarget||!raw)return true;auto& p=*static_cast<Pulse::Params*>(raw);
  // Area spells keep their destination; initial ranged bolts start at the caster.
- if(CastSkill==38||CastSkill==47||CastSkill==594||CastSkill==NativeCoil||CastSkill==NativeImpale){p.owner=Casting;p.origin=Casting;p.x=X(Casting);p.y=Y(Casting);p.targetX=X(CastTarget);p.targetY=Y(CastTarget);p.target=nullptr;p.flags=(p.flags|0x21U)&~0x402U;}return true;
+ if(CastSkill==38||CastSkill==47||CastSkill==594||CastSkill==NativeCoil){p.owner=Casting;p.origin=Casting;p.x=X(Casting);p.y=Y(Casting);p.targetX=X(CastTarget);p.targetY=Y(CastTarget);p.target=nullptr;p.flags=(p.flags|0x21U)&~0x402U;}return true;
 }
 inline void Created(void*,void*,void* m){if(Casting&&m&&Missiles.size()<64)Missiles.push_back(m);}
 inline int Cast(void* u,void* target,int skill,int level){
  if(Casting||!MonsterModifierSpells::Learn||!Curses::Cast||!Assassin::GetTarget||!Assassin::SetTarget)return 0;
  MonsterModifierSpells::Learn(u,skill,level,1);GuardianCombat::SkillScope selected(u,skill);if(!selected.valid)return 0;
  void* old=Assassin::GetTarget(Game,u);Assassin::SetTarget(u,target);Casting=u;CastTarget=target;CastSkill=skill;Missiles.clear();
- // The proc/client dispatch returning 1 is not proof of server missile creation.
- // Invoke the native nova server routine for both living and death-trigger casters.
- int result=(skill==NativeFrostNova||skill==NativePoisonNova)?(NativeNova?NativeNova(Game,u,skill,level):0):Curses::Cast(u,skill,level,target,0);
+ int result=Curses::Cast(u,skill,level,target,0);
  const auto created=Missiles.size();Casting=CastTarget=nullptr;CastSkill=0;
  if(Amazon::PublishMissiles&&!Missiles.empty())Amazon::PublishMissiles(u,Missiles.data(),static_cast<unsigned char>(Missiles.size()),nullptr,nullptr,0);
  Missiles.clear();Assassin::SetTarget(u,old);if(Ramp::Log){static unsigned reports=0;if(reports++<200){char text[192]{};std::snprintf(text,sizeof(text),"WC3 cast: class=%d skill=%d level=%d result=%d serverMissiles=%u published=%d",Class(u),skill,level,result,unsigned(created),Amazon::PublishMissiles?1:0);Ramp::Log(text);}}return result;
@@ -103,8 +109,7 @@ inline int __fastcall Impact(void* g,void* missile,void* target,int mode){
  if(burn&&Curses::Find(g,1,MonsterModifiers::Number(id))==target)Ramp::SetUnit(target,39,base,0);
  return result;
 }
-inline bool Install(const D2RL::PluginContext* context){
- if(context){NativeNova=reinterpret_cast<AuraBuffs::SkillFn*>(context->exeBase+CurseNative::ServerDoTableRva)[22];if(!NativeNova)return false;}
+inline bool Install(const D2RL::PluginContext*){
  // Amazon already owns and validates the native missile-impact hook.
  // Chain its continuation instead of patching the same entry a second time.
  // The second byte check used to reject Amazon's installed jump and abort
@@ -164,7 +169,59 @@ template<class F> inline void Allies(void* source,int radius,F f){
  std::vector<Id> ids;AuraFeatures::Units(Game,1,[&](void* v){if(ids.size()<256&&Known(v)&&Alive(v)&&GuardianCombat::Hostile(Game,v)&&MonsterRuntime::Near(source,v,radius))ids.push_back(Key(v));});
  for(Id id:ids)if(void* v=Find(id))f(v);
 }
-inline void Ring(void* u,int x,int y){for(int i=0;i<16;++i){double angle=i*6.28318530718/16;SC2Ground::DirectedVisual(u,FrostNovaVisual,x,y,x+int(std::cos(angle)*30),y+int(std::sin(angle)*30),14);}}
+// These three monster skills create their own server missiles. Never also run
+// the donor's client skill (Bone Spear) or send a second damaging nova.
+// Moving missiles require both target offsets to be strictly below 100.
+constexpr int FlightFrames=45,AimDistance=64;
+inline void* Launch(void* u,int skill,int missile,int x,int y,int tx,int ty){
+ return Curses::CreateAt(Game,u,missile,skill,3,x,y,tx,ty,u,FlightFrames);
+}
+inline unsigned Nova(void* u,int skill){
+ // A dead Abomination cannot be relied on to select a skill or an AI target.
+ if(!Game||!u||!Pulse::OriginalCreate||Casting)return 0;
+ const int x=X(u),y=Y(u),missile=skill==NativeFrostNova?FrostMissile:PoisonMissile;
+ if(!x&&!y)return 0;
+ unsigned created=0,published=0;
+ constexpr int rays=64;
+ for(int i=0;i<rays;++i){
+  const double angle=i*6.283185307179586/rays;
+  const int tx=x+int(std::round(AimDistance*std::cos(angle))),ty=y+int(std::round(AimDistance*std::sin(angle)));
+  if(void* m=Launch(u,skill,missile,x,y,tx,ty)){
+   ++created;
+   // Send each successful creation immediately, as in BigShot::NovaVisual.
+   if(Amazon::PublishMissiles){void* list[]={m};Amazon::PublishMissiles(u,list,1,nullptr,nullptr,0);++published;}
+  }
+ }
+ if(Ramp::Log){static unsigned reports=0;if(reports++<80){char text[160]{};
+  std::snprintf(text,sizeof(text),"WC3 nova: class=%d skill=%d missile=%d x=%d y=%d created=%u published=%u",Class(u),skill,missile,x,y,created,published);Ramp::Log(text);}}
+ return created;
+}
+inline void Impale(void* u,void* target){
+ if(!Game||!u||!target||!Pulse::OriginalCreate||Casting)return;
+ const int x=X(u),y=Y(u),dx=X(target)-x,dy=Y(target)-y;
+ const double len=std::hypot(double(dx),double(dy));
+ if(len<1)return;
+ // Aim past the victim, so the one piercing physical projectile can continue.
+ const int tx=x+int(std::round(dx*AimDistance/len)),ty=y+int(std::round(dy*AimDistance/len));
+ if(void* m=Launch(u,NativeImpale,ImpaleMissile,x,y,tx,ty)){
+  Impales.push_back({Key(m),Key(u),x,y,tx,ty,Last+FlightFrames});
+  SC2Ground::DirectedVisual(u,FX::spines,x,y,tx,ty,15);
+ }
+}
+inline void TrailImpales(){
+ // Sample the actual projectile, even between AI scans. No spikes past walls,
+ // no extra damage, no pointers to units retained across frames.
+ for(auto& f:Impales){
+  void* m=Find(f.missile);void* u=Find(f.owner);
+  if(!m||!u||Last>=f.until||static_cast<int*>(m)[1]!=ImpaleMissile){f.missile=Invalid;continue;}
+  const int x=X(m),y=Y(m),dx=x-f.x,dy=y-f.y;
+  if((x||y)&&1LL*dx*dx+1LL*dy*dy>=4){
+   SC2Ground::DirectedVisual(u,FX::spines,x,y,f.tx,f.ty,15);
+   f.x=x;f.y=y;
+  }
+ }
+ Impales.erase(std::remove_if(Impales.begin(),Impales.end(),[](auto& f){return f.missile==Invalid;}),Impales.end());
+}
 inline void Passives(Actor& a,void* u){
  if(Last<a.aura)return;a.aura=Last+50;int c=Class(u);
  if(c==Infernal){
@@ -205,17 +262,18 @@ inline void After(void* g,void* attacker,void* target,void* packet){
 }
 inline void Act(Actor& a,void* u,void* v){
  int c=Class(u),level=std::clamp(Ramp::GetUnit(u,12,0),1,100),damage=8+level*2;
- a.next=Last+75;
+ const unsigned period=c==Necromancer?50:c==CryptFiend?45:75;
+ a.next=BossEvent::enemy(Game,u)?a.cadence.next(Last,a.next,period):Last+period;
  // Ordinary melee and passive auras must never restart an attack from afar.
  if(c==Ghoul||c==Abomination||c==Infernal||c==Skeleton||c==Beetle||c==Felguard||c==Felhound)return;
  // Spell dispatch owns its client animation; do not interrupt locomotion with
  // a fake A2 melee animation (especially visible on the mounted Death Knight).
- if(c==Necromancer){Raise(u,v,(a.cycle++&1)!=0);a.next=Last+50;}
+ if(c==Necromancer)Raise(u,v,(a.cycle++&1)!=0);
  else if(c==Mage){constexpr int skills[]={38,47,594};Cast(u,v,skills[a.cycle++%3],1);}
- else if(c==CryptFiend){Cast(u,v,594,1);a.next=Last+45;}
+ else if(c==CryptFiend)Cast(u,v,594,1);
  else if(c==CryptLord){
   if(Last>=a.summon){Summon(u,v,Beetle,6,375);a.summon=Last+400;}
-  Cast(u,v,NativeImpale,3);
+  Impale(u,v);
   if(Last>=a.ultimate){Swarm(u);a.ultimate=Last+400;}
   a.next=Last+100;
  }
@@ -238,8 +296,7 @@ inline void Act(Actor& a,void* u,void* v){
   a.next=Last+150;
  }
  else if(c==Lich||c==LichKing){
-  // Warcraft Frost Nova explodes around the victim, not around the caster.
-  Cast(u,v,NativeFrostNova,3);
+  Nova(u,NativeFrostNova);
   a.next=Last+100;
  }
  else if(c==DeathKnight){
@@ -251,17 +308,27 @@ inline void Act(Actor& a,void* u,void* v){
  }
 }
 inline void Tick(void* g){
- if(!g||!Curses::Find||!Ramp::GetUnit||Busy)return;Reset(g);if(Last<Next)return;Next=Last+5;Busy=true;Cleanup();
+ if(!g||!Curses::Find||!Ramp::GetUnit||Busy)return;Reset(g);
+ if(!Impales.empty()){Busy=true;TrailImpales();Busy=false;}
+ if(Last<Next)return;Next=Last+5;Busy=true;Cleanup();
  std::vector<Id> ids;AuraFeatures::Units(g,1,[&](void* u){
-  if(Class(u)==Abomination&&!Alive(u)&&DeathNovas.size()<4096&&std::find(DeathNovas.begin(),DeathNovas.end(),Key(u))==DeathNovas.end()){DeathNovas.push_back(Key(u));Cast(u,u,NativePoisonNova,3);}
+  if(Class(u)==Abomination&&!Alive(u)){
+   const Id id=Key(u);
+   auto it=std::find_if(DeathNovas.begin(),DeathNovas.end(),[&](auto& d){return d.id==id;});
+   if(it==DeathNovas.end()&&DeathNovas.size()<4096){
+    DeathNovas.push_back({id});it=DeathNovas.end()-1;
+   }
+   // Retry only a completely failed launch during the death transition.
+   if(it!=DeathNovas.end()&&it->attempts<3){++it->attempts;if(Nova(u,NativePoisonNova))it->attempts=3;}
+  }
   if(Class(u)==Infernal&&!Alive(u)&&Corpses.size()<256){Id id=Key(u);if(std::none_of(Corpses.begin(),Corpses.end(),[&](auto& c){return c.id==id;}))Corpses.push_back({id,Last+InfernalDeathFrames});}
   if(Known(u)&&ids.size()<1024)ids.push_back(Key(u));
  });
  for(auto& c:Corpses)if(Last>=c.until){Remove(c.id);c.id=Invalid;}
  Corpses.erase(std::remove_if(Corpses.begin(),Corpses.end(),[](auto& c){return c.id==Invalid||!Find(c.id);}),Corpses.end());
  for(Id id:ids){void* u=Find(id);if(!Alive(u)||!GuardianCombat::Hostile(g,u))continue;
-  Actor* actor=nullptr;for(auto& a:Actors)if(a.id==id){actor=&a;break;}if(!actor)for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.next=Last+25;actor=&a;break;}if(!actor)continue;actor->seen=Last;
-  if(Class(u)==Ghoul)Ramp::SetUnit(u,68,75,0);
+  Actor* actor=nullptr;for(auto& a:Actors)if(a.id==id){actor=&a;break;}if(!actor)for(auto& a:Actors)if(a.id==Invalid||Last>a.seen+750){a={};a.id=id;a.next=Last+(BossEvent::enemy(g,u)?BossEvent::interval(25):25);actor=&a;break;}if(!actor)continue;actor->seen=Last;
+  if(Class(u)==Ghoul)Ramp::SetUnit(u,68,BossEvent::enemy(g,u)?BossEvent::faster(75):75,0);
   Passives(*actor,u);
   void* v=MonsterModifierSpells::Target(g,u);if(v&&Last>=actor->next)Act(*actor,u,v);
  }

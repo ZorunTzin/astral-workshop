@@ -1,6 +1,6 @@
 // Included inside Swarm. Time advances in simulation frames, never in the render callback.
 inline void clearActions(){
- h.marks.clear();h.spikes=h.salvos=0;
+ h.marks.clear();h.impacts.clear();h.spikes=h.salvos=0;
  h.novaUntil=h.absorb=h.infect=h.apoc=0;h.rest=h.exposed=0;
 }
 inline void chambers(int start,int count){
@@ -55,6 +55,10 @@ inline unsigned stormRefresh(const Shape& m,unsigned now){
  // The initial cloud is emitted by special(). Overlap later clouds by four frames.
  return now>m.start&&now<m.end&&(now-m.start)%10==0?std::min(14u,m.end-now):0;
 }
+inline void impact(Shape m,unsigned frames){
+ m.start=h.n;m.end=h.n+frames;
+ h.impacts.push_back(m);
+}
 inline void detonate(void* b,void* p){
  auto target=pos(p);
  std::vector<Shape> ready;
@@ -71,7 +75,11 @@ inline void detonate(void* b,void* p){
     auto tick=m;tick.from=stormPoint(m,h.n);
     ready.push_back(tick);
    }
-  }else if(h.n>=m.end&&m.kind!=Blast&&m.kind!=Absorb)ready.push_back(m);
+  }else if(h.n>=m.end&&m.kind!=Blast&&m.kind!=Absorb){
+   // Capture all eight lanes, even if an earlier spoke ends the fight.
+   impact(m,m.kind==Nova?31:m.kind==Spike?19:m.kind==Charge?18:15);
+   ready.push_back(m);
+  }
  }
  h.marks.erase(std::remove_if(h.marks.begin(),h.marks.end(),[](auto& m){return m.end<=h.n;}),h.marks.end());
  // Overlapping spokes form a single volley. A player at the hub cannot take eight hits.
@@ -80,11 +88,10 @@ inline void detonate(void* b,void* p){
   bool contact=m.hit(target);
   switch(m.kind){
    case Nova:
-    burst(m.from,m.radius);
     if(contact)strike(b,p,100,0,Domain::Burn,true);
     break;
    case Spike:
-    SC2Ground::Visual(b,FX::spines,m.from.x,m.from.y,12);burst(m.from,m.radius);
+    SC2Ground::Visual(b,FX::spines,m.from.x,m.from.y,12);
     if(contact){
      strike(b,p,65,620,Domain::Physical);
      if(MonsterRuntime::Living(p)){
@@ -94,7 +101,7 @@ inline void detonate(void* b,void* p){
     }break;
    case Charge:
     SC2Ground::DirectedVisual(b,FX::needle,m.from.x,m.from.y,m.to.x,m.to.y,8);
-    move(b,m.to);burst(m.to,5);
+    move(b,m.to);
     if(contact)strike(b,p,100,800,Domain::Physical);
     h.rest=h.n+50;break;
    case Barrage:
@@ -129,7 +136,7 @@ inline void consume(void* b,void* p){
   }
   dismiss(*i);i=h.army.erase(i);h.evo.gain(1);h.evo.heal(2);++h.stacks;h.rage=h.n+250;
  }
- if(h.n>=h.absorb){h.absorb=0;h.attack=h.n+35;burst(at,9);}
+ if(h.n>=h.absorb){h.absorb=0;h.attack=h.n+35;impact({Absorb,at,{},9},21);}
 }
 inline void apocalypse(void* b,void* p){
  if(!h.apoc){
@@ -146,6 +153,7 @@ inline void apocalypse(void* b,void* p){
   }
  }
  if(h.n<h.apoc){if(!inside(pos(b),center,2))move(b,center);return;}
+ impact({Apocalypse,center,{},104},38);
  h.apoc=0;h.exposed=h.rest=h.n+100;h.attack=h.rest+10;
  for(auto i=h.army.begin();i!=h.army.end();){
   auto* u=living(i->id,i->cls);
@@ -212,6 +220,7 @@ inline void infection(void* b,void* p){
  for(int i=0;i<3;++i)if(inside(q,offset(center,17,tau*i/3),4))clean=true;
  if(clean){h.infect=0;burst(q,4);return;}
  if(h.n<h.infect)return;
+ impact({Infection,q,{},3},25);
  h.infect=0;brood(p,q,10,true,false,true);h.sites.push_back({q,Tumor});
  strike(b,p,50,0,Domain::Burn);
 }

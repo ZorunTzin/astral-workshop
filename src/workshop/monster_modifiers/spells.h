@@ -1,6 +1,7 @@
 #pragma once
 #include "bindings.h"
 #include "native_base.h"
+#include "../mythicals/sc2_pets.h"
 // Phase-one native spell bridge; new modifier rolls are added separately.
 namespace MonsterModifierSpells {
 using LearnFn=void(__fastcall*)(void*,int,int,int);
@@ -55,7 +56,7 @@ inline void* Target(void* game,void* monster){
   if(candidate==monster||!AuraFeatures::Alive(candidate)||!Barbarian::SameAuraArea(monster,candidate))return;
   // Friendly/neutral NPCs are not a player's combat unit. Hostile monsters
   // target players and their actual pets/mercenaries, never one another.
-  if(type==1&&!Curses::Player(Curses::SkeletonOwner(game,candidate)))return;
+  if(type==1&&!SC2Items::EnemyCanTargetPet(game,candidate))return;
   const double dx=Assassin::Coordinate(candidate,false)-Assassin::Coordinate(monster,false);
   const double dy=Assassin::Coordinate(candidate,true)-Assassin::Coordinate(monster,true);
   const double d=dx*dx+dy*dy;if(d<distance){distance=d;best=candidate;}

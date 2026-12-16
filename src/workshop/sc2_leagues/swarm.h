@@ -212,7 +212,7 @@ inline void troops(void* p){
   auto at=pos(u);bool boost=h.creep(at);
   if(boost&&Ramp::OriginalList&&Curses::OriginalApply&&Ramp::Schedule&&Ramp::SetExpiry&&!Ramp::OriginalList(u,CreepState)){
    if(auto* list=Barbarian::Buff(h.game,u,Ascension,1,CreepState,15)){
-    Curses::Write(h.game,list,67,50);Curses::Write(h.game,list,68,30);Curses::Write(h.game,list,105,30);
+    Curses::Write(h.game,list,67,BossEvent::faster(50));Curses::Write(h.game,list,68,BossEvent::faster(30));Curses::Write(h.game,list,105,BossEvent::faster(30));
    }
   }
   if(boost&&h.last%25==0){
@@ -250,7 +250,7 @@ inline void populate(void* p,std::vector<Anchor>& sites){
   int count=site.cls==Pod?7:4;
   if(site.cls==Pod&&h.evo.mutations()>=2)count*=2;
   if(site.cls==Pod||site.waves<6){
-   brood(p,site.at,count);++site.waves;site.next=tick+125;
+   brood(p,site.at,count);++site.waves;site.next=site.cadence.next(tick,site.next,125);
   }
  }
 }

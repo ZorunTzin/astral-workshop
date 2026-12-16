@@ -8,6 +8,11 @@ static void* monsterPointer=nullptr;
 static void* expectedWeights=nullptr;static unsigned rollCalls=0,initCalls=0;
 static unsigned consumeCalls=0;static bool consumeSuccess=false;
 int main(){
+ constexpr int cap=0x7fffff00;
+ for(int divisor:{5,10,20}){
+  assert(MonsterRuntime::HealedLife(cap-256,cap,divisor)==cap);
+  assert(MonsterRuntime::HealedLife(1000,2000,divisor)==1000+2000/divisor);
+ }
  PreviousMonsterTests();
  using namespace MonsterRuntime;
  ::Frame(100);Reset(game);Effects.clear();Children.clear();Fields.clear();

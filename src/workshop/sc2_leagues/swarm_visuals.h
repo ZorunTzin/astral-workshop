@@ -17,6 +17,8 @@ inline void snapshot(Point viewer){
  if(h.arena&&!h.done&&!h.lethal){
   s.evo=h.evo.points;s.mutations=h.evo.mutations();s.adds=h.count(true);
   s.chambers=h.totalPods();s.infection=h.infect;s.consume=h.absorb;s.incubate=h.incubate;
+  h.impacts.erase(std::remove_if(h.impacts.begin(),h.impacts.end(),[](auto& q){return q.end<=h.n;}),h.impacts.end());
+  s.impacts=h.impacts;s.shelters=h.shelters;
   for(auto q:h.marks){
    if(q.kind==Storm)q.from=stormPoint(q,h.n);
    s.shapes.push_back(q);
@@ -38,47 +40,59 @@ inline void draw(const D2RL::PluginContext* ctx,const D2RL::Overlay::Frame* fram
  auto* api=Arena::OverlayApi;
  if(!frame||!api||!api->drawLine||frame->screenHeight<1)return;
  Scene snap;
- {std::lock_guard<std::mutex> lock(guard);if(display.shapes.empty()&&display.evo<0)return;snap=display;}
+ {std::lock_guard<std::mutex> lock(guard);if(display.shapes.empty()&&display.impacts.empty()&&display.evo<0)return;snap=display;}
  float H=frame->screenHeight,W=frame->screenWidth,u=H*16.f/600.f,pen=std::max(1.4f,H/550.f);
  using Color=O::Color;
  constexpr Color gold{1,.84f,.55f,1},lime{.64f,1,.29f,1},purple{.91f,.64f,1,1},red{1,.07f,.04f,1};
  auto line=[&](float x,float y,float a,float b,Color col,float width){
   O::LineRequest req{sizeof(req),0,frame->canvas,{x,y},{a,b},col,width,0};api->drawLine(ctx,&req);
  };
- if(snap.evo>=0&&api->drawText){
-  auto text=[&](float y,const char* msg,Color color){
-   for(int k:{1,0}){
-    O::TextRequest req{sizeof(req),0,frame->canvas,{W*.025f+k*pen,H*y+k*pen},k?Color{0,0,0,1}:color,H*.017f,0,msg,unsigned(std::strlen(msg)),0};
-    api->drawText(ctx,&req);
-   }
-  };
-  char buf[128];
-  std::snprintf(buf,sizeof buf,"Evolution  %d     Zerg  %d",snap.evo,snap.adds);text(.142f,buf,gold);
-  float l=W*.025f,b=H*.17f;
-  line(l,b,l+.23f*H,b,{.09f,.04f,.12f,.9f},pen*5);
-  if(snap.evo)line(l,b,l+.0023f*H*std::min(100,snap.evo),b,purple,pen*3);
-  const char* names[]={"Toxic Blood","Brood Mother","Regenerative Tissue"};
-  std::snprintf(buf,sizeof buf,"Mutations  %d",snap.mutations);text(.18f,buf,purple);
-  for(int i=0;i<snap.mutations;++i)text(.202f+.022f*i,names[i],lime);
-  auto remaining=[&](unsigned due){return due>snap.clock?(due-snap.clock+24)/25:0u;};
-  if(snap.incubate){std::snprintf(buf,sizeof buf,"Brood chambers  %d     %us",snap.chambers,remaining(snap.incubate));text(.278f,buf,gold);}
-  if(snap.infection){std::snprintf(buf,sizeof buf,"Infestation!  Enter a green pool  %us",remaining(snap.infection));text(.278f,buf,lime);}
-  if(snap.apocalypse){std::snprintf(buf,sizeof buf,"Apocalypse!  Reach shelter  %us",remaining(snap.apocalypse));text(snap.incubate?.303f:.278f,buf,lime);}
-  if(snap.consume){std::snprintf(buf,sizeof buf,"Consume  %us",remaining(snap.consume));text(.303f,buf,gold);}
- }
  static thread_local Domain::Camera view;view.follow(snap.viewer,frame->deltaTimeSeconds);
- for(auto& m:snap.shapes){
-  float dx=m.kind==Infection?0.f:m.from.x-view.x,dy=m.kind==Infection?0.f:m.from.y-view.y;
-  float x=W*.5f+(dx-dy)*u,y=H*.5f+(dx+dy)*u*.5f,r=m.radius*u*1.414214f;
+ using Domain::Art::V;
+ Domain::Art::Layer<decltype(line)> fx{line,W,H,pen};
+ const float scale=u*1.414214f;
+ auto screen=[&](Point q){
+  float dx=q.x-view.x,dy=q.y-view.y;
+  return V{W*.5f+(dx-dy)*u,H*.5f+(dx+dy)*u*.5f};
+ };
+ for(auto& m:snap.impacts){
+  float t=float(snap.clock-m.start)/(m.end-m.start);
+  V p=screen(m.from);
+  float r=m.radius*scale;
+  switch(m.kind){
+   case Spike:case Nova:fx.thorns(p,r,t,m.kind==Nova);break;
+   case Charge:fx.phase(p,screen(m.to),r,t);break;
+   case Barrage:fx.splinters(p,screen(m.to),r,t);break;
+   case Infection:fx.hatch(p,r,t);break;
+   case Absorb:fx.harvest(p,r,t);break;
+   case Apocalypse:{
+    V safe[]={screen(snap.shelters[0]),screen(snap.shelters[1]),screen(snap.shelters[2])};
+    fx.inferno(p,scale,t,safe);break;
+   }
+   default:break;
+  }
+ }
+ // Persistent fields first, fresh warnings above the effects, counters last.
+ bool crowded=snap.shapes.size()>12;
+ for(int pass=0;pass<2;++pass)for(auto& m:snap.shapes){
+  bool hazard=m.kind==Storm||m.kind==Blood||m.kind==Absorb;
+  if(hazard!=(pass==0))continue;
+  V p=m.kind==Infection?V{W*.5f,H*.5f}:screen(m.from);
+  float x=p.x,y=p.y,r=m.radius*scale;
+  unsigned seed=unsigned(m.from.x)*199u+unsigned(m.from.y);
   float t=m.end>m.start?std::clamp(float(snap.clock-m.start)/(m.end-m.start),0.f,1.f):0.f;
-  if(m.kind==Charge||m.kind==Barrage||m.kind==Absorb){
+  if(m.kind==Absorb){
+   V q=screen(m.to);
+   line(x,y,q.x,q.y,{1,.57f,.04f,.46f},pen);
+   fx.biomass(p,q,scale,t,seed,crowded);continue;
+  }
+  if(m.kind==Charge||m.kind==Barrage){
    int a=m.to.x-m.from.x,b=m.to.y-m.from.y;
    float vx=(a-b)*u,vy=(a+b)*u,len=std::max(1.f,float(std::hypot(vx,vy)));
    // In unprojected coordinates a line attack is a capsule, including its end caps.
    float tx=vx/len,ty=vy/len;
    if(vx==0&&vy==0)tx=1;
    float nx=-ty*r,ny=tx*r*.5f;
-   if(m.kind==Absorb){line(x,y,x+vx,y+vy*.5f,{1,.57f,.04f,.64f},pen);continue;}
    for(int i=-5;i<=5;++i){
     float cap=r*std::sqrt(std::max(0.f,1.f-i*i/25.f));
     float px=x+nx*i/5-cap*tx,py=y+ny*i/5-cap*ty*.5f;
@@ -139,7 +153,9 @@ inline void draw(const D2RL::PluginContext* ctx,const D2RL::Overlay::Frame* fram
    }
    case SafeZone:
     disc(r,{.06f,.71f,.34f,m.kind==SafeZone?.86f:.22f});ring(r,lime,0);ring(r*(.8f+.1f*std::sin(spin)),lime,0);break;
-   case Blood:disc(r,{1,.24f,.03f,.42f});ring(r,{1,.55f,.1f,.96f},0);break;
+   case Blood:
+    disc(r,{.36f,.005f,.06f,.54f});ring(r,{1,.33f,.21f,.96f},0);
+    fx.bubbles(p,r,snap.clock-m.start,seed,crowded);break;
    case Infection:
     ring(r,{1,.62f,.03f,1},0);
     for(int k=0;k<12;++k){
@@ -148,13 +164,31 @@ inline void draw(const D2RL::PluginContext* ctx,const D2RL::Overlay::Frame* fram
     }break;
    case Storm:
     disc(r,{.49f,.07f,.8f,.3f});ring(r,purple,0);
-    for(int k=0;k<3;++k)for(int j=1;j<=14;++j){
-     auto point=[&](int i){float a=spin+k*2.0944f+i*.21f;return std::pair<float,float>{x+r*i/15*std::cos(a),y+r*i/30*std::sin(a)};};
-     auto a=point(j-1),b=point(j);line(a.first,a.second,b.first,b.second,purple,pen*1.5f);
-    }break;
+    fx.cell(p,r,snap.clock-m.start,unsigned(m.to.x)*193u+unsigned(m.to.y));break;
    case Blast:ring(r*t,{1,.87f,.52f,1-t},0);break;
    default:break;
   }
+ }
+ if(snap.evo>=0&&api->drawText){
+  auto text=[&](float y,const char* msg,Color color){
+   for(int k:{1,0}){
+    O::TextRequest req{sizeof(req),0,frame->canvas,{W*.025f+k*pen,H*y+k*pen},k?Color{0,0,0,1}:color,H*.017f,0,msg,unsigned(std::strlen(msg)),0};
+    api->drawText(ctx,&req);
+   }
+  };
+  char buf[128];
+  std::snprintf(buf,sizeof buf,"Evolution  %d     Zerg  %d",snap.evo,snap.adds);text(.142f,buf,gold);
+  float l=W*.025f,b=H*.17f;
+  line(l,b,l+.23f*H,b,{.09f,.04f,.12f,.9f},pen*5);
+  if(snap.evo)line(l,b,l+.0023f*H*std::min(100,snap.evo),b,purple,pen*3);
+  const char* names[]={"Toxic Blood","Brood Mother","Regenerative Tissue"};
+  std::snprintf(buf,sizeof buf,"Mutations  %d",snap.mutations);text(.18f,buf,purple);
+  for(int i=0;i<snap.mutations;++i)text(.202f+.022f*i,names[i],lime);
+  auto remaining=[&](unsigned due){return due>snap.clock?(due-snap.clock+24)/25:0u;};
+  if(snap.incubate){std::snprintf(buf,sizeof buf,"Brood chambers  %d     %us",snap.chambers,remaining(snap.incubate));text(.278f,buf,gold);}
+  if(snap.infection){std::snprintf(buf,sizeof buf,"Infestation!  Enter a green pool  %us",remaining(snap.infection));text(.278f,buf,lime);}
+  if(snap.apocalypse){std::snprintf(buf,sizeof buf,"Apocalypse!  Reach shelter  %us",remaining(snap.apocalypse));text(snap.incubate?.303f:.278f,buf,lime);}
+  if(snap.consume){std::snprintf(buf,sizeof buf,"Consume  %us",remaining(snap.consume));text(.303f,buf,gold);}
  }
 }
 }

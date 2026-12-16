@@ -47,10 +47,10 @@
         "path": "data/hd/missiles/workshop_wc3_locust.json"
       },
       {
-        "path": "data/hd/missiles/bone_spear.json"
+        "path": "data/hd/missiles/sc2_spines.json"
       },
       {
-        "path": "data/hd/missiles/sc2_spines.json"
+        "path": "data/hd/missiles/workshop_wc3_native_poison_ring.json"
       }
     ],
     "variantdata": [],
@@ -163,22 +163,7 @@
             {
               "type": "UnitDefinitionListEntry",
               "name": "native_0",
-              "filename": "data/hd/missiles/bone_spirit.json"
-            },
-            {
-              "type": "UnitDefinitionListEntry",
-              "name": "native_1",
-              "filename": "data/hd/missiles/frost_nova.json"
-            },
-            {
-              "type": "UnitDefinitionListEntry",
-              "name": "native_2",
-              "filename": "data/hd/missiles/poison_nova.json"
-            },
-            {
-              "type": "UnitDefinitionListEntry",
-              "name": "native_3",
-              "filename": "data/hd/missiles/sc2_spines.json"
+              "filename": "data/hd/missiles/workshop_wc3_native_poison_ring.json"
             }
           ],
           "overlays": [],

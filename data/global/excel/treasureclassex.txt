@@ -2110,3 +2110,12 @@ Ws Mythical Test Original TC Desecrated			1					0	Corpsefire Splash Charm	1					
 Ws Mythical Test Original TC(N) Desecrated			1					0	Act 1 (N) Super A	1																												0
 Ws Regent Reward			-6			800		0	WsVoidJewel	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
 Ws Hive Reward			-6			800		0	WsHiveHeart	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
+Ws Council Knight			-6			800		0	Wcd	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
+Ws Council Crypt			-6			800		0	Wca	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
+Ws Council Lich			-6			800		0	Wcl	1	Ws Goblin Crafting Materials	2	Runes 17	1	Act 5 (H) Equip C	2																						0
+Ws Council Charm			-1					0	WsCouncilScourge	1																												0
+Ws Throne Runes			1			800		0	r27	16	r28	15	r29	12	r30	10	r31	8	r32	5	r33	3																0
+Ws Throne Orbs			1			800		0	ws_sc2_protoss_2	1	ws_sc2_zerg_2	1	Ws League 0 0 (H) Tiers	1	Ws League 0 1 (H) Tiers	1	Ws League 1 0 (H) Tiers	1	Ws League 1 1 (H) Tiers	1	Ws League 2 0 (H) Tiers	1	Ws League 2 1 (H) Tiers	1														0
+Ws Throne Blade			1			800		0	WsThroneBlade	1	Act 5 (H) Equip C	2																										0
+Ws Throne Mythical			1			800		0	Ws Mythical Pool	1	Ws Goblin Crafting Materials	3																										0
+Ws Throne Reward			-6			800		0	Wfs	1	Ws Throne Blade	1	Ws Throne Mythical	1	Ws Throne Runes	1	Ws Throne Orbs	1	Ws Goblin Crafting Materials	1																		0

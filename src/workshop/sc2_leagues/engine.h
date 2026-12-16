@@ -15,11 +15,17 @@ inline bool Outdoor(int area){switch(area){case 2:case 3:case 4:case 5:case 6:ca
 inline unsigned Random(unsigned& seed){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed;}
 inline unsigned Roll(unsigned& seed){unsigned mask=0;for(int i=0;i<2;++i)if(Random(seed)%100<12)mask|=1u<<i;return mask;}
 inline int MythicalChance(int kind,int lootPercent){return (kind==2||kind==3)?int(std::min<int64_t>(10000,int64_t(kind==2?500:100)*std::max(0,lootPercent)/100)):0;}
-inline bool MythicalWin(int kind,int lootPercent,unsigned roll){return roll%10000<unsigned(MythicalChance(kind,lootPercent));}
+// The separate Trial-only Mythical roll is halved after the old 100% cap.
+inline bool MythicalWin(int kind,int lootPercent,unsigned roll){return roll%20000<unsigned(MythicalChance(kind,lootPercent));}
 inline int RewardTotal(int level){return 8+std::clamp(level,1,120)/10;}
 inline int RewardShare(int total,int count,int index){return total/count+(index<total%count?1:0);}
 inline int RewardTier(int level){return level<36?0:level<66?1:2;}
-struct Building {unsigned id=0;int cls=0,kind=0;Point at;bool dead=false,paid=false;unsigned diedAt=0;std::vector<int> roster;unsigned cursor=0;};
+constexpr int PhotonCannon=1851,CannonKind=4;
+inline bool Structure(int cls){
+ // Pylon, Warpgate, Nexus, Nydus, Photon Cannon, Creep Tumor, Brood Chamber.
+ return (cls>=1803&&cls<=1806)||cls==PhotonCannon||cls==1856||cls==1857;
+}
+struct Building {unsigned id=0;int cls=0,kind=0;Point at;bool dead=false,paid=false;unsigned diedAt=0;std::vector<int> roster;unsigned cursor=0;unsigned next=0,impact=0;int tx=0,ty=0,shotDamage=0;};
 inline bool Protected(const std::vector<Building>& bs,unsigned index){
  if(index>=bs.size()||bs[index].dead)return false;
  auto& b=bs[index];if(b.kind==0||b.kind==3)return false;

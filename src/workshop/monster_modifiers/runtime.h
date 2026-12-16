@@ -2,6 +2,7 @@
 #include "engine.h"
 #include "effects_bindings.h"
 #include "caption.h"
+#include "../mythicals/sc2_pets.h"
 namespace MonsterRuntime {
 using namespace MonsterModifiers;
 using NativeInit=void(__fastcall*)(void*,int,int);
@@ -17,7 +18,7 @@ inline RollFn OriginalRoll=nullptr;inline SpawnFn Spawn=nullptr;inline NativeIni
 inline NativeEvent OriginalFireMode=nullptr,OriginalFireExplosion=nullptr,OriginalMulti=nullptr;
 inline NativePair OriginalStart=nullptr,OriginalSuccess=nullptr,OriginalHurt=nullptr,OriginalMode=nullptr;
 inline NativeMissile OriginalMissile=nullptr;inline DropFn OriginalDrop=nullptr;inline NativeEvent* Callbacks=nullptr;
-inline int(*AdditionalLootRolls)(void*,void*)=nullptr;
+inline int(*AdjustLootRolls)(void*,void*,int)=nullptr;
 inline bool(*CustomLoot)(void*,void*,void*,unsigned short,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t,std::uintptr_t)=nullptr;
 inline int(*GoldLootScale)(void*,void*)=nullptr;
 inline Engine Effects;inline void* Game=nullptr;inline unsigned LastFrame=0,NextScan=0,NextRegen=0,Depth=0,DropDepth=0,WideVolley=0;
@@ -33,8 +34,12 @@ inline Mask MaskOf(void* u){auto* a=Effects.find(Key(u));return a?a->mask:Native
 inline bool ExtraHas(void* u,unsigned char native){auto* a=Effects.find(Key(u));if(!a)return false;for(unsigned n=0;n<NativeIds.size();++n)if(NativeIds[n]==native)return (a->mask&(Mask(1)<<n))!=0;return false;}
 inline bool Near(void* a,void* b,double radius){if(!a||!b||!Barbarian::SameAuraArea(a,b))return false;double x=Assassin::Coordinate(a,false)-Assassin::Coordinate(b,false),y=Assassin::Coordinate(a,true)-Assassin::Coordinate(b,true);return x*x+y*y<=radius*radius;}
 // HP can remain positive after the engine switches a monster to a corpse mode.
+// Large Trial structures can already have near INT_MAX fixed-point life.
+inline int HealedLife(int hp,int maximum,int divisor){
+ return int(std::min<int64_t>(maximum,int64_t(hp)+maximum/divisor));
+}
 inline bool Living(void* u){if(!AuraFeatures::Alive(u))return false;unsigned mode=static_cast<unsigned*>(u)[3];return Curses::Monster(u)?mode!=0&&mode!=12:mode!=0&&mode!=17;}
-inline bool Opponent(void* u){return Living(u)&&(Curses::Player(u)||(Curses::Monster(u)&&Curses::Player(Curses::SkeletonOwner(Game,u))));}
+inline bool Opponent(void* u){return Living(u)&&(Curses::Player(u)||SC2Items::EnemyCanTargetPet(Game,u));}
 inline void Visual(void* owner,int missile,int x,int y,unsigned frames){
  if(!owner)return;Pulse::Params p{};p.flags=0x8021;p.owner=owner;p.origin=owner;p.missile=missile;p.level=1;p.x=x;p.y=y;p.targetX=x+1;p.targetY=y;p.range=frames;
  if(void* m=Pulse::OnCreate(Game,&p))if(Amazon::PublishMissiles){void* list[]={m};Amazon::PublishMissiles(owner,list,1,nullptr,nullptr,0);}
@@ -144,7 +149,7 @@ struct World:Host {
   else if(e.action==Action::TeleportStrike){
    void* victim=nullptr;double best=900;AuraFeatures::Units(Game,0,[&](void* u){if(!Opponent(u)||!Barbarian::SameAuraArea(owner,u))return;double dx=Assassin::Coordinate(u,false)-e.x,dy=Assassin::Coordinate(u,true)-e.y,d=dx*dx+dy*dy;if(d<best){best=d;victim=u;}});
    if(victim){Amazon::Relocate(Game,owner,nullptr,Assassin::Coordinate(victim,false),Assassin::Coordinate(victim,true),0,0);Assassin::SetTarget(owner,victim);
-    if(Near(owner,victim,4)){alignas(8) unsigned char info[0x80]{};Barbarian::ModeInfo(owner,4,info);std::memcpy(info+0x10,&victim,8);int vx=Assassin::Coordinate(victim,false),vy=Assassin::Coordinate(victim,true);std::memcpy(info+0x18,&vx,4);std::memcpy(info+0x1c,&vy,4);Barbarian::ModeChange(Game,info,0);int hp=Ramp::GetUnit(owner,6,0),maximum=Ramp::GetUnit(owner,7,0);Ramp::SetUnit(owner,6,std::min(maximum,hp+maximum/20),0);}
+    if(Near(owner,victim,4)){alignas(8) unsigned char info[0x80]{};Barbarian::ModeInfo(owner,4,info);std::memcpy(info+0x10,&victim,8);int vx=Assassin::Coordinate(victim,false),vy=Assassin::Coordinate(victim,true);std::memcpy(info+0x18,&vx,4);std::memcpy(info+0x1c,&vy,4);Barbarian::ModeChange(Game,info,0);int hp=Ramp::GetUnit(owner,6,0),maximum=Ramp::GetUnit(owner,7,0);Ramp::SetUnit(owner,6,HealedLife(hp,maximum,20),0);}
    }
   }else if(e.action>=Action::SpectralFire&&e.action<=Action::SpectralPoison){Visual(owner,Explosion,e.x,e.y,8);Area(e.owner,e.x,e.y,e.damage,1+int(e.action)-int(Action::SpectralFire),4.5);}
   else if(e.action==Action::MirrorImage||e.action==Action::PackMember||e.action==Action::Totem)SpawnChild(e);
@@ -200,8 +205,21 @@ inline std::uintptr_t __fastcall Drop(void* game,void* unit,void* killer,unsigne
  Reset(game);const int goldScale=!DropDepth&&killer&&(Curses::Player(killer)||Curses::Monster(killer))&&GoldLootScale?GoldLootScale(game,unit):1;
  const int oldGold=goldScale>1?Ramp::GetUnit(killer,79,0):0;
  if(goldScale>1)Ramp::SetUnit(killer,79,int(std::min<std::int64_t>(10000000,(std::int64_t{100}+std::max(0,oldGold))*goldScale-100)),0);
- const int rolls=DropDepth||a8||a9||!Curses::Monster(unit)?1:LootRolls(MaskOf(unit))+(AdditionalLootRolls?AdditionalLootRolls(game,unit):0);++DropDepth;
- auto result=OriginalDrop(game,unit,killer,tc,a5,a6,a7,a8,a9,a10);for(int n=1;n<rolls;++n)OriginalDrop(game,unit,killer,tc,a5,a6,a7,a8,a9,a10);--DropDepth;if(goldScale>1)Ramp::SetUnit(killer,79,oldGold,0);return result;
+ int rolls=1;
+ // Recursive TC calls and native output buffers must be serviced exactly once.
+ if(!DropDepth&&!a8&&!a9&&Curses::Monster(unit)){
+  rolls=LootRolls(MaskOf(unit));
+  if(AdjustLootRolls)rolls=AdjustLootRolls(game,unit,rolls);
+ }
+ std::uintptr_t result=0;
+ ++DropDepth;
+ for(int n=0;n<rolls;++n){
+  auto dropped=OriginalDrop(game,unit,killer,tc,a5,a6,a7,a8,a9,a10);
+  if(!n)result=dropped;
+ }
+ --DropDepth;
+ if(goldScale>1)Ramp::SetUnit(killer,79,oldGold,0);
+ return result;
 }
 inline void Damage(void* game,void* attacker,void* defender,void* packet){
  if(!game||!packet)return;Reset(game);
@@ -255,7 +273,7 @@ inline void Frame(void* game){
  Fields.erase(std::remove_if(Fields.begin(),Fields.end(),[&](const Field& f){return now>=f.end;}),Fields.end());
  for(auto& child:Children){void* unit=Find(child.id);if(!unit){child.id=Invalid;continue;}if(now>=child.until||(child.kind==Action::RuneStone&&!Living(Find(child.owner)))){if(void* room=SoulHarvest::Room(unit))Barbarian::RoomDelete(room,1,Number(child.id));Barbarian::DeleteUnit(game,unit);child.id=Invalid;}}
  Children.erase(std::remove_if(Children.begin(),Children.end(),[](const Child& c){return c.id==Invalid;}),Children.end());
- if(now>=NextRegen){NextRegen=now+25;AuraFeatures::Units(game,1,[&](void* u){if(Protected(u)){int maximum=Ramp::GetUnit(u,7,0);Ramp::SetUnit(u,6,std::min(maximum,Ramp::GetUnit(u,6,0)+maximum/10),0);}});}
+ if(now>=NextRegen){NextRegen=now+25;AuraFeatures::Units(game,1,[&](void* u){if(Protected(u)){int maximum=Ramp::GetUnit(u,7,0);Ramp::SetUnit(u,6,HealedLife(Ramp::GetUnit(u,6,0),maximum,10),0);}});}
 }
 #include "runtime_native.inc"
 }

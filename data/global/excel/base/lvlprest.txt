@@ -1112,5 +1112,6 @@ Workshop Infernal Trial	1108	169	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-inf
 Workshop Frozen Trial	1109	170	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/astral-frozen.ds1	0	0	0	0	0	1
 Protoss Stronghold	1110	171	0	0	0	0	1	1	304	60	0	1	0	0	1	Workshop/siege-base.ds1	0	0	0	0	0	1
 The Infested Expanse	1111	172	0	0	0	0	1	1	304	60	0	1	0	0	1	Workshop/swarm.ds1	0	0	0	0	0	1
-Workshop Sanctum Reserve	1112	173	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/siege-sanctum.ds1	0	0	0	0	0	1
-Workshop Sanctum Reserve	1113	174	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/siege-sanctum.ds1	0	0	0	0	0	1
+The Frozen Approach	1112	173	0	0	0	0	1	1	304	60	0	1	0	0	1	Workshop/council.ds1	0	0	0	0	0	1
+The Frozen Throne	1113	174	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/throne.ds1	0	0	0	0	0	1
+Workshop Sanctum Reserve	1114	175	0	0	0	0	1	1	32	32	0	1	0	0	1	Workshop/siege-sanctum.ds1	0	0	0	0	0	1

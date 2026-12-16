@@ -48,7 +48,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  for(auto& s:Siege::slots){
   assert(s.spawned);
   int factor=s.cls==Siege::Nexus?84:s.cls==Siege::Gate?50:s.building()?32:2;
-  assert(GetUnit(AFind(game,1,s.id),13,0)==League::LevelCurve[game[0x104]][120][2]*factor);
+  assert(GetUnit(AFind(game,1,s.id),13,0)==League::LevelCurve[game[0x104]][120][2]*factor/2);
  }
  blockSpawn=true;
  step(Siege::X+585,10150);
@@ -88,10 +88,22 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  Unit tower{};tower.x=shot.x;tower.y=shot.y;tower.type=1;tower.cls=Siege::Cannon;
  Siege::Shoot(shot,&tower,&player,player.x,player.y,100);
  Siege::Shoot(shot,&tower,&player,player.x,player.y,105);
- assert(aimed==1&&shot.impact==115&&shot.next==140);
+ assert(aimed==1&&shot.impact==115&&shot.next==127);
  tower.x=player.x-103;tower.y=player.y;shot.impact=0;
  Siege::Shoot(shot,&tower,&player,player.x,player.y,150);assert(aimed==1);
  tower.x++;Siege::Shoot(shot,&tower,&player,player.x,player.y,155);assert(aimed==2&&shot.impact==200);
+ SC2League::Building cannon{};tower.x=player.x-10;tower.y=player.y;
+ SC2League::ShootCannon(cannon,&tower,&player,player.x,player.y,200,75);
+ assert(aimed==3&&cannon.impact==215&&cannon.next==240&&cannon.tx==player.x&&cannon.ty==player.y);
+ tower.x=player.x-102;
+ Siege::Shoot(shot,&tower,&player,player.x,player.y,185);
+ assert(aimed==4&&shot.impact==200&&shot.extra.impact==230&&shot.next==208);
+ // 1,600 frames, polled at 5-frame intervals. Keep both long flights distinct.
+ Siege::Slot repeat{tower.x,tower.y,Siege::Cannon,100};
+ for(unsigned tick=300;tick<1900;tick+=5)
+  Siege::Shoot(repeat,&tower,&player,player.x,player.y,tick);
+ assert(aimed==64);
+ assert(Domain::stoneLife==1000000*256);
  // The domain never calls the old level portal.
  Amazon::Relocate=[](void*,void* u,void*,int x,int y,int,int){auto* v=static_cast<Unit*>(u);v->x=x;v->y=y;};
  GuardianCombat::ToggleState=[](void*,int,int){};

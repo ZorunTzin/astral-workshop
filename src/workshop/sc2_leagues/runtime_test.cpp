@@ -9,11 +9,14 @@ int main(){ExistingAuraTests();using namespace SC2League;::Frame(100);Reset(game
  Curses::Evaluate=[](unsigned char,void*,int,int skill,int){assert(skill==League::TerrorZoneHelper);return 1;};
  Event terror;terror.level=1;Unit tz;tz.type=1;
  for(int diff=0;diff<3;++diff){game[0x104]=diff;
-  for(int cls:{Units[0],Units[11],Buildings[2],Buildings[3]}){tz.cls=cls;tz.stats[12]=90;
+  for(int cls:{Units[0],Units[11],Buildings[0],Buildings[1],Buildings[2],Buildings[3],PhotonCannon,1855,1856,1857}){tz.cls=cls;tz.stats[12]=90;
    Balance(&tz,terror,100,100);assert(tz.stats[12]==90);
-   assert(tz.stats[7]==League::LevelCurve[diff][90][0]*256&&tz.stats[21]==League::LevelCurve[diff][90][1]);
+   int factor=cls==Units[0]||cls==Units[11]||cls==1855?1:3;
+   assert(tz.stats[7]==League::LevelCurve[diff][90][0]*256*factor&&tz.stats[6]==tz.stats[7]&&tz.stats[21]==League::LevelCurve[diff][90][1]);
   }
  }
+ terror.trial=true;terror.level=511;tz.cls=Buildings[2];
+ Balance(&tz,terror,4200,0);assert(tz.stats[7]==0x7fffff00&&tz.stats[6]==tz.stats[7]);
  game[0x104]=0;terror.trial=true;terror.level=40;tz.stats[12]=90;
  Balance(&tz,terror,100,100);assert(tz.stats[12]==40);
  Curses::Evaluate=oldEval;terror.trial=false;tz.stats[12]=90;
@@ -55,10 +58,18 @@ int main(){ExistingAuraTests();using namespace SC2League;::Frame(100);Reset(game
  Events[0].trial=true;assert(TrialBusy());Events[0].done=true;assert(!TrialBusy());
  // Extra Mythical roll is Trial-only, once per eligible building, and uses its own pool.
  ::Frame(100);Event trial;trial.trial=true;trial.start=100;trial.level=80;trial.buildings.resize(1);nexus.cls=Buildings[2];nexus.id=901;trial.buildings[0].id=901;trial.buildings[0].cls=nexus.cls;trial.buildings[0].kind=2;Events={trial};Seed=0;drops=0;
- assert(Loot(game,&nexus,&player,1000,0,0,0,0,0,0));assert(drops==17&&lastTC==MythicalTreasure);
- Loot(game,&nexus,&player,1000,0,0,0,0,0,0);assert(drops==17);
+ assert(Loot(game,&nexus,&player,1000,0,0,0,0,0,0));assert(drops==9&&lastTC==MythicalTreasure);
+ Loot(game,&nexus,&player,1000,0,0,0,0,0,0);assert(drops==9);
  Events={trial};Events[0].trial=false;drops=0;Seed=0;Loot(game,&nexus,&player,1000,0,0,0,0,0,0);assert(drops==16&&lastTC==1002);
  Events={trial};drops=0;Seed=0;::Frame(1600);Loot(game,&nexus,&player,1000,0,0,0,0,0,0);assert(drops==0);
+ // Five Nydus channels split the level 120 pool first: four rolls become two each.
+ ::Frame(100);drops=0;Event z;z.trial=true;z.race=1;z.level=120;z.start=100;z.buildings.resize(5);Events={z};
+ for(int i=0;i<5;++i){
+  auto& b=Events[0].buildings[i];nexus.id=b.id=300+i;nexus.cls=b.cls=Buildings[3];b.kind=3;
+  Seed=1;assert(!MythicalWin(3,Arena::Current.lootRollPercent(),270369));
+  Loot(game,&nexus,&player,1200,0,0,0,0,0,0);
+ }
+ assert(drops==10&&lastTC==1202);
  puts("PASS Trial-only building Mythical bonus, single payout, separate guaranteed pool, no timeout loot.");
  puts("PASS SC2 native loot adapter: immunity, one payout, deadline boundary, 4/5 reward equality, loot-free clones and ability aliases");
 }

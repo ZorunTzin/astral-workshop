@@ -381,9 +381,15 @@ inline void __cdecl Draw(const PluginContext* c,const Overlay::Frame* f,void*) n
   }
  }catch(...){}
 }
-inline int NativeLootBonus(void* game,void* unit){
- if(!Enabled||game!=Game||(Current.phase!=Phase::Fighting&&Current.phase!=Phase::Countdown)||!unit||!ArenaLevel(unit)||std::find(Enemies.begin(),Enemies.end(),Barbarian::Id(unit))==Enemies.end())return 0;
- ObserveDeath(game,unit);return Current.extraLootRolls();
+inline int NativeLootRolls(void* game,void* unit,int rolls){
+ if(!Enabled||game!=Game||!Curses::Monster(unit)||!ArenaLevel(unit))return rolls;
+ if((Current.phase==Phase::Fighting||Current.phase==Phase::Countdown)&&
+    std::find(Enemies.begin(),Enemies.end(),Barbarian::Id(unit))!=Enemies.end()){
+  ObserveDeath(game,unit);
+  rolls+=Current.extraLootRolls();
+ }
+ // Includes unregistered adds and goblin children without giving them a wave bonus.
+ return Current.halfLoot(rolls);
 }
 inline bool Install(const PluginContext* c){
  MonsterRuntime::ChildSpawned=ChildBonuses;
@@ -399,7 +405,7 @@ inline bool Install(const PluginContext* c){
  if(c->QueryService(&lifecycle)!=ServiceQueryResult::Success||!HasLifecycleServiceField(lifecycle,LifecycleServiceSize)||!lifecycle->registerMonsterDeathListener)return false;
  Lifecycle::MonsterDeathListener deaths{Lifecycle::MonsterDeathListenerSize,0,&OnDeath,nullptr};Lifecycle::ListenerHandle deathHandle=0;
  if(lifecycle->registerMonsterDeathListener(c,&deaths,&deathHandle)!=Lifecycle::Result::Success)return false;
- MonsterRuntime::AdditionalLootRolls=NativeLootBonus;Enabled=true;c->LogInfo("Astral Trials 0.20.0: five arenas, six modifiers/five tiers, authoritative waves and native monster loot enabled");return true;
+ MonsterRuntime::AdjustLootRolls=NativeLootRolls;Enabled=true;c->LogInfo("Astral Trials 0.20.0: five arenas, six modifiers/five tiers, authoritative waves and native monster loot enabled");return true;
 }
 }
 
