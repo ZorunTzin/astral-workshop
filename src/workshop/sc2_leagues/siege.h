@@ -67,9 +67,11 @@ inline bool Loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
   for(auto& slot:slots)if(slot.spawned&&slot.cls==Nexus&&slot.id==Barbarian::Id(u)){
    if(!slot.paid&&MonsterRuntime::OriginalDrop){
     slot.paid=true;
-    for(int i=0;i<SC2League::RewardTotal(120);++i)
+    // Only the Stronghold approach. Keep the league tier and reward table.
+    const int rolls=SC2League::RewardTotal(120)/2;
+    for(int i=0;i<rolls;++i)
      MonsterRuntime::OriginalDrop(g,u,killer,static_cast<unsigned short>(tc+SC2League::RewardTier(120)),a,b,c,d,e,h);
-    if(Ramp::Log)Ramp::Log("Domain: Nexus Protoss rewards tier 2");
+    if(Ramp::Log)Ramp::Log("Domain: Nexus Protoss rewards tier 2 (half rolls)");
    }
    return true;
   }

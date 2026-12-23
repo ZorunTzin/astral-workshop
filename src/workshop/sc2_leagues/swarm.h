@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include "swarm_rules.h"
 #include "swarm_visuals.h"
+#include "evolution_loot.h"
 namespace Swarm {
 inline bool unit(void* u,int cls){return SC2League::Same(u,cls);}
 inline void* find(unsigned id,int cls){
@@ -17,8 +18,14 @@ inline bool protectedUltra(void* u){
  for(auto& a:h.army)if(a.permanent&&a.id==Barbarian::Id(u))return true;
  return false;
 }
+inline void syncLife(void* b){
+ int mx=h.evo.maximum();
+ if(h.opening())h.evo.life=mx;
+ Domain::syncLife(b,mx,h.evo.life);
+}
 inline bool block(void* g,void* u,void* pkt){
  if(h.game!=g||(!protectedUltra(u)&&!(unit(u,Queen)&&(h.shield()||h.paused||!h.arena||h.boss!=Barbarian::Id(u)))))return false;
+ if(h.opening()&&unit(u,Queen)&&h.boss==Barbarian::Id(u)&&!h.lethal)syncLife(u);
  if(pkt){AuraFeatures::ScaleResolvedDamage(pkt,0,1);Domain::clearFatal(pkt);}
  return true;
 }
@@ -103,6 +110,10 @@ inline void buffTick(unsigned now){
   i=broodUntil.erase(i);
  }
 }
+inline bool canFinishQueen(){
+ // Match the lethal-hit gate in Hive::damage, including the first Apocalypse.
+ return h.entered&&h.arena&&!h.paused&&!h.shield()&&h.phase==3&&h.apocUsed&&!h.apoc;
+}
 inline void death(void* g,unsigned id,int cls){
  if(g!=h.game||!h.entered)return;
  for(auto& a:h.army)if(a.id==id&&a.cls==cls)a.id=0;
@@ -111,13 +122,22 @@ inline void death(void* g,unsigned id,int cls){
   if(a.cls==Tumor)h.evo.gain(-10);
   if(a.cls==Pod)h.evo.gain(-15);
  }
- if(cls==Queen&&id==h.boss)h.lethal=true;
+ if(cls==Queen&&id&&id==h.boss&&!h.lethal){
+  if(!canFinishQueen()){h.boss=0;return;}
+  h.evo.life=0;h.lethal=true;
+ }
 }
 inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uintptr_t b,uintptr_t c,uintptr_t d,uintptr_t e,uintptr_t f){
  if(!u||g!=h.game)return false;
  if(unit(u,Queen)){
-  if(h.boss==Barbarian::Id(u)&&h.lethal&&!h.paid&&MonsterRuntime::OriginalDrop){
+  if(h.boss&&h.boss==Barbarian::Id(u)&&!h.paid&&MonsterRuntime::OriginalDrop){
+   // Native damage can bypass limit(). MonsterDeath runs after this drop.
+   if(!h.lethal){
+    if(!canFinishQueen()||MonsterRuntime::Living(u))return true;
+    h.evo.life=0;h.lethal=true;
+   }
    h.paid=true;MonsterRuntime::OriginalDrop(g,u,killer,tc,a,b,c,d,e,f);
+   EvolutionLoot::Drop(EvolutionLoot::Kerrigan,g,u,killer,tc,a,b,c,d,e,f);
    if(Ramp::Log)Ramp::Log("Swarm native Hive reward invoked");
   }
   return true;
@@ -166,7 +186,7 @@ inline void* spawn(void* player,Point at,int cls,bool defender=false){
  Ramp::SetUnit(u,12,120,0);
  if(!defender&&cls!=Queen)Ramp::SetUnit(u,13,0,0);
  if(!troop)Ramp::SetUnit(u,74,0,0);
- if(cls==Queen){Ramp::SetUnit(u,7,h.evo.maximum(),0);Ramp::SetUnit(u,6,h.evo.life,0);}
+ if(cls==Queen)syncLife(u);
  if(troop&&Assassin::SetTarget&&inside(pos(player),at,40))Assassin::SetTarget(u,player);
  return u;
 }

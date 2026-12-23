@@ -1,7 +1,7 @@
 """Validate Druid generation, original ID safety, native artwork and UI bindings."""
 import csv,json,sys
 from pathlib import Path
-root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]
+root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[2]
 def read(p):return list(csv.DictReader(p.open(encoding='utf-8-sig'),delimiter='\t'))
 for folder in ('data/global/excel','data/global/excel/base'):
  p=root/folder;skills={int(r['*Id']):r for r in read(p/'skills.txt') if r['*Id'].isdigit()};ds={r['skilldesc']:r for r in read(p/'skilldesc.txt')};mon={r['Id']:r for r in read(p/'monstats.txt')};miss={r['Missile']:r for r in read(p/'missiles.txt')};states={r['state']:r for r in read(p/'states.txt')}
@@ -39,8 +39,8 @@ assert skills[221]['calc3'] and skills[221]['Param5']=='5' and skills[221]['petm
 assert ds[skills[224]['skilldesc']]['SkillPage']=='1' and ds[skills[221]['skilldesc']]['SkillPage']=='3'
 assert skills[230]['EDmgSymPerCalc']==skills[245]['EDmgSymPerCalc']
 assert "fmmp_native_blaze_tag" in skills[240]['DmgSymPerCalc']
-assert ds[skills[230]['skilldesc']]['desccalca5']=='3+lvl/10'
-assert ds[skills[240]['skilldesc']]['desccalca5']=='3+lvl/10'
+assert ds[skills[230]['skilldesc']]['desccalca5']=="(3+lvl/10)+2*skill('Workshop Evo 230'.clc4)"
+assert ds[skills[240]['skilldesc']]['desccalca5']=="(3+lvl/10)+2*skill('Workshop Evo 240'.clc4)"
 print('PASS: spirit/vine HP formatter, explicit aura lines, Raven hit budget, swapped tree positions and shared spell scaling.')
 
 # Alpha Ravens must not ask for the unlearned Avatar skill on their first AI tick.

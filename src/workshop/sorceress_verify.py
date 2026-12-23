@@ -2,6 +2,7 @@
 import os,json
 from pathlib import Path
 from combat.port import read
+from combat.frozen_orb_data import check_skill
 root=Path(os.environ.get('WORKSHOP_MOD_ROOT',Path(__file__).resolve().parents[2]))
 b=json.loads((Path(__file__).parent/'SORCERESS.json').read_text())
 for folder in ('data/global/excel','data/global/excel/base'):
@@ -13,10 +14,14 @@ for folder in ('data/global/excel','data/global/excel/base'):
  assert len(positions)==len(set(positions))==30
  assert s[36]['srvdofunc']=='18' and st[s[36]['aurastate']]['gfxclass']=='292'
  assert d[s[41]['skilldesc']]['descdam']=='5' and not d[s[41]['skilldesc']]['descmissile1']
- assert s[41]['localdelay']=='250' and m['workshop_conflagration_ground']['Range']=='75'
+ # The Astral tree wraps the base cooldown. See tree_expansion_data.py.
+ assert s[41]['localdelay']=="max(1,(250-75*skill('Workshop Evo 41'.clc4))*100/(100+stat('ws_tree_channel'.accr)))" and m['workshop_conflagration_ground']['Range']=='75'
  assert s[39]['srvdofunc']==s[43]['srvdofunc']=='18'
  for sid in (36,39,40,43,46,50,52,57,58,60):assert s[sid]['restrict']=='1'
- for sid in (41,45,47,51,53,54,55,56,59,62,64):assert s[sid]['restrict']=='0'
+ # dec10_fixes.py allows Teleport while transformed.
+ assert s[54]['restrict']=='1' and not any(s[54]['State'+str(i)] for i in range(1,4))
+ check_skill(p)  # Keep the sheet and the damage of an individual Frozen Orb bolt in sync.
+ for sid in (41,45,47,51,53,55,56,59,62,64):assert s[sid]['restrict']=='0'
  assert s[37]['passivecalc3']=='(50+10*lvl)*256'
  assert s[37]['passivecalc4']==s[37]['passivecalc5']=='3+lvl/2'
  assert s[52]['auraevent1']=='domeleeattack' and s[52]['auraeventfunc1']=='33'

@@ -24,6 +24,49 @@ int __fastcall Evaluate(unsigned char,void* u,int formula,int,int){if(formula==5
 int __fastcall Aura(void*,void* u,int skill,int){++pulses;auto& unit=*static_cast<Unit*>(u);int i=AuraBuffs::Index(skill);if(i<0)for(const auto& legacy:AuraBuffs::LegacySkills)if(skill==legacy[1])i=AuraBuffs::Index(legacy[0]);assert(i>=0);auto& l=unit.lists[AuraBuffs::Definitions[i].state];l.expiry=Ramp::Frame(game)+51;return 1;}
 int __fastcall Ordinary(void*,void*,int,int){return 123;}
 void __fastcall Item(void* g,void* u,int,int skill,int){++itemCalls;AuraBuffs::Toggle(g,u,skill,GetUnit(u,151,skill));}
+int postClampMana=0;
+int __fastcall EffectiveMana(void* p,int stat,unsigned layer){
+    int value=GetUnit(p,stat,layer);
+    if(stat!=9)return value;
+    // Native max mana from equipment, then an independent +10% Paragon rule.
+    value=value*(100+GetUnit(p,77,0))/100;
+    return value+value/10+postClampMana;
+}
+void TestReservation(){
+    auto oldPlayers=AuraBuffs::Players;
+    auto oldSerial=AuraBuffs::Serial,oldPulses=pulses,oldScheduled=scheduled;
+    Unit caster;caster.id=77;caster.cls=1;caster.stats[6]=100*256;caster.stats[9]=1000*256;
+    caster.stats[77]=30;caster.stats[AuraBuffs::EfficiencyStat]=25;
+    caster.levels[122]=10;caster.levels[123]=4;
+    Ramp::GetUnit=EffectiveMana;
+    auto* record=AuraBuffs::Track(game,&caster);
+    auto check=[&](int cost){
+        int full=AuraBuffs::UnreservedMana(game,&caster)/256;
+        assert(AuraBuffs::Total(*record)==cost);
+        assert(AuraBuffs::Reservation(game,&caster)==cost*256);
+        assert(EffectiveMana(&caster,9,0)/256==full-cost);
+    };
+    // Fanaticism and Daylight's level 4 Conviction use the displayed cost.
+    assert(AuraBuffs::Toggle(game,&caster,122,10));check(324);
+    assert(AuraBuffs::Toggle(game,&caster,123,4));check(324+194);
+    caster.stats[77]=50;AuraBuffs::Refresh(game,&caster,*record);check(518);
+    caster.stats[77]=-25;AuraBuffs::Refresh(game,&caster,*record);check(518);
+    caster.stats[AuraBuffs::EfficiencyStat]=50;AuraBuffs::Refresh(game,&caster,*record);check(270+162);
+    // Removing maximum mana disables the newest aura, restores the remaining
+    // cost at the exact 270 mana budget, and refunds it fully on toggle off.
+    caster.stats[77]=0;caster.stats[9]=246*256;AuraBuffs::Refresh(game,&caster,*record);
+    assert(!record->costs[AuraBuffs::Index(123)]);check(270);
+    assert(AuraBuffs::Toggle(game,&caster,122,10));check(0);
+    caster.stats[9]=245*256;assert(!AuraBuffs::Toggle(game,&caster,122,10));check(0);
+    // A flat bonus after clamping native mana cannot fund the missing point.
+    postClampMana=20*256;
+    assert(!AuraBuffs::Toggle(game,&caster,122,10));check(0);
+    caster.stats[9]=246*256;assert(AuraBuffs::Toggle(game,&caster,122,10));check(270);
+    caster.stats[9]=245*256;AuraBuffs::Refresh(game,&caster,*record);check(0);
+    postClampMana=0;
+    Ramp::GetUnit=GetUnit;AuraBuffs::Players=oldPlayers;AuraBuffs::Serial=oldSerial;
+    pulses=oldPulses;scheduled=oldScheduled;
+}
 int main(){
     Ramp::GetUnit=GetUnit;Ramp::SetUnit=SetUnit;Ramp::OriginalList=GetList;
     Ramp::Get=Get;Ramp::Set=Set;Ramp::SetExpiry=Expiry;Ramp::Schedule=Schedule;
@@ -69,6 +112,7 @@ int main(){
     AuraBuffs::ItemPeriodic(game,&mercenary,5,98,0);
     assert(itemCalls==1&&pulses==beforeItems+1&&scheduled==beforeSchedules+1);
     assert(GetUnit(&mercenary,9,0)==100*256&&!mercenary.lists.count(AuraBuffs::ReservationState));
-    std::puts("PASS: six reservation tiers, higher-tier budget boundaries, multi-aura toggles, visible flat reservation, renewal, level changes, budget loss, death cleanup, native skill forwarding and free item aura renewal.");
+    TestReservation();
+    std::puts("PASS: six reservation tiers, Fanaticism, Daylight, scaled mana, gear swaps, budget boundaries, multi-aura toggles, visible flat reservation, renewal, level changes, budget loss, death cleanup, native skill forwarding and free item aura renewal.");
     return 0;
 }

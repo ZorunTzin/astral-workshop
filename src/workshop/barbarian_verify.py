@@ -2,8 +2,8 @@
 import json,tomllib
 from pathlib import Path
 from combat.port import read
-root=Path(__file__).resolve().parent.parent
-meta=json.loads((root/'workshop/BARBARIAN.json').read_text())
+root=Path(__file__).resolve().parents[2]
+meta=json.loads((Path(__file__).with_name('BARBARIAN.json')).read_text())
 for folder in ('data/global/excel','data/global/excel/base'):
  p=root/folder;_,states=read(p/'states.txt');_,skills=read(p/'skills.txt');_,descs=read(p/'skilldesc.txt');_,monsters=read(p/'monstats.txt');_,missiles=read(p/'missiles.txt');_,stats=read(p/'itemstatcost.txt')
  by={int(r['*Id']):r for r in skills if r['*Id'].isdigit()};ds={r['skilldesc']:r for r in descs};ms={r['Id']:r for r in monsters}
@@ -13,7 +13,7 @@ for folder in ('data/global/excel','data/global/excel/base'):
  assert meta['call']==133 and by[133]['skill']=='Call of the Ancients'
  assert by[140]['charclass']=='bar' and by[140]['skill']=='Ground Stomp' and by[140]['srvdofunc']=='2' and by[140]['srvstfunc']=='32'
  assert ds[by[140]['skilldesc']]['SkillPage']=='1' and by[140]['reqlevel']=='24'
- assert by[140]['SrcDam']=='128' and not by[140]['EType'] and by[140]['localdelay']=='125'
+ assert by[140]['SrcDam']=='128' and not by[140]['EType'] and by[140]['localdelay']=="max(1,(125)*100/(100+stat('ws_tree_channel'.accr)))"
  assert by[140]['calc4']=='min(25,10+lvl/5)' and by[140]['MinDam']==by[140]['MaxDam']=='0'
  assert all(by[140]['MinLevDam'+str(n)]==by[140]['MaxLevDam'+str(n)]=='0' for n in range(1,6))
  control=next(r for r in missiles if int(r['*ID'])==meta['rock_control'])
@@ -34,11 +34,11 @@ for folder in ('data/global/excel','data/global/excel/base'):
  assert all(by[153]['passivecalc'+str(i)]=='1+(lvl-1)/5' for i in range(5,9))
  assert meta['ancient_attacks'][0]==570 and by[133]['sumskill1']=='Workshop Talic Carnage'
  assert ds[by[128]['skilldesc']]['desccalca1']=='20+2*lvl' and ds[by[128]['skilldesc']]['desccalcb1']=='10'
- assert ds[by[140]['skilldesc']]['desccalca1']=='5+lvl/10' and ds[by[140]['skilldesc']]['desccalca2']=='(50+10*lvl)*(100+clc5)/100'
+ assert ds[by[140]['skilldesc']]['desccalca1']=="(5+lvl/10)+3*skill('Workshop Evo 140'.clc4)" and ds[by[140]['skilldesc']]['desccalca2']=='(50+10*lvl)*(100+clc5)/100'
  assert not by[128]['aurastate']
  assert by[meta['rage_skill']]['aurastate']=='workshop_carnage' and by[meta['rage_skill']]['auralencalc']=='250'
  assert not by[128]['passiveitype'] and by[128]['passivecalc1']=='0'
- call=by[meta['call']];assert call['charclass']=='bar' and call['srvdofunc']=='144' and call['petmax']=='3' and call['localdelay']=='1500'
+ call=by[meta['call']];assert call['charclass']=='bar' and call['srvdofunc']=='144' and call['petmax']=='3' and call['localdelay']=="max(1,(1500)*100/(100+stat('ws_tree_channel'.accr)))"
  assert call['calc1']=='0' and call['Param1']=='775' and call['Param2']=='25'
  assert (int(call['Param1'])+(20-1)*int(call['Param2']))//25==50
  assert len(set(meta['ancient_classes']))==3
@@ -72,6 +72,9 @@ for folder in ('data/global/excel','data/global/excel/base'):
  assert ms['workshop_ancientbarb1']['Sk1mode']=='seq_workshop_carnage'
  assert ms['workshop_ancientbarb3']['Sk1mode']=='seq_workshop_tectonic'
  quake=next(r for r in missiles if r['Missile']=='workshop_quake');assert quake['Pierce']==quake['CollideKill']==quake['ToHit']=='1'
+ wave=next(r for r in missiles if r['Missile']=='shockwave')
+ assert quake['ClientSend']=='0' and by[137]['cltdofunc']=='17'
+ assert all(quake[k]==wave[k] for k in ('CelFile','AnimLen','AnimSpeed','NumDirections','SubLoop','SubStart','SubStop'))
  assert by[137]['skill']=='Taunt' and by[137]['SrcDam']=='128' and by[137]['srvmissilea']=='workshop_quake'
  assert by[131]['srvdofunc']=='18' and by[131]['perdelay']=='50' and by[131]['mana']=='0'
  assert by[131]['aurastate']=='workshop_feast_aura'

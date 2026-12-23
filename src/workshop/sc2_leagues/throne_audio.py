@@ -6,7 +6,7 @@ import subprocess, argparse, wave
 FILES={'bowtoyourmaster.mp3':'army-of-the-dead.wav',
        'frostmournehungers.mp3':'frostmourne-hungers.wav',
        'lightabandoned.mp3':'light-abandoned.wav',
-       'alllifemustend.mp3':'all-life-must-end.wav'}
+       'Warriors of the Frozen Wastes, Rise - The Lich King - Hearthstone.mp3':'all-life-must-end.wav'}
 
 def convert(downloads,out,ffmpeg):
     out.mkdir(parents=True,exist_ok=True)

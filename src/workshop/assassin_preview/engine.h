@@ -107,10 +107,10 @@ public:
  void reconcile(Id o,int efficiency){
   while(!h.reserve(o,total(o,efficiency))){auto it=buffs.end();for(auto b=buffs.begin();b!=buffs.end();++b)if(b->owner==o&&(it==buffs.end()||b->serial>it->serial))it=b;if(it==buffs.end())break;if(it->skill==Skill::DeathMark)remove(marks,[&](auto& m){return m.owner==o;});buffs.erase(it);}
  }
- bool omnislash(Id o,int l,Tick now){
+ bool omnislash(Id o,int l,Tick now,bool evolved=false){
   if(l<=0||!h.alive(o)||slashes.size()>=64||targets(o,h.position(o),8).empty())return false;
   for(auto& c:cooldowns)if(c.owner==o&&now<c.until)return false;
-  remove(cooldowns,[&](auto& c){return c.owner==o||now>=c.until;});cooldowns.push_back({o,now+h.cooldown(o,250)});slashes.push_back({o,Level(l),10+Level(l)/5,now,now+250});return true;
+  remove(cooldowns,[&](auto& c){return c.owner==o||now>=c.until;});cooldowns.push_back({o,now+h.cooldown(o,250)});slashes.push_back({o,Level(l),10+Level(l)/5+(evolved?4:0),now,now+250});return true;
  }
  bool place(Id o,Skill s,int l,Point center,Tick now){
   if(l<=0||!h.alive(o)||!(s==Skill::ATMG||s==Skill::Gravity))return false;

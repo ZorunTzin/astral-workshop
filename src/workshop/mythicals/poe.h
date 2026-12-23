@@ -90,7 +90,19 @@ inline thread_local unsigned CastDepth=0;
 inline void Sacrifice(void* u){int hp=Stat(u,6);if(hp>256){Ramp::SetUnit(u,6,std::max(256,hp-hp/10),0);if(Curses::Update)Curses::Update(u,__FILE__,__LINE__);}}
 // Wrap server do-functions after existing Workshop handlers; only successful
 // damaging spell casts pay once. Missile creation itself never pays life.
-template<int I> int __fastcall Cast(void* g,void* u,int s,int l){int prior=CastingSkill;CastingSkill=s;bool outer=CastDepth++==0;int result=(I==119&&SummonOverride)?SummonOverride(g,u,s,l):(NativeSkills[I]?NativeSkills[I](g,u,s,l):0);--CastDepth;CastingSkill=prior;if(outer&&result&&Spell(s)&&Has(u,Rathpith))Sacrifice(u);return result;}
+// Observe one complete action, not each missile or nested native cast.
+using ActionFn=void(*)(void*,void*,int,int) noexcept;
+inline ActionFn BeginAction=nullptr,EndAction=nullptr;
+template<int I> int __fastcall Cast(void* g,void* u,int s,int l){
+ int prior=CastingSkill;CastingSkill=s;
+ bool outer=CastDepth++==0;
+ if(outer&&BeginAction)BeginAction(g,u,s,l);
+ int result=(I==119&&SummonOverride)?SummonOverride(g,u,s,l):(NativeSkills[I]?NativeSkills[I](g,u,s,l):0);
+ if(outer&&EndAction)EndAction(g,u,s,result);
+ --CastDepth;CastingSkill=prior;
+ if(outer&&result&&Spell(s)&&Has(u,Rathpith))Sacrifice(u);
+ return result;
+}
 template<size_t... I> constexpr auto Casts(std::index_sequence<I...>){return std::array<SkillFn,sizeof...(I)>{&Cast<int(I)>...};}
 inline bool Eligible(int cls){return cls!=Amazon::Return&&(cls==Amazon::MultiArrow||cls==Amazon::MultiBolt||(Amazon::Stage(cls)<0&&std::find(std::begin(ReturnClasses),std::end(ReturnClasses),cls)!=std::end(ReturnClasses)));}
 inline int ReturnFrames(int cls,int level,int dx,int dy){auto it=std::find(std::begin(ReturnClasses),std::end(ReturnClasses),cls);if(it==std::end(ReturnClasses))return 1;auto& v=ReturnVelocity[it-std::begin(ReturnClasses)];double velocity=std::max(1,v[0]+v[1]*std::max(0,level-1))*0.75;return std::clamp(int(std::floor(std::hypot(double(dx),double(dy))*16/velocity)),1,125);}

@@ -2,6 +2,7 @@
 #include "throne_rules.h"
 #include "throne_visuals.h"
 #include "throne_tooltip.h"
+#include "evolution_loot.h"
 namespace Throne {
 struct WinterAura {unsigned start,next,ready;};
 inline std::unordered_map<unsigned,WinterAura> auras;
@@ -98,49 +99,56 @@ inline void tail(Effect kind,Point from,Point to,float r,unsigned duration,float
  if(state.tails.size()<96)state.tails.push_back({kind,from,to,r,state.n,state.n+duration,inner});
 }
 inline void warn(){if(Domain::warn)Domain::warn();}
-// Use a separate waveaudio device in combat, so a danger chime cannot
-// interrupt a voice line. The protected descent has no competing chimes.
-inline MCIDEVICEID voiceDevice=0;
-inline unsigned voiceStart=0;
-inline void stopVoice(){
- if(voiceDevice){mciSendCommandW(voiceDevice,MCI_CLOSE,0,0);voiceDevice=0;}
-}
+// Keep the 7.5 s opening on waveaudio like the other voice lines. The first
+// PlaySound warning can already fire 6.76 s after the start of the rise.
+struct VoiceChannel {
+ MCIDEVICEID device=0;
+ unsigned start=0;
+ void close(){
+  if(device){mciSendCommandW(device,MCI_CLOSE,0,0);device=0;}
+ }
+};
+// A fast phase transition can summon the army before the opening fades.
+inline VoiceChannel openingVoice,combatVoice;
+inline void stopVoice(){openingVoice.close();combatVoice.close();}
 inline bool voice(const wchar_t* name,bool opening=false){
  wchar_t path[1024]{};
  HMODULE module=nullptr;
  // Resolve relative to the actual loaded plugin, including renamed builds.
  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                    reinterpret_cast<LPCWSTR>(&voiceDevice),&module);
+                    reinterpret_cast<LPCWSTR>(&combatVoice),&module);
  DWORD len=module?GetModuleFileNameW(module,path,1024):0;
  if(!len||len>=1024){trace("voice module unavailable");return false;}
  auto slash=wcsrchr(path,L'\\');
  if(!slash||wcscpy_s(slash+1,1024-(slash+1-path),name)!=0||
     GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){trace("voice file missing");return false;}
- stopVoice();
+ auto& channel=opening?openingVoice:combatVoice;
+ channel.close();
  auto playFile=[&](){
   Domain::playing=PlaySoundW(path,nullptr,SND_FILENAME|SND_ASYNC|SND_NODEFAULT)!=0;
   return Domain::playing;
  };
- // Start the 6.713 s opening on the first frame of the five-second rise.
- // The earliest warning is 45 combat ticks later (6.76 s from this cue).
- if(opening&&playFile()){trace("All Life Must End started (PlaySound)");return true;}
  MCI_OPEN_PARMSW args{};args.lpstrDeviceType=L"waveaudio";args.lpstrElementName=path;
  auto error=mciSendCommandW(0,MCI_OPEN,MCI_OPEN_TYPE|MCI_OPEN_ELEMENT,reinterpret_cast<DWORD_PTR>(&args));
  if(!error){
-  voiceDevice=args.wDeviceID;voiceStart=state.last;
+  channel.device=args.wDeviceID;channel.start=state.last;
   MCI_PLAY_PARMS play{};
-  error=mciSendCommandW(voiceDevice,MCI_PLAY,0,reinterpret_cast<DWORD_PTR>(&play));
+  error=mciSendCommandW(channel.device,MCI_PLAY,0,reinterpret_cast<DWORD_PTR>(&play));
   if(!error){
-   if(opening)trace("All Life Must End started (MCI)");
+   if(opening)trace("Warriors of the Frozen Wastes started (MCI)");
    return true;
   }
-  stopVoice();
+  channel.close();
  }
- if(!opening&&playFile())return true;
+ if(playFile()){
+  if(opening)trace("Warriors of the Frozen Wastes started (PlaySound)");
+  return true;
+ }
  char msg[72]{};
- std::snprintf(msg,sizeof msg,"%s failed, MCI error %u",opening?"All Life Must End":"voice",unsigned(error));
+ std::snprintf(msg,sizeof msg,"%s failed, MCI error %u",opening?"Warriors of the Frozen Wastes":"voice",unsigned(error));
  trace(msg);return false;
 }
+// Keep the existing opening filename for compatibility with the packaged plugin.
 inline bool (*startSound)()=[](){return voice(L"all-life-must-end.wav",true);};
 inline void openingCue(){
  if(!state.openingPlayed&&startSound)state.openingPlayed=startSound();
@@ -213,14 +221,15 @@ inline void incoming(void* g,void* a,void* v,void* packet){
    AuraFeatures::ScaleResolvedDamage(packet,0,1);Domain::clearFatal(packet);return;
   }
   AuraFeatures::ScaleResolvedDamage(packet,100+s.souls,100);
-  if(Curses::Player(v)&&Arena::Level(v)==Area){
+  if(MonsterRuntime::Opponent(v)&&Arena::Level(v)==Area){
    auto* bytes=static_cast<unsigned char*>(packet);
    int total=Barbarian::ReadDamage(packet,0x134);
    if(total>0&&(bytes[4]&1)&&!(bytes[4]&32)){
     int hp=Ramp::GetUnit(v,6,0);
     total=int(std::min<int64_t>(hp,int64_t(total)+Ramp::GetUnit(v,7,0)/20));
     std::memcpy(bytes+0x134,&total,4);if(total>=hp)bytes[4]|=2;
-    s.gain(1);tail(Slash,pos(a),pos(v),5,12);s.idle=s.n+12;
+    if(Curses::Player(v))s.gain(1);
+    tail(Slash,pos(a),pos(v),5,12);s.idle=s.n+12;
    }
   }
  }
@@ -262,6 +271,8 @@ inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
  if(state.lethal&&!state.paid&&MonsterRuntime::OriginalDrop){
   state.paid=true;trace("reward");
   MonsterRuntime::OriginalDrop(g,u,killer,tc,a,b,c,d,e,f);
+  if(state.phase==4&&!state.finalEntry&&!state.failed)
+   EvolutionLoot::Drop(EvolutionLoot::King,g,u,killer,tc,a,b,c,d,e,f);
  }
  return true;
 }

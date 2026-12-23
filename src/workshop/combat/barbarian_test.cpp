@@ -122,6 +122,28 @@ int main(){
   Damage();Barbarian::Before(game,&player,&target,packet);Barbarian::Hit(game,&player,&target,packet);Barbarian::After(game,&player,&target,packet);
   t=Barbarian::Track(&target,480);assert(t->bleed==70*256&&t->impales[0].hits==5&&t->impales[0].amount==10*256);
  }
+ // Event bosses take the strike, never the three secondary effects.
+ const auto ordinaryClass=target.cls;
+ const auto oldApply=Curses::OriginalApply;
+ Curses::AilmentImmune=EliteResistance::Uberboss;
+ Curses::ScaleOpenWounds=Barbarian::ScaleBleed=EliteResistance::Scale;
+ Curses::OriginalApply=[](void* request)->void*{return request;};
+ Curses::Curse wound{&player,&target,0,1,100,74,-1000,62,nullptr};
+ for(int cls:{Domain::Boss,Swarm::Queen,Council::Knight,Council::Crypt,Council::Lich,Throne::King,Throne::Seated,Throne::Rising}){
+  Fresh(480);target.cls=cls;player.stats[256]=player.stats[257]=100;
+  Damage();Barbarian::Before(game,&player,&target,packet);Barbarian::Hit(game,&player,&target,packet);Barbarian::After(game,&player,&target,packet);
+  assert(Barbarian::ReadDamage(packet,0x134)==100*256);
+  t=Barbarian::Track(&target,480);assert(!t->bleed&&!t->impales[0].hits);
+  t->impales[0]={10*256,500,5};Damage();Barbarian::Hit(game,&ally,&target,packet);
+  assert(Barbarian::ReadDamage(packet,0x134)==100*256);
+  const auto ticks=tickCount;Barbarian::BleedTick(game,&player,&target,70*256);assert(ticks==tickCount);
+  assert(!WorkshopCrushingResistanceScale(&target,20000)&&!Curses::OnApply(&wound));
+  wound.stat=-1;assert(!Curses::OnApply(&wound));wound.stat=74;
+ }
+ target.cls=156;Fresh(480);Damage();Barbarian::Hit(game,&player,&target,packet);
+ t=Barbarian::Track(&target,480);assert(t->bleed&&t->impales[0].hits&&WorkshopCrushingResistanceScale(&target,20000)==5000);
+ assert(Curses::OnApply(&wound));target.cls=ordinaryClass;Curses::OriginalApply=oldApply;
+ Curses::ScaleOpenWounds=Barbarian::ScaleBleed=nullptr;
  Fresh(481);Damage();unsigned short blocked=33;std::memcpy(packet+4,&blocked,2);Barbarian::Hit(game,&player,&target,packet);
  t=Barbarian::Track(&target,481);assert(!t->bleed&&!t->impales[0].hits);
  Fresh(482);Damage(0);Barbarian::Hit(game,&player,&target,packet);t=Barbarian::Track(&target,482);assert(!t->bleed&&!t->impales[0].hits);

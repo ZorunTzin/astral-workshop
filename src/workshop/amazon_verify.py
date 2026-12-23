@@ -18,16 +18,26 @@ for folder in ('data/global/excel','data/global/excel/base'):
   assert not any(v for k,v in r.items() if k.startswith(('passivecalc','passivestat')))
   if sid in (18,28):assert not any(r['aurastat'+str(i)] in ('velocitypercent','attackrate','maxfireresist','maxcoldresist','maxlightresist','maxpoisonresist') for i in range(1,7))
  assert s[12]['ToHitCalc']=='100+5*lvl'
+ strafe=s[26];tip=d[strafe['skilldesc']]
+ assert (strafe['srvstfunc'],strafe['srvdofunc'])==('8','12')
+ assert strafe['calc1']=='min(par3 + lvl - 1, par4)' and strafe['calc3']=='max(3,2+lvl/4)'
+ assert (strafe['Param3'],strafe['Param4'])==('4','10')
+ assert (tip['desctexta3'],tip['desccalca3'])==('StrSkill86','clc1')
+ assert (tip['descline6'],tip['desctexta6'],tip['desccalca6'])==('74','WorkshopStrafeMinimum','min(clc1,clc3)')
+ for suffix,mid in [('a',682),('b',683)]:
+  assert strafe['srvmissile'+suffix]==m[mid]['Missile'] and m[mid]['Skill']=='Strafe'
  assert s[19]['srvdofunc']=='18' and s[19]['calc4']=='100+clc1'
  assert not s[19]['TargetableOnly'] and not s[19]['SearchEnemyXY']
- assert s[20]['calc1']=="1+skill('Lightning Fury'.blvl)/5+skill('Charged Strike'.blvl)/5"
- assert s[25]['calc1']=='1+lvl/5' and s[25]['globaldelay']==s[25]['localdelay']=='0'
+ assert s[20]['calc1']=="(1+skill('Lightning Fury'.blvl)/5+skill('Charged Strike'.blvl)/5)+2*skill('Workshop Evo 20'.clc4)"
+ assert s[25]['calc1']=="(1+lvl/5)+skill('Workshop Evo 25'.clc4)" and s[25]['globaldelay']==s[25]['localdelay']=='0'
  assert not s[30]['aurastat3'] and not s[30]['aurastatcalc3']
- assert s[24]['calc1']=='3+lvl/5' and s[14]['calc1']=='8+lvl'
+ assert s[24]['calc1']=="(3+lvl/5)+4*skill('Workshop Evo 24'.clc4)" and s[14]['calc1']=="(8+lvl)+5*skill('Workshop Evo 14'.clc4)"
  ids=b['bindings']
  # Skill IDs and missile IDs are independent namespaces.
  assert s[ids['PounceVisual']]['cltdofunc']=='25'
- assert m[ids['PounceRing']]['Range']=='10'
+ ring=m[ids['PounceRing']]
+ assert ring['Range']=='8' and ring['Vel']==ring['MaxVel']=='24'
+ assert ring['ClientSend']==ring['CollideType']==ring['SrcDamage']=='0'
  for sid in (24,25,14):
   for suffix in ('a','b'):
    assert s[sid]['srvmissile'+suffix]==s[sid]['cltmissile'+suffix], (sid,suffix)
@@ -57,7 +67,10 @@ for folder in ('data/global/excel','data/global/excel/base'):
   seen.add(name)
  for r in s.values():
   if r['charclass']=='ama':visit(r['skill'],[])
-print('PASS: Amazon stable slots, prerequisites, four independent buffs, covenant penalties removed, private arrows, Pounce and javelin counts in both table sets.')
+strings=json.loads((root/'data/local/lng/strings/skills.json').read_text(encoding='utf-8-sig'))
+minimum,=[row for row in strings if row['Key']=='WorkshopStrafeMinimum']
+assert all(minimum[lang].count('%d')==1 for lang in strings[0] if lang not in ('id','Key'))
+print('PASS: Amazon stable slots, prerequisites, four independent buffs, covenant penalties removed, private arrows, Strafe shot floor, Pounce and javelin counts in both table sets.')
 
 art=json.loads((root/'data/hd/missiles/workshop_split_arrow.json').read_text())
 components=[c for e in art['entities'] for c in e['components']]
@@ -93,7 +106,8 @@ for folder in ('data/global/excel','data/global/excel/base'):
  tables={name:read(root/folder/(name+'.txt'))[1] for name in ('skills','monstats','monstats2','monequip','states','missiles')}
  unity=next(r for r in tables['skills'] if r['skill']=='Amazonian Unity')
  assert unity['LineOfSight']=='0'
- assert unity['reqlevel']=='30' and unity['localdelay']=='250' and unity['mana']=='25'
+ # The tree-expansion pass wraps the base cooldown in its channel formula.
+ assert unity['reqlevel']=='30' and unity['localdelay'] in ('250',"max(1,(250)*100/(100+stat('ws_tree_channel'.accr)))") and unity['mana']=='25'
  assert unity['itypea1']=='bow' and unity['itypea2']=='xbow' and unity['reqskill1']=='Strafe'
  mon=next(r for r in tables['monstats'] if r['Id']=='workshop_unity_amazon')
  assert mon['killable']=='0' and mon['AI']=='Idle' and mon['Velocity']=='0' and mon['Run']=='0'
@@ -114,7 +128,9 @@ for folder in ('data/global/excel','data/global/excel/base'):
  assert d['IconCel']=='66'
  assert d['descdam']=='7' and d['ddam calc1']=='clc4-100' and d['ddam calc2']=='0'
  assert d['str alt']=='WorkshopUnityCharacter' and not d['descatt']
- assert [d['desccalca'+str(i)] for i in range(1,7)]==['clc4','6','5','10','10','25']
+ delay=next(r['localdelay'] for r in read(root/folder/'skills.txt')[1] if r['skill']=='Amazonian Unity')
+ assert [d['desccalca'+str(i)] for i in (1,2,3,4,6)]==['clc4','6','5','10','25']
+ assert (d['desccalca5'],d['desccalcb5'])==(('10','') if delay=='250' else (delay,'25'))
  assert d['desctexta6']=='WorkshopUnityMana' and d['dsc2texta2']=='WorkshopUnityTotal'
 print('PASS: Unity dedicated icon, complete numeric tooltip and per-arrow character-sheet display.')
 

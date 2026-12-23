@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include "../assassin_preview/engine.h"
 // Native bridge: only typed IDs and coordinates persist between server frames.
 namespace Assassin {
@@ -22,6 +23,48 @@ inline void* VisualOrigin=nullptr;
 inline bool ChargeReleaseDone=false;
 struct Pet {Id id=Invalid,owner=Invalid;unsigned cls=0,born=0,last=0,next=0,credit=0;int shots=80,level=1;};
 inline std::array<Pet,512> Pets{};
+
+// Skill formulas execute for both server and client copies of a sentry.
+// The client has no server AI structure. Only publish scalar results, never a
+// unit pointer. The server owns Pets and the corresponding snapshot slots.
+namespace SentryStats {
+inline std::array<std::atomic<std::uint64_t>,std::size(Pets)> slots{};
+inline std::atomic<unsigned> session{0};
+inline constexpr unsigned SkillId(unsigned cls){
+ switch(cls){
+ case 410:return 262;
+ case 411:return 261;
+ case 412:return 271;
+ case 415:return 272;
+ case 771:return 264;
+ case 772:return 273;
+ default:return 0;
+ }
+}
+inline void Clear(){for(auto& s:slots)s.store(0,std::memory_order_relaxed);}
+inline void Drop(Pet& p){slots[&p-Pets.data()].store(0,std::memory_order_relaxed);p={};}
+inline void Publish(Pet& p,void* owner){
+ const unsigned skill=SkillId(p.cls);
+ if(!skill||p.id==Invalid||!Curses::Player(owner)||Barbarian::Id(owner)!=p.owner){
+  slots[&p-Pets.data()].store(0,std::memory_order_relaxed);
+  return;
+ }
+ const unsigned bonus=std::clamp(TreeStats::Value(owner,TreeStats::Trap),0,0x1fffff);
+ const std::uint64_t value=(std::uint64_t{p.id}<<32)|(p.cls<<22)|(unsigned(Evolved::enabled(owner,skill))<<21)|bonus;
+ slots[&p-Pets.data()].store(value,std::memory_order_relaxed);
+}
+inline int Read(void* unit,unsigned evolution=0){
+ if(!Curses::Monster(unit)||!WorkshopPlayer::Current(session.load()))return 0;
+ const auto cls=static_cast<unsigned*>(unit)[1],skill=SkillId(cls);
+ if(!skill||(evolution&&skill!=evolution))return 0;
+ const auto key=(std::uint64_t{Barbarian::Id(unit)}<<10)|cls;
+ for(auto& slot:slots){
+  const auto value=slot.load(std::memory_order_relaxed);
+  if((value>>22)==key)return evolution?int((value>>21)&1):int(value&0x1fffff);
+ }
+ return 0;
+}
+}
 
 inline std::array<std::pair<Id,int>,16> Areas{};
 inline void GravityIncoming(void* game,void* target,void* packet){
@@ -129,7 +172,15 @@ struct NativeHost:Host {
 };
 inline NativeHost HostAdapter;
 inline Engine Scheduler(HostAdapter);
-inline void Ensure(void* game){unsigned now=Ramp::Frame(game);if(Game!=game||now<LastFrame){Game=game;Depth=0;ActiveHit=nullptr;Areas={};Pets={};HitLogs=0;VisualOrigin=nullptr;Scheduler.reset(reinterpret_cast<std::uintptr_t>(game));}LastFrame=now;}
+inline void Ensure(void* game){
+ const unsigned now=Ramp::Frame(game),key=WorkshopPlayer::SessionKey.load();
+ if(Game!=game||now<LastFrame||SentryStats::session.load()!=key){
+  Game=game;Depth=0;ActiveHit=nullptr;Areas={};Pets={};
+  SentryStats::Clear();SentryStats::session.store(key);
+  HitLogs=0;VisualOrigin=nullptr;Scheduler.reset(reinterpret_cast<std::uintptr_t>(game));
+ }
+ LastFrame=now;
+}
 inline bool BuffPulse(void* game,void* unit,unsigned index,int level){
  const int sid=AuraBuffs::Definitions[index].skill;if(sid!=263&&sid!=278&&sid!=276&&sid!=257&&sid!=277)return false;
  Ensure(game);int state=AuraBuffs::Definitions[index].state;auto* list=Ramp::OriginalList(unit,state);
@@ -139,7 +190,7 @@ inline bool BuffPulse(void* game,void* unit,unsigned index,int level){
  Scheduler.syncBuff(Barbarian::Id(unit),Kind(sid),level,Ramp::Frame(game));return true;
 }
 inline void Disable(void* game,void* unit,unsigned index){const int s=AuraBuffs::Definitions[index].skill;if(s==263||s==278||s==276||s==257||s==277){Ensure(game);Scheduler.syncBuff(Barbarian::Id(unit),Kind(s),0,Ramp::Frame(game));}}
-inline int Cast(void* game,void* unit,int skill,int level){if(skill!=275)return -1;if(!Curses::Player(unit))return 0;Ensure(game);AuraBuffs::Track(game,unit);return Scheduler.omnislash(Barbarian::Id(unit),level,Ramp::Frame(game))?1:0;}
+inline int Cast(void* game,void* unit,int skill,int level){if(skill!=275)return -1;if(!Curses::Player(unit))return 0;Ensure(game);AuraBuffs::Track(game,unit);return Scheduler.omnislash(Barbarian::Id(unit),level,Ramp::Frame(game),Evolved::enabled(unit,275))?1:0;}
 inline void Projectile(void* game,void* raw,void* missile)noexcept{
  if(!raw||!missile)return;const auto& p=*static_cast<::Pulse::Params*>(raw);
  if(p.missile!=HitMissile||!ActiveHit)return;
@@ -180,24 +231,48 @@ inline void HitEvent(void* game,void* attacker,void* defender,void* packet){
  }
 }
 inline void Retire(void* game,Pet& slot){
- auto* pet=Curses::Find(game,1,slot.id);auto* owner=Curses::Find(game,0,slot.owner);
- if(pet&&static_cast<unsigned*>(pet)[1]==slot.cls&&Barbarian::RemovePet&&Barbarian::RoomDelete&&Barbarian::DeleteUnit){
-  if(void* room=SoulHarvest::Room(pet))Barbarian::RoomDelete(room,1,slot.id);
-  if(owner)Barbarian::RemovePet(game,owner,slot.id,0);
-  Barbarian::DeleteUnit(game,pet);
- }
+ const auto old=slot;
  slot={};
+ const unsigned key=SentryStats::session.load();
+ if(!WorkshopPlayer::Current(key)||old.id==Invalid)return;
+ auto* pet=Curses::Find(game,1,old.id);auto* owner=Curses::Find(game,0,old.owner);
+ if(!Curses::Monster(pet)||static_cast<unsigned*>(pet)[1]!=old.cls||!Curses::Player(owner)||
+    !Barbarian::RemovePet||!Barbarian::RoomDelete||!Barbarian::DeleteUnit||!SoulHarvest::Room)return;
+ if(void* room=SoulHarvest::Room(pet))Barbarian::RoomDelete(room,1,old.id);
+ Barbarian::RemovePet(game,owner,old.id,0);
+ // Native removal may already have unlinked the sentry.
+ if(WorkshopPlayer::Current(key)&&Curses::Find(game,1,old.id)==pet)Barbarian::DeleteUnit(game,pet);
+}
+inline int SentrySpeed(void* owner,unsigned cls,int overclock){
+ return (overclock>0?25+2*overclock:0)+(cls==415&&Evolved::enabled(owner,272)?30:0);
 }
 inline bool NativeSentry(unsigned cls){for(unsigned candidate:NativeSentryClasses)if(cls==candidate)return true;return false;}
+inline void BindSentry(void* pet,void* owner,unsigned now){
+ const auto cls=static_cast<unsigned*>(pet)[1],id=Barbarian::Id(pet);
+ if(!NativeSentry(cls)||id==Invalid)return;
+ Pet* available=nullptr;
+ for(auto& p:Pets){
+  if(p.id==id&&p.cls==cls){available=&p;break;}
+  if(!available&&p.id==Invalid)available=&p;
+ }
+ if(!available)return;
+ if(!Curses::Player(owner)){if(available->id==id)SentryStats::Drop(*available);return;}
+ if(available->id!=id||available->owner!=Barbarian::Id(owner))
+  *available={id,Barbarian::Id(owner),cls,now,now,now};
+ SentryStats::Publish(*available,owner);
+}
 inline void PetsFrame(void* game){
  const unsigned now=Ramp::Frame(game);
  // Discovery never mutates the world's linked unit lists.
  AuraFeatures::Units(game,1,[&](void* pet){
   unsigned cls=static_cast<unsigned*>(pet)[1];
   if(cls!=ATMGClass&&cls!=GravityClass&&cls!=EchoClass&&!NativeSentry(cls))return;
-  void* owner=Curses::SkeletonOwner(game,pet);if(!Curses::Player(owner))return;
+  void* owner=Curses::SkeletonOwner(game,pet);
+  if(NativeSentry(cls)){BindSentry(pet,owner,now);return;}
+  if(!Curses::Player(owner))return;
   Pet* slot=nullptr;for(auto& p:Pets)if(p.id==Barbarian::Id(pet)&&p.cls==cls){slot=&p;break;}
   if(!slot)for(auto& p:Pets)if(p.id==Invalid){slot=&p;p={Barbarian::Id(pet),Barbarian::Id(owner),cls,now,now,now,0,80,1};
+   if(cls==ATMGClass&&Evolved::enabled(owner,266))p.shots=100;
    p.level=std::max(1,Level(game,owner,cls==ATMGClass?266:cls==GravityClass?256:263));
    if(cls==EchoClass){
     // Visual-only Shadow Warrior: the owner-attributed echo already resolved its
@@ -215,18 +290,18 @@ inline void PetsFrame(void* game){
  for(auto& t:Pets){
   if(t.id==Invalid)continue;
   auto* pet=Curses::Find(game,1,t.id);auto* owner=Curses::Find(game,0,t.owner);
-  if(!pet||static_cast<unsigned*>(pet)[1]!=t.cls){t={};continue;}
+  if(!pet||static_cast<unsigned*>(pet)[1]!=t.cls){SentryStats::Drop(t);continue;}
   bool custom=t.cls==ATMGClass||t.cls==GravityClass||t.cls==EchoClass;
   if(!AuraFeatures::Alive(pet)||!AuraFeatures::Alive(owner)||!Barbarian::SameAuraArea(owner,pet)){
-   if(custom)Retire(game,t);else t={};continue;
+   if(custom)Retire(game,t);else SentryStats::Drop(t);continue;
   }
   if(t.cls==EchoClass){if(now>=t.born+20)Retire(game,t);continue;}
-  int boost=AuraFeatures::ActiveLevel(game,owner,276);int speed=boost?25+2*boost:0;
+  int boost=AuraFeatures::ActiveLevel(game,owner,276);int speed=SentrySpeed(owner,t.cls,boost);
   if(!custom){
    if(now<t.next)continue;t.next=now+5;
    void* list=Ramp::OriginalList(pet,SpeedState);
    if(speed){
-    if(!list){Curses::Curse request{owner,pet,276,boost,15,-1,0,SpeedState,nullptr};list=Curses::OriginalApply(&request);}
+    if(!list){Curses::Curse request{owner,pet,276,std::max(1,boost),15,-1,0,SpeedState,nullptr};list=Curses::OriginalApply(&request);}
     if(list){Curses::Write(game,list,68,speed);Curses::Write(game,list,105,speed);Ramp::SetExpiry(list,now+15);Ramp::Schedule(game,pet,12,now+15,0,0,0);}
     if(SoulHarvest::Refresh)SoulHarvest::Refresh(pet);
     if(Curses::Update)Curses::Update(pet,"Overclock sentry animation rate",0);
@@ -236,13 +311,13 @@ inline void PetsFrame(void* game){
   if(now>=t.born+(t.cls==GravityClass?GravityDuration(t.level):750U)||t.shots<=0){Retire(game,t);continue;}
   const Point center=Position(pet);
   if(t.cls==GravityClass){
-   if(now<t.next)continue;t.next=now+75;
+   if(now<t.next)continue;t.next=now+(Evolved::enabled(owner,256)?50:75);
    VisualOrigin=pet;HostAdapter.visual(Skill::Gravity,t.owner,center,15);VisualOrigin=nullptr;
    VisualOrigin=pet;
    for(auto& target:HostAdapter.targets(t.owner,center,GravityRadius(t.level)))HostAdapter.pullSlow(t.owner,target.id,center,std::min(60,20+t.level),now+75);
    VisualOrigin=nullptr;
   }else{
-   t.credit+=std::min(now-t.last,5U)*8*(100+speed);t.last=now;
+   t.credit+=std::min(now-t.last,5U)*(Evolved::enabled(owner,266)?10:8)*(100+speed);t.last=now;
    auto enemies=HostAdapter.targets(t.owner,center,8);
    if(enemies.empty()){t.credit=std::min(t.credit,2499U);continue;}
    unsigned emitted=0;
@@ -263,11 +338,13 @@ inline int HastedDeadline(unsigned now,int deadline,int speed){
 inline void __fastcall Schedule(void* game,void* unit,int event,int deadline,int a,int b,int c){
  // Shorten only native Sentry AI delays. Never touch missile, expiry, regen,
  // player, hostile-monster or unrelated minion timers, and never add events.
- if(event==2&&Curses::Monster(unit)&&NativeSentry(static_cast<unsigned*>(unit)[1])){
+ if(event==2&&WorkshopPlayer::Current(SentryStats::session.load())&&Curses::Monster(unit)&&NativeSentry(static_cast<unsigned*>(unit)[1])){
   void* owner=Curses::SkeletonOwner(game,unit);
+  if(game==Game)BindSentry(unit,owner,Ramp::Frame(game));
   if(Curses::Player(owner)){
    int level=AuraFeatures::ActiveLevel(game,owner,276);
-   if(level>0)deadline=HastedDeadline(Ramp::Frame(game),deadline,25+2*level);
+   int speed=SentrySpeed(owner,static_cast<unsigned*>(unit)[1],level);
+   if(speed>0)deadline=HastedDeadline(Ramp::Frame(game),deadline,speed);
   }
  }
  OriginalSchedule(game,unit,event,deadline,a,b,c);

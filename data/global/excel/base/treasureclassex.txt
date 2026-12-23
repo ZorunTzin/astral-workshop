@@ -2124,3 +2124,9 @@ Ws Throne Orbs			1			800		0	ws_sc2_protoss_2	1	ws_sc2_zerg_2	1	Ws League 0 0 (H)
 Ws Throne Blade			1			800		0	WsThroneBlade	1	Act 5 (H) Equip C	2																										0
 Ws Throne Mythical			1			800		0	Ws Mythical Pool	1	Ws Goblin Crafting Materials	3																										0
 Ws Throne Reward			-6			800		0	Wfs	1	Ws Throne Blade	1	Ws Throne Mythical	1	Ws Throne Runes	1	Ws Throne Orbs	1	Ws Goblin Crafting Materials	1																		0
+Ws Evolution ev1			-1					0	ev1	1																												0
+Ws Evolution ev2			-1					0	ev2	1																												0
+Ws Evolution ev3			-1					0	ev3	1																												0
+Ws Evolution ev4			-1					0	ev4	1																												0
+Ws Evolution ev5			-1					0	ev5	1																												0
+Ws Evolution ev6			-1					0	ev6	1																												0

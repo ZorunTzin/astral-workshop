@@ -11,6 +11,10 @@ inline void hit(void* b,void* p,int pct,int flat,Domain::Kind kind,int stun=0){
  Domain::Mark m{pos(p),state.last,1,float(pct),state.active?state.scaled(flat):flat,false,false,kind};
  Domain::hurt(b,MonsterRuntime::Key(p),m,false,Area,stun);
 }
+template<class F> inline void arenaTargets(void* player,F fn){
+ // The approach and the Council room share a level. A pet left at the gate is outside.
+ Domain::forTargets(state.game,player,Area,[&](void* v){if(arena(pos(v)))fn(v);});
+}
 inline void projectiles(void* player){
  for(auto& shot:state.shots){
   auto* from=living(shot.id,shot.cls);
@@ -22,11 +26,19 @@ inline void projectiles(void* player){
   if(state.n==shot.born&&(!coil||!hasPaint())&&squared(shot.start,shot.aim))SC2Ground::DirectedVisual(from,coil?WC3::CoilVisual:FX::storm_bolt,shot.start.x,shot.start.y,shot.aim.x,shot.aim.y,duration);
   if(t<1)continue;
   tail(coil?Feast:Blast,shot.at,{},3,12);
-  if(inside(pos(player),shot.at,3)){
-   int before=Ramp::GetUnit(player,6,0);
+  if(coil){
+   bool drained=false;
+   arenaTargets(player,[&](void* v){
+    if(!inside(pos(v),shot.at,3))return;
+    auto key=MonsterRuntime::Key(v);
+    int before=Ramp::GetUnit(v,6,0);
+    hit(from,v,30,spellDamage,Domain::Blade);
+    if(MonsterRuntime::Find(key)!=v||Ramp::GetUnit(v,6,0)<before)drained=true;
+   });
+   if(drained)state.restore(0,25); // One heal per projectile, even through a stack of minions.
+  }else if(inside(pos(player),shot.at,3)){
    // Price the tower hit here so Domain's native and fallback paths agree.
-   hit(from,player,coil?30:0,coil?spellDamage:5000*BossEvent::damageFactor,coil?Domain::Blade:Domain::Storm);
-   if(coil&&Ramp::GetUnit(player,6,0)<before)state.restore(0,25);
+   hit(from,player,0,5000*BossEvent::damageFactor,Domain::Storm);
   }
   shot.id=0;
  }
@@ -142,7 +154,10 @@ inline void crypt(void* b,void* player){
 inline void frost(void* b,void* p){
  auto& s=state;
  if(!b)return;
- if(s.n>=s.pulse){s.pulse=s.n+25;hit(b,p,5,0,Domain::Burn);}
+ if(s.n>=s.pulse){
+  s.pulse=s.n+25;
+  arenaTargets(p,[&](void* v){hit(b,v,5,0,Domain::Burn);});
+ }
  if(s.n>=s.nextNova){
   // Avoid a simultaneous Nova and Barrage impact as their clocks converge.
   s.nextBarrage=std::max(s.nextBarrage,s.n+13);
@@ -164,46 +179,62 @@ inline void frost(void* b,void* p){
 }
 inline void detonate(void* player){
  auto& s=state;
- bool barrageHit=false;
+ bool barrageResolved=false;
  for(auto& m:s.danger){
   bool insect=m.kind==Spike||m.kind==Emergence;
   auto* b=lord(insect?1:2);
   if(!b){m.end=s.n;continue;}
   if(s.n<m.end)continue;
-  auto p=pos(player);
   if(m.kind==Spike){
    tail(Shard,m.from,m.to,m.r,18);
    if(!hasPaint()&&squared(m.from,m.to))SC2Ground::DirectedVisual(b,FX::spines,m.from.x,m.from.y,m.to.x,m.to.y,15);
-   if(lineHit(m.from,m.to,p,m.r))hit(b,player,50,1,Domain::Physical,13);
+   arenaTargets(player,[&](void* v){
+    if(lineHit(m.from,m.to,pos(v),m.r))hit(b,v,50,1,Domain::Physical,13);
+   });
   }else if(m.kind==Emergence){
    // Leave enough time for two complete three-lane volleys even
     // when Burrow uses the last survivor's shorter cooldown.
     bury(b,false);s.dig=0;s.nextSpike=s.n+s.delay(40);
    move(b,m.from);tail(Eruption,m.from,{},m.r,28);
    if(!hasPaint())SC2Ground::Visual(b,FX::spines,m.from.x,m.from.y,16);
-   if(inside(p,m.from,m.r)){
-    hit(b,player,100,0,Domain::Burn);
-    if(MonsterRuntime::Living(player)){
+   arenaTargets(player,[&](void* v){
+    auto p=pos(v);
+    if(!inside(p,m.from,m.r))return;
+    auto key=MonsterRuntime::Key(v);
+    hit(b,v,100,0,Domain::Burn);
+    if(MonsterRuntime::Find(key)==v&&MonsterRuntime::Living(v)){
      if(!squared(m.from,p))++p.x;
-     move(player,safe(towards(p,{2*p.x-m.from.x,2*p.y-m.from.y},6),true));
+     move(v,safe(towards(p,{2*p.x-m.from.x,2*p.y-m.from.y},6),true));
     }
-   }
+   });
   }else if(m.kind==Nova){
    tail(IceWave,m.from,{},m.r,21);
-   if(inside(p,m.from,m.r)){
-    hit(b,player,60,spellDamage,Domain::Wave);
-    if(MonsterRuntime::Living(player))WC3::Debuff(b,player,WC3::SlowState,67,-35,50);
-   }
+   arenaTargets(player,[&](void* v){
+    if(!inside(pos(v),m.from,m.r))return;
+    auto key=MonsterRuntime::Key(v);
+    hit(b,v,60,spellDamage,Domain::Wave);
+    if(MonsterRuntime::Find(key)==v&&MonsterRuntime::Living(v))WC3::Debuff(b,v,WC3::SlowState,67,-35,50);
+   });
   }else if(m.kind==Barrage){
    tail(Ice,m.from,{},m.r,150);tail(IceBurst,m.from,{},m.r,22);
-   if(!barrageHit&&inside(p,m.from,m.r)){hit(b,player,45,spellDamage,Domain::Wave);barrageHit=true;}
+   if(barrageResolved)continue;
+   barrageResolved=true;
+   // Each unit can be struck by one of the simultaneous circles, never twice.
+   arenaTargets(player,[&](void* v){
+    auto p=pos(v);
+    for(auto& q:s.danger)if(q.kind==Barrage&&q.end<=s.n&&inside(p,q.from,q.r)){
+     hit(b,v,45,spellDamage,Domain::Wave);break;
+    }
+   });
   }
  }
  s.danger.erase(std::remove_if(s.danger.begin(),s.danger.end(),[&](auto& m){return m.end<=s.n;}),s.danger.end());
- if(auto* b=lord(2);b&&MonsterRuntime::Living(player)&&s.n%5==0){
-  for(auto& pool:s.tails)if(pool.kind==Ice&&pool.end>s.n&&inside(pos(player),pool.from,pool.r)){
-   WC3::Debuff(b,player,WC3::SlowState,67,-35,12);break;
-  }
+ if(auto* b=lord(2);b&&s.n%5==0&&std::any_of(s.tails.begin(),s.tails.end(),[&](auto& q){return q.kind==Ice&&q.end>s.n;})){
+  arenaTargets(player,[&](void* v){
+   for(auto& pool:s.tails)if(pool.kind==Ice&&pool.end>s.n&&inside(pos(v),pool.from,pool.r)){
+    WC3::Debuff(b,v,WC3::SlowState,67,-35,12);break;
+   }
+  });
  }
 }
 inline void leave(){
@@ -290,6 +321,8 @@ inline void fight(void* p){
  auto& s=state;
  if(!s.ready){s.ready=muster(p);if(!s.ready)return;}
  if(s.n%25==0&&s.lost()<3&&!muster(p)){s.ready=false;return;}
+ // Start together after the last spawn. A room reload or re-entry keeps this deadline.
+ if(!s.openingUntil)s.openingUntil=s.last+Domain::openingTicks;
  if(s.n%5==0)Domain::reap();
  rally(p);
  if(s.lost()>=3){s.iceFlights={};s.danger.clear();s.shots.clear();s.flies.clear();s.pact=s.dig=0;return;}

@@ -88,7 +88,7 @@ The tree uses native node tooltips, selection images, and counter segments.
 F9 opens and closes the tree. Selection and counter updates resolve direct
 native children on the UI thread through the layout verified for D2R build
 93847. A byte guard prevents this path on unsupported builds. The overlay
-callback handles cursor hit testing only. The panel stays open while its
+callback handles cursor hit testing and draws the two tabs and the class-specific Skill Evolution page. The panel stays open while its
 existing marks and digit segments change.
 
 For build 93847, native drawing checks widget byte 0x51. The updater verifies the corresponding native setter before changing this field. Inter-region shortcut lines and their allocation shortcuts have been removed.

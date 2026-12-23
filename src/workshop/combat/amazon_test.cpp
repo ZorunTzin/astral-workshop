@@ -6,6 +6,9 @@ static unsigned VisualPackets=0;
 static bool SteeringReady=false;
 static Unit VisualArrow;
 static unsigned Landings=0;
+static Unit PounceVictim;
+static unsigned PounceHits=0;
+static std::set<std::pair<int,int>> PounceDirections;
 static Unit SplashTargets[5];
 static unsigned SplashHits=0;
 int main(){
@@ -103,6 +106,35 @@ int main(){
  victim.x=39;Amazon::ConsiderPounceTarget(game,&player,&victim,nearest,distance);assert(!nearest);
  victim.x=25;victim.room=2;Amazon::ConsiderPounceTarget(game,&player,&victim,nearest,distance);assert(!nearest);
  assert(Amazon::PounceRadius==9.0);
+ // A rejected relocation must be silent. A valid cast displays a complete
+ // six-yard ring at the resolved landing even if the click was displaced.
+ PounceVictim=victim;PounceVictim.room=1;PounceVictim.x=35;PounceVictim.y=50;
+ auto prevFind=Curses::Find;auto prevTarget=Assassin::GetTarget;auto prevHit=Curses::NativeMissileHit;
+ Assassin::GetTarget=[](void*,void*)->void*{return &PounceVictim;};
+ Curses::Find=[](void*,int type,unsigned id)->void*{return type==1&&id==PounceVictim.id?&PounceVictim:nullptr;};
+ void* foe=&PounceVictim;std::memcpy(game+0x2630,&foe,8);
+ VisualPackets=0;
+ Amazon::PublishMissiles=[](void* a,void** waves,unsigned char n,void* anchor,void* target,unsigned short token){
+  assert(a==&VisualArrow&&waves[0]==a&&n==1&&anchor==a&&!target&&!token);++VisualPackets;
+ };
+ Pulse::OriginalCreate=[](void*,void* raw)->void*{
+  auto p=static_cast<Pulse::Params*>(raw);
+  if(p->missile==Amazon::PounceRing){
+   assert(p->owner==&player&&p->origin==&player&&!p->target&&p->x==34&&p->y==50);
+   assert(p->skill==Amazon::PounceVisual&&p->range==8&&p->level==12);
+   PounceDirections.emplace(p->targetX,p->targetY);
+  }else assert(p->missile==Amazon::PounceHit&&p->target==&PounceVictim);
+  VisualArrow.cls=p->missile;return &VisualArrow;
+ };
+ Curses::NativeMissileHit=[](void*,void*,void* enemy,int){assert(enemy==&PounceVictim);++PounceHits;return 1;};
+ assert(!Amazon::Cast(game,&player,19,12)&&!VisualPackets&&!PounceHits);
+ Amazon::Relocate=[](void*,void*,void*,int x,int y,int,int){player.x=x-1;player.y=y;};
+ assert(Amazon::Cast(game,&player,19,12)==1&&PounceHits==1&&VisualPackets==16&&PounceDirections.size()==16);
+ // If visuals are unavailable, the original landing damage still works.
+ Amazon::PublishMissiles=nullptr;
+ assert(Amazon::Cast(game,&player,19,12)==1&&PounceHits==2&&VisualPackets==16);
+ std::memset(game+0x2630,0,8);player.x=player.y=20;Curses::Find=prevFind;Assassin::GetTarget=prevTarget;
+ Curses::NativeMissileHit=prevHit;Amazon::Relocate=nullptr;Pulse::OriginalCreate=nullptr;VisualArrow.cls=Amazon::MultiArrow;
 
  // Both movement and frame fallback may see the same outgoing arrow.
  // They must publish one visual only, without creating another damage unit.

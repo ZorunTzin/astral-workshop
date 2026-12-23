@@ -135,6 +135,8 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  Curses::NativeMissileHit=nullptr;Pulse::OriginalCreate=[](void*,void*)->void*{return nullptr;};
  n=500;step(14210,10150);
  auto& fight=Domain::f;
+ const auto opened=n;
+ assert(fight.openingUntil==opened+75);
  auto* boss=Domain::find(fight.id,Domain::Boss);assert(boss&&Domain::immune(game,boss));
  assert(EliteResistance::Scale(boss,100)==0);
  static int focus=0;
@@ -156,7 +158,28 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   static_cast<Unit*>(Domain::find(c.id,1853))->mode=12;
   Siege::Death(game,c.id,Domain::Crystal,n);
  }
+ // Removing the first crystal instantly must not bypass the opening.
+ assert(!Domain::shield()&&Domain::immune(game,boss));
+ // A separately delivered hit/leech packet must be suppressed as well.
+ Curses::BlockOpeningHit=BlockBossOpeningHit;
+ static int leechCalls=0;
+ Curses::OriginalHitLeech=[](void*,void*,void*,void*){++leechCalls;};
+ SetUnit(boss,6,123,0);SetUnit(boss,7,456,0);
+ blocked[4]=3;std::memcpy(blocked+0x134,&blast,4);
+ Curses::OnHitLeech(game,&player,boss,blocked);
+ assert(!leechCalls&&blocked[4]==1&&Barbarian::ReadDamage(blocked,0x134)==0);
+ assert(GetUnit(boss,6,0)==Domain::bossLife&&GetUnit(boss,7,0)==Domain::bossLife);
+ fight.last=opened+74;
+ blocked[4]=3;
+ std::memcpy(blocked+0x134,&blast,4);
+ Domain::limit(game,boss,blocked);
+ assert(Domain::immune(game,boss)&&blocked[4]==1&&Barbarian::ReadDamage(blocked,0x134)==0);
+ assert(fight.life==4000000*256);
+ ++fight.last;
  assert(!Domain::immune(game,boss));
+ Curses::OnHitLeech(game,nullptr,boss,blocked);assert(leechCalls==1);
+ // Resume the isolated attack rotation with the opening already elapsed.
+ fight.last=n;fight.openingUntil=0;
  int mx=GetUnit(boss,7,0);
  unsigned char packet[512]{};int hit=mx/3;std::memcpy(packet+0x134,&hit,4);
  Domain::limit(game,boss,packet);assert(fight.life==mx-hit/4&&Barbarian::ReadDamage(packet,0x134)==hit/4);
@@ -268,6 +291,39 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  }
  SetUnit(&player,41,0,0);
  Curses::NativeMissileHit=nullptr;Pulse::OriginalCreate=[](void*,void*)->void*{return nullptr;};
+ {
+  // Same mark, different max life. Resolve each pet by id even when an
+  // earlier target disappears and invalidates the game's linked list.
+  auto owner=Curses::Owner;
+  Curses::Owner=[](void*,void* v)->void*{return static_cast<Unit*>(v)->cls==12?nullptr:&player;};
+  auto member=[&](int slot,int cls){
+   auto* u=static_cast<Unit*>(ASpawn(game,nullptr,player.x,player.y,cls,1,-1,0));
+   u->stats[6]=u->stats[7]=50000*256;
+   std::memcpy(game+0x2630+slot*8,&u,8);
+   return u;
+  };
+  auto* pet=member(0,363);
+  auto* hire=member(1,271);
+  auto* primal=member(2,SC2Items::PrimalZerglingClass);
+  auto* hostile=member(3,12);
+  auto* distantPet=member(4,363);distantPet->x+=10;
+  auto* otherArea=member(5,363);otherArea->room=172;
+  auto* dead=member(6,363);dead->mode=12;
+  SetUnit(&player,6,10000*256,0);SetUnit(&player,7,10000*256,0);
+  Domain::Mark sample{Domain::pos(&player),n,5,80,0};
+  Domain::impacts(&player,{sample});
+  assert(player.stats[6]==2000*256&&pet->stats[6]==10000*256&&hire->stats[6]==30000*256);
+  for(auto* u:{primal,hostile,distantPet,otherArea,dead})assert(u->stats[6]==50000*256);
+  int seen=0;
+  Domain::forTargets(game,&player,171,[&](void* v){
+   if(v==&player)ADelete(game,pet);
+   else assert(v==hire||v==distantPet);
+   ++seen;
+  });
+  assert(seen==3);
+  std::memset(game+0x2630,0,7*8);Curses::Owner=owner;
+  puts("PASS 75 opening frames, 80% per victim, hireling half, Primal exclusion, area, radius and despawn");
+ }
  std::fill(std::begin(fight.next),std::end(fight.next),n+1000);
  fight.melee=n+1000;
  SetUnit(&player,6,10000*256,0);
@@ -366,20 +422,20 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  Domain::limit(game,boss,packet);assert(fight.lethal&&!fight.won);
  Siege::Death(game,fight.id,Domain::Boss,n);assert(fight.confirmed);
  static int payouts=0;
- MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{assert(tc==(payouts==0?2431:2222));++payouts;return 1;};
+ MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{assert(tc==(payouts==0?2431:payouts==1?2442:2222));++payouts;return 1;};
  for(int i=0;i<2;i++)Domain::loot(game,boss,&player,2431,0,0,0,0,0,0);
- assert(fight.paid&&payouts==1);
+ assert(fight.paid&&payouts==2);
  step(14250,10150);assert(fight.stones.empty()&&fight.rifts.empty()&&fight.walls.empty()&&Domain::display.shapes.empty());
  for(int i=0;i<16;i++)step(Siege::X+575,10150);
- assert(fight.won&&payouts==1);
+ assert(fight.won&&payouts==2);
  fight.paid=false;
  Unit other{};other.type=1;other.cls=12;
  Domain::loot(game,&other,&player,10,0,0,0,0,0,0);
- assert(!fight.paid&&payouts==1);
+ assert(!fight.paid&&payouts==2);
  Unit nexus{};nexus.type=1;nexus.cls=Siege::Nexus;nexus.id=81234;
  Siege::Slot ns{0,0,Siege::Nexus,100};ns.spawned=true;ns.id=nexus.id;Siege::slots.push_back(ns);
  for(int i=0;i<2;++i)assert(Siege::Loot(game,&nexus,&player,2220,0,0,0,0,0,0));
- assert(payouts==21);
+ assert(payouts==12&&SC2League::RewardTotal(120)==20); // Boss + proof, ten tier-2 rolls for this Nexus.
  // Live walls must enter native death before any retirement.
  fight.remnants.clear();
  auto* wall=ASpawn(game,nullptr,14230,10151,340,1,-1,0);
@@ -398,5 +454,30 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  ++fight.last;Domain::reap();assert(removed==beforeCleanup+1&&Domain::find(wallId,340));
  Frame(1);Siege::Frame(game);
  assert(!fight.id&&fight.marks.empty()&&fight.stones.empty()&&fight.remnants.empty());
- puts("PASS siege");
+ // Streaming in an existing boss must initialize its life even without spawn().
+ player.room=171;player.x=14210;player.y=10150;
+ void* adopted=ASpawn(game,nullptr,Domain::cx,Domain::cy,Domain::Boss,1,-1,0);
+ std::memcpy(game+0x2630,&adopted,8);
+ fight.prepared=true;fight.last=50;fight.grace=99;
+ Domain::tick(&player);
+ assert(fight.id==Barbarian::Id(adopted)&&fight.life==Domain::bossLife&&fight.stage==1&&!fight.haste);
+ assert(GetUnit(adopted,6,0)==Domain::bossLife&&GetUnit(adopted,7,0)==Domain::bossLife);
+ assert(Domain::immune(game,adopted)&&fight.openingUntil==125);
+ // Native deaths can arrive at Drop before any damage or death callback.
+ payouts=0;
+ auto drop=[&](){assert(Siege::Loot(game,adopted,&player,2431,0,0,0,0,0,0));};
+ auto* actor=static_cast<Unit*>(adopted);
+ actor->mode=12;fight.escaped=true;drop(); // Opening.
+ Frame(125);fight.last=125;fight.escaped=false;drop(); // Mandatory crystal still ahead.
+ fight.escaped=true;fight.crystalDue=true;drop();fight.crystalDue=false;
+ fight.stones.push_back({98765,{},1});drop();fight.stones.clear();
+ fight.paused=125;drop();fight.paused=0;
+ ++actor->id;drop();--actor->id;
+ actor->mode=1;drop(); // Non-death treasure request.
+ assert(!fight.lethal&&!fight.paid&&!payouts);
+ SetUnit(actor,6,0,0);drop();
+ assert(fight.life==0&&fight.lethal&&fight.finish==125&&fight.paid&&payouts==2);
+ Siege::Death(game,fight.id,Domain::Boss,125);drop();
+ assert(fight.confirmed&&payouts==2);
+ puts("PASS siege, adopted boss life, opening leech and ten Nexus rolls");
 }

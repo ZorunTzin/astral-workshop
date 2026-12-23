@@ -42,31 +42,44 @@ inline std::wstring wide(const char* s){
  if(!s||!*s)return {};int n=MultiByteToWideChar(CP_UTF8,0,s,-1,nullptr,0);if(n<1)return {};
  std::wstring out(n,L'\0');MultiByteToWideChar(CP_UTF8,0,s,-1,out.data(),n);out.pop_back();return out;
 }
-// Legacy read-only adapter already used by forge_tooltip.inc. Resolve a live
-// client unit on the UI thread; copy stats and never retain native pointers.
-inline bool searchStats(const Items::ItemInfo& info,int* values) noexcept {
+// The checked client resolver is installed before WorkshopStash. Use the
+// item's effective totals, including sockets. Never retain the native unit.
+using SearchValues=std::array<std::int64_t,std::size(SearchStats)>;
+inline bool liveStats(const Items::ItemInfo& info,SearchValues& values) noexcept {
  __try {
-  auto core=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"D2RCore.dll"));
-  const unsigned char guard[]={0x44,0x89,0xf9,0x31,0xd2,0xff,0x15,0x94,0x34,0x2e,0x00};
-  if(!core||!readItemStat||std::memcmp(core+0x41d309,guard,sizeof(guard)))return false;
-  auto lookup=*reinterpret_cast<void*(__fastcall**)(unsigned,unsigned)>(core+0x7007a8);
-  if(!lookup)return false;auto unit=static_cast<unsigned*>(lookup(info.runtimeId,4));
+  if(!WorkshopPlayer::Find||!readItemStat)return false;
+  auto* unit=static_cast<unsigned*>(WorkshopPlayer::Find(info.runtimeId,4));
   if(!unit||unit[0]!=4||unit[1]!=info.classId||unit[2]!=info.runtimeId)return false;
-  for(size_t i=0;i<std::size(SearchStats);++i)values[i]=readItemStat(unit,SearchStats[i].id,0);
+  for(size_t i=0;i<values.size();++i)values[i]=readItemStat(unit,SearchStats[i].id,0);
   return true;
  }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
+// A shared page can expose an item handle without a locally resolvable unit.
+// ItemDetails contains individual list entries, not final stat totals.
+inline bool detailStats(const Items::ItemInfo& info,SearchValues& values) noexcept {
+ if(!info.handle||!HasItemServiceField(items,ItemServiceDetailsFieldEnd)||!items->getItemDetails)return false;
+ Items::ItemDetails details{.structSize=Items::ItemDetailsSize};
+ std::array<Items::ItemStatValue,512> stats{};
+ if(items->getItemDetails(context,info.handle,&details,stats.data(),unsigned(stats.size()))!=Items::Result::Success||
+    details.statCount>stats.size())return false;
+ values.fill(0);
+ for(unsigned j=0;j<details.statCount;++j){
+  const auto& stat=stats[j];if(stat.layer||!stat.value)continue;
+  for(size_t i=0;i<values.size();++i)if(stat.statId==unsigned(SearchStats[i].id)){values[i]+=stat.value;break;}
+ }
+ return true;
+}
 inline std::wstring affixText(const Items::ItemInfo& info){
  if(!(info.stateFlags&Items::ItemStateIdentified))return {};
- std::array<int,std::size(SearchStats)> values{};std::wstring text;
- if(!searchStats(info,values.data()))return text;
+ SearchValues values{};std::wstring text;
+ if(!liveStats(info,values)&&!detailStats(info,values))return text;
  int resistanceCount=0;
  for(size_t i=0;i<values.size();++i){if(!values[i])continue;
   text+=L" ";text+=wide(values[i]>0?SearchStats[i].positive:SearchStats[i].negative);
   int id=SearchStats[i].id;if((id==39||id==41||id==43||id==45)&&values[i]>0)++resistanceCount;
   if(id==17||id==18)text+=L" enhanced weapon damage";
  }
- if(resistanceCount==4)text+=L" all resistances all resist";
+ if(resistanceCount==4)text+=L" to all resistances all resists allres";
  return text;
 }
 inline std::wstring section(int page){return L"profile"+std::to_wstring(profile)+L"-season"+std::to_wstring(activeSeason)+L"-page"+std::to_wstring(page+1);}
@@ -258,22 +271,21 @@ inline void rebuild(){
  }
  resultOffset=std::clamp(resultOffset,0,std::max(0,(int(results.size())-1)/10*10));
 }
-struct Capture {int page;unsigned unmapped=0;unsigned seen=0;std::vector<Found> items;};
+struct Capture {unsigned unmapped=0;unsigned seen=0;std::vector<Items::ItemInfo> items;};
 inline Inventory::IterationAction __cdecl collect(const PluginContext*,const Items::ItemInfo* item,void* data) noexcept {
  auto& c=*static_cast<Capture*>(data);
  if(!item||item->container!=Items::ItemContainer::SharedStash)return Inventory::IterationAction::Continue;
  ++c.seen;
  if(item->sharedStashPage==UINT32_MAX){++c.unmapped;return Inventory::IterationAction::Continue;}
  if(item->sharedStashPage>=unsigned(total))return Inventory::IterationAction::Continue;
- int w=1,h=1;for(auto& e:BaseNames)if(normalizedCode(e.key)==normalizedCode(item->code)){w=e.width;h=e.height;break;}
- c.items.push_back({int(item->sharedStashPage),item->x,item->y,itemName(*item),w,h,affixText(*item)});return Inventory::IterationAction::Continue;
+ c.items.push_back(*item);return Inventory::IterationAction::Continue;
 }
 inline bool capture(){
  if(current<0||activeSeason!=0)return false;
  PlayerHandle player{};auto pr=inventory->getLocalPlayer(context,&player);
  if(pr!=Inventory::Result::Success){report(L"Cannot read local player ("+std::to_wstring(unsigned(pr))+L").");return false;}
  Inventory::ItemFilter filter{.structSize=Inventory::ItemFilterSize,.containerMask=Items::ContainerBit(Items::ItemContainer::SharedStash)};
- Capture c{current};auto result=inventory->forEachInventoryItem(context,player,&filter,collect,&c);
+ Capture c;auto result=inventory->forEachInventoryItem(context,player,&filter,collect,&c);
  int after, pages, seas;
  if(result!=Inventory::Result::Success||!state(after,pages,seas)||after!=current||seas!=activeSeason){
   report(L"Cannot read shared page ("+std::to_wstring(unsigned(result))+L").");
@@ -284,7 +296,13 @@ inline bool capture(){
  // normal numbered pages. Keep only explicit page identities, never guess one.
  bool first=!known[current];std::array<bool,1000> replaced{};
  cache[current].clear();known[current]=true;replaced[current]=true;
- for(auto& item:c.items){int p=item.page;if(!replaced[p]){cache[p].clear();replaced[p]=true;known[p]=true;}cache[p].push_back(std::move(item));}
+ // Resolve item details only after enumeration completes. The cache keeps
+ // plain text, never live units or loader handles.
+ for(const auto& item:c.items){
+  int p=int(item.sharedStashPage);if(!replaced[p]){cache[p].clear();replaced[p]=true;known[p]=true;}
+  int w=1,h=1;for(auto& e:BaseNames)if(normalizedCode(e.key)==normalizedCode(item.code)){w=e.width;h=e.height;break;}
+  cache[p].push_back({p,item.x,item.y,itemName(item),w,h,affixText(item)});
+ }
  rebuild();
  if(first){char log[160];std::snprintf(log,sizeof(log),"[stash] Indexed page=%d items=%zu sharedItemsSeen=%u ignoredSpecial=%u",current+1,cache[current].size(),c.seen,c.unmapped);context->LogInfo(log);}
  return true;

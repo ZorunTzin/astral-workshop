@@ -6,7 +6,7 @@ Click the **Organizer** button to the left of the page navigation in the open Sh
 - Enter a new name in **Page name** and click **Save name**. An empty name restores Unnamed.
 - **Favorite / Unstar** and the six color swatches immediately save changes to the current page.
 - Enter a page from 1 to 1000 and click **Go**. Names/colors/favorites are separate for the automatically detected character SC/HC profile and current/previous season.
-- Search is case-insensitive and accepts multiple words. English base/unique/set names, runeword name IDs, quality and item codes are indexed. Delete the search text and click **Search** to remove the filter. Random rare names and affix text are not indexed.
+- Search is case-insensitive and accepts multiple words. English base/unique/set names, runeword name IDs, quality and item codes are indexed. Delete the search text and click **Search** to remove the filter. Identified items are searchable by their English stat descriptions. Random rare names are not indexed.
 - The visible current-season page refreshes automatically on the UI thread after navigation settles. The applied result list updates after captures; typing alone does not change the filter. Click **Search** to apply the draft. Previously visited pages remain searchable during the session. The counter identifies coverage; unvisited pages are not searched.
 - **Scan / Stop** visits pages without moving items. Results appear progressively. Stop, manual navigation or selecting a result cancels scanning; it does not return to the starting page. A full 1000-page scan takes several minutes.
 - Clicking a result opens its page and keeps the organizer open. Search matches get a gold outline; other items are dimmed. The page name/color remains visible below navigation. Reopen the menu with the Organizer button to edit/clear the search.
@@ -41,7 +41,7 @@ Validation: item_sort_test.cpp exercises category order, case-insensitive alphab
 ### Sort and affix search follow-up
 Sort uses the same 240x64, Georgia/gold sprite style as Organizer. Removed the redundant cross-thread getItemInfo comparison: shared page metadata is supplied by inventory enumeration and is not a reliable comparison across read paths. Transactions remain responsible for validating moves. Rejection codes and failed operation indices are logged.
 
-Search indexes actual nonzero layer-zero item stats with English descriptions from ItemStatCost/localized strings, using the byte-guarded legacy client accessor already used by forged item tooltips. Identified items support searches such as enhanced weapon damage and all resistances (the latter requires all four positive resistance stats). Name display remains separate; matching and highlighting both use name plus stat text. Layered skill/proc descriptions are not yet fully indexed.
+For identified items the Organizer indexes nonzero layer-zero stats using the English ItemStatCost descriptions. It reads effective item totals using the same checked resolver as the forge tooltip. If a shared stash item has a handle but no live client unit, the loader's ItemDetails service supplies its magic stat entries. Repeated entries are added before checking the signs. Search for **all res**, **allres** or **all resistances** to find items with positive fire, cold, lightning and poison resistance. Search results and cell highlighting use the same name and stat text. Layered skill and proc descriptions are not fully indexed.
 
 
 ### Authoritative sort handles and result scrolling

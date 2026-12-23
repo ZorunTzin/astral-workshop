@@ -59,13 +59,26 @@ inline bool NativeValidate(const D2RL::Items::ItemInfo& item,const Collection& c
  return owner(c.merc)==c.player&&!dead(c.merc)&&req(unit,c.merc,0,0,0,0,0)!=0;
 }
 inline bool (*Validate)(const D2RL::Items::ItemInfo&,const Collection&)=NativeValidate;
-// UniqueItems.txt gives Argo's Anchor a distinct carry1 group. FMMP 0.25.5
-// groups it with unrelated uniques, dropping the later item's entire stat list.
+// FMMP 0.25.5 uses group 1 for unrelated uniques, dropping later stat lists.
+// For affected charms, match the base code before restoring UniqueItems.txt carry1.
 inline constexpr int ArgoAnchorRecord=1383;
-inline unsigned Group(unsigned record){
- const unsigned groups[][2]={{381,1002},{400,1003},{401,1},{402,1},{403,1},{404,1},{405,1},{406,1},{427,1004},{433,1004},{434,1004},{435,1004},{436,1004},{437,1004},{1381,1},{1382,1},{ArgoAnchorRecord,1103},{1384,1},{1385,1},{1386,1},{1387,1},{1388,1},{1389,1},{1408,1},{1409,1},{1410,1}};
- for(auto& g:groups)if(g[0]==record)return g[1];return 0;
+struct CarryGroup {unsigned record,group;int cells=0;};
+inline CarryGroup LookupCarryGroup(unsigned record){
+ static constexpr CarryGroup groups[]={
+  {381,1002},{400,1003},{401,1},{402,1},{403,1},{404,1},{405,1},{406,1},
+  {427,1004},{433,1004},{434,1004},{435,1004},{436,1004},{437,1004},
+  {1381,1101,1}, // Autumn's Avatar
+  {1382,1},
+  {ArgoAnchorRecord,1103,1},
+  {1384,1},{1385,1},
+  {1386,1106,2}, // Life & Death
+  {1387,1107,2}, // Throne of Power
+  {1388,1},{1389,1},{1408,1},{1409,1},{1410,1}
+ };
+ for(auto& g:groups)if(g.record==record)return g;
+ return {};
 }
+inline unsigned Group(unsigned record){return LookupCarryGroup(record).group;}
 inline bool Recover(const D2RL::PluginContext* context,const D2RL::Items::ItemInfo& item,Collection& c){
  using namespace D2RL;
  if(!Items||!Items->getItemInfo||!HasItemServiceField(Items,ItemServiceDetailsFieldEnd)||!Items->getItemDetails||!AddEntry||!AddStat||!Validate(item,c))return false;
@@ -102,15 +115,15 @@ inline Action __cdecl Collect(const D2RL::PluginContext* context,const D2RL::Ite
  if(!valid||!item||item->structSize<D2RL::Items::ItemInfoSize||
     item->quality!=D2RL::Items::Quality::Unique||!Cells(item->code)||!(item->stateFlags&D2RL::Items::ItemStateIdentified)||
     item->container!=D2RL::Items::ItemContainer::CustomPage||item->inventoryPage!=6)return result;
- const bool argo=item->qualityRecordId==ArgoAnchorRecord;
- if(argo&&Cells(item->code)!=1)return result;
+ const auto carry=LookupCarryGroup(unsigned(item->qualityRecordId));
+ if(carry.cells&&Cells(item->code)!=carry.cells)return result;
  if(result==Action::Continue){
   // Correct only the eligible item FMMP just appended. Skips and requirement
   // failures remain authoritative. Recovery below uses the same group table.
-  if(argo&&c->valid&&count()==before+1){
+  if(carry.cells&&c->valid&&count()==before+1){
    auto& entry=c->entries.begin[before];
    if(entry.eligible&&entry.id==item->runtimeId&&entry.seed==item->itemSeed&&entry.group==1)
-    entry.group=Group(ArgoAnchorRecord);
+    entry.group=carry.group;
   }
   return result;
  }

@@ -61,4 +61,24 @@ int main(){
  player.stats[6]=0;Frame(205);AuraBuffs::OnFrame(game);
  assert(AuraBuffs::Reservation(game,&player)==0);
  std::puts("PASS: five Assassin reservations coexist, use efficiency, survive renewal and clean up on toggle/death.");
+ static Unit sentry;
+ static int removed=0,deleted=0;
+ static bool linked=true,removeUnlinks=true,hasOwner=true;
+ sentry.type=1;sentry.cls=Assassin::ATMGClass;sentry.id=200;
+ Curses::Find=[](void*,int type,unsigned id)->void*{
+  if(type==0&&id==player.id&&hasOwner)return &player;
+  return type==1&&id==sentry.id&&linked?&sentry:nullptr;
+ };
+ SoulHarvest::Room=[](void* u){return u;};
+ Barbarian::RoomDelete=[](void*,unsigned,unsigned){};
+ Barbarian::RemovePet=[](void*,void*,unsigned,int){++removed;if(removeUnlinks)linked=false;};
+ Barbarian::DeleteUnit=[](void*,void* pet){assert(linked&&pet==&sentry);++deleted;linked=false;};
+ auto retire=[](){
+  Assassin::Pet slot{sentry.id,player.id,sentry.cls};linked=true;
+  Assassin::Retire(game,slot);assert(slot.id==AssassinPreview::Invalid);
+ };
+ retire();assert(removed==1&&deleted==0);
+ removeUnlinks=false;retire();assert(removed==2&&deleted==1);
+ hasOwner=false;retire();assert(removed==2&&deleted==1);
+ std::puts("PASS: no second deletion after native removal or owner loss.");
 }

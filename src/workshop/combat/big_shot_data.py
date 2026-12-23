@@ -36,6 +36,7 @@ def install(root):
   carrier.update(pSrvDoFunc='1',pCltDoFunc='1',pSrvHitFunc='',pCltHitFunc='',pSrvDmgFunc='',Skill=NAME,SrcDamage='128',ClientSend='0',Vel='6',MaxVel='6',VelLev='0',Range='125',CollideType='6',CollideKill='1',ClientCol='1',ToHit='0',Size='1',NextHit='0',NextDelay='0',EType='',CanSlow='0')
   ring=put(ms,'Missile','workshop_big_shot_nova',by['workshop_stomp_ring'],'*ID')
   ring.update(Skill='',SrcDamage='0',ClientSend='0',CollideType='0',ClientCol='0',CollideKill='0',Range='8',Vel='24',MaxVel='24',VelLev='0',ToHit='0',EType='')
+  ring.update(Light='2',Red='255',Green='165',Blue='82',ProgOverlay='')
   hit=put(ms,'Missile','workshop_big_shot_hit',by['workshop_assassin_hit'],'*ID')
   # Native weapon-hit initialization supplies leech and item on-hit metadata.
   hit.update(Skill=NAME,SrcDamage='128',ClientSend='0',ToHit='0',NextHit='0',NextDelay='0',EType='',ResultFlags='4',HitFlags='0',HitClass='10',ReturnFire='1',GetHit='1',HitSound='',TravelSound='',ExplosionMissile='')

@@ -1,0 +1,87 @@
+{
+  "type": "UnitDefinition",
+  "name": "ws_frozen_orb_shard",
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/missiles/ice_IceFrozenOrb/fx_ice_frozen_orb.particles"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "physics": [],
+    "models": [
+      {
+        "path": "data/hd/vfx/meshes/fx_mesh_polarDisc.model"
+      }
+    ],
+    "textures": [
+      {
+        "path": "data/hd/vfx/textures/mask/T_FX_Flash_Center.texture"
+      }
+    ],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1780552912,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "entity_root_UnitRoot",
+          "state_machine_filename": "",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0,
+            "y": 0.3826834,
+            "z": 0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_vfx1",
+      "id": 3823002074,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx1_VfxDefinition",
+          "filename": "data/hd/vfx/particles/missiles/ice_IceFrozenOrb/fx_ice_frozen_orb.particles",
+          "hardKillOnDestroy": false
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "entity_vfx1_TransformDefinition",
+          "position": {
+            "x": 0,
+            "y": 2,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 0.7,
+            "y": 0.7,
+            "z": 0.7
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    }
+  ]
+}

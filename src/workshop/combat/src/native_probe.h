@@ -174,7 +174,7 @@ inline void __cdecl OnMonsterDeath(const D2RL::PluginContext*,
         event->monster.type != D2RL::Lifecycle::UnitType::Monster)
         return;
     void* game = SoulHarvest::Session;
-    if (!game || game != Curses::ObservedGame)
+    if (!game || game != Curses::ObservedGame || !WorkshopPlayer::Current(SoulHarvest::SessionKey))
         return;
     void* corpse = Curses::Find(game, 1, event->monster.id);
     if (!Curses::Monster(corpse) || static_cast<unsigned*>(corpse)[1] != event->monster.classId)

@@ -1,0 +1,389 @@
+{
+  "6": {
+    "calc1": "min(par1+lvl/par2, 9)"
+  },
+  "10": {
+    "calc1": "ln34+(skill('Impale'.blvl)+skill('Fend'.blvl))*par6"
+  },
+  "11": {
+    "ELenSymPerCalc": ""
+  },
+  "12": {
+    "D_dsc2calca3": "50"
+  },
+  "14": {
+    "D_dsc2calca1": "8+lvl",
+    "M1075_Range": "16",
+    "calc1": "8+lvl"
+  },
+  "15": {
+    "M38_Range": "25",
+    "M39_Range": "25"
+  },
+  "16": {
+    "calc1": "min(par1+lvl/par2, 3)"
+  },
+  "20": {
+    "calc1": "1+skill('Lightning Fury'.blvl)/5+skill('Charged Strike'.blvl)/5"
+  },
+  "21": {
+    "ELenSymPerCalc": "",
+    "calc1": "min(par1+lvl/par2, 3)"
+  },
+  "24": {
+    "calc1": "3+lvl/5"
+  },
+  "25": {
+    "M221_Range": "60",
+    "calc1": "1+lvl/5"
+  },
+  "27": {
+    "M891_Range": "75"
+  },
+  "30": {
+    "aurarangecalc": "par7",
+    "calc5": "ln34+(skill('Jab'.blvl)+skill('Impale'.blvl))*par8"
+  },
+  "34": {
+    "calc2": "par3+(lvl/par4)"
+  },
+  "35": {
+    "aurarangecalc": "par3",
+    "calc1": "min(par1+(lvl/par2), 24)"
+  },
+  "38": {
+    "calc1": "min(24,ln12)"
+  },
+  "41": {
+    "D_desccalca5": "max(1,(250)*100/(100+stat('ws_tree_channel'.accr)))",
+    "localdelay": "max(1,(250)*100/(100+stat('ws_tree_channel'.accr)))"
+  },
+  "42": {
+    "D_desccalca1": "ln12*2",
+    "aurarangecalc": "ln12"
+  },
+  "45": {
+    "D_desccalca4": "min(1+(skill('Ice Blast'.blvl)/par4), par3)",
+    "ELenSymPerCalc": "",
+    "calc1": "min(1+(skill('Ice Blast'.blvl)/par4), par3)"
+  },
+  "47": {
+    "D_desccalca3": "min(1+(skill('Fire Ball'.blvl)/par4), par3)",
+    "calc1": "min(1+(skill('Fire Ball'.blvl)/par4), par3)"
+  },
+  "51": {
+    "D_dsc2calca1": "miss('firewall'.rang)",
+    "M68_Range": "7+(lvl*2)",
+    "M69_Range": "90"
+  },
+  "53": {
+    "D_desccalca3": "ln34/par5",
+    "aurarangecalc": "par1",
+    "calc1": "ln34/par5"
+  },
+  "55": {
+    "D_dsc2calca1": "par5 + (lvl - 1) * par6 * 2",
+    "aurarangecalc": "par5 + (lvl - 1) * par6"
+  },
+  "56": {
+    "D_dsc2calca2": "ln12*2",
+    "M240_Range": "90",
+    "aurarangecalc": "ln12",
+    "calc1": "ln12"
+  },
+  "59": {
+    "D_dsc2calca1": "miss('blizzardcenter'.rang)",
+    "M158_Range": "100"
+  },
+  "62": {
+    "D_dsc2calca1": "ln12",
+    "calc1": "ln12",
+    "petmax": "(par3)+stat('ws_pet_count'.accr)"
+  },
+  "66": {
+    "D_dsc2calca2": "(par1 + (lvl-1)/2)*2",
+    "aurarangecalc": "par1 + (lvl-1)/2"
+  },
+  "67": {
+    "calc1": "min(ln12,24)"
+  },
+  "68": {
+    "D_desccalca2": "(ln12 + (skill('Bone Wall'.blvl) + skill('Bone Prison'.blvl)) * par8)",
+    "aurastatcalc1": "(ln12 + (skill('Bone Wall'.blvl) + skill('Bone Prison'.blvl)) * par8)*256",
+    "aurastatcalc2": "(ln12 + (skill('Bone Wall'.blvl) + skill('Bone Prison'.blvl)) * par8)*256"
+  },
+  "74": {
+    "D_dsc2calca1": "par1",
+    "D_dsc2calcb1": "par2",
+    "calc1": "par1",
+    "calc2": "par2"
+  },
+  "76": {
+    "D_desccalca3": "min(10000,((100+30*lvl)*(100+3*(skill('Corpse Field'.blvl)+skill('Attract'.blvl))))/100)",
+    "calc4": "((100+30*lvl)*(100+3*(skill('Corpse Field'.blvl)+skill('Attract'.blvl))))/100"
+  },
+  "77": {
+    "D_dsc2calca2": "par1*2",
+    "aurarangecalc": "par1"
+  },
+  "78": {
+    "D_desccalca1": "(par1 * (lvl-1)) + ((skill('Bone Armor'.blvl)+skill('Bone Prison'.blvl))*par8)",
+    "calc1": "(par1 * (lvl-1)) + ((skill('Bone Armor'.blvl)+skill('Bone Prison'.blvl))*par8)",
+    "calc2": "ln34"
+  },
+  "81": {
+    "D_desccalca1": "ln34",
+    "D_desccalca2": "ln12*2",
+    "auralencalc": "ln34",
+    "aurarangecalc": "ln12"
+  },
+  "82": {
+    "D_desccalca1": "ln34",
+    "auralencalc": "ln34",
+    "aurarangecalc": "par1+(lvl-1)/2"
+  },
+  "83": {
+    "calc1": "1+min(((lvl-1)/par5),4)"
+  },
+  "86": {
+    "D_desccalca1": "ln34",
+    "D_dsc2calca2": "ln12*2",
+    "auralencalc": "ln34",
+    "aurarangecalc": "ln12"
+  },
+  "87": {
+    "D_desccalca2": "(100+5*(skill('Corpse Field'.blvl)+skill('Attract'.blvl)+skill('Lower Resist'.blvl)))",
+    "calc4": "(100+5*(skill('Corpse Field'.blvl)+skill('Attract'.blvl)+skill('Lower Resist'.blvl)))"
+  },
+  "88": {
+    "D_desccalca2": "(par1 * (lvl-1)) + ((skill('Bone Armor'.blvl)+skill('Bone Wall'.blvl))*par8)",
+    "calc1": "(par1 * (lvl-1)) + ((skill('Bone Armor'.blvl)+skill('Bone Wall'.blvl))*par8)"
+  },
+  "91": {
+    "D_desccalca3": "(dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800",
+    "aurastatcalc1": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)",
+    "aurastatcalc2": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)",
+    "aurastatcalc3": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)",
+    "aurastatcalc4": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)",
+    "aurastatcalc5": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)",
+    "aurastatcalc6": "-((dm56*(400+3*(skill('Amplify Damage'.blvl)+skill('Terror'.blvl)+skill('Life Tap'.blvl))))/800)"
+  },
+  "92": {
+    "ELenSymPerCalc": "",
+    "M118_Range": "30"
+  },
+  "96": {
+    "D_ddam_calc1": "ln12+skill('Redemption'.blvl)*par8+skill('Fanaticism'.blvl)*par7",
+    "D_desccalca1": "ln12+skill('Redemption'.blvl)*par8+skill('Fanaticism'.blvl)*par7",
+    "D_dsc2calca1": "max(par6, par5-lvl/par3)",
+    "calc1": "ln12+(skill('Zeal'.blvl)+skill('Redemption'.blvl))*par8",
+    "calc2": "max(par6, par5-lvl/par3)"
+  },
+  "101": {
+    "calc1": "1 + stat('extra_holybolt'.accr)"
+  },
+  "106": {
+    "D_desccalca3": "min((par5 + lvl -1), par6)",
+    "calc1": "min((par5 + lvl -1), par6)"
+  },
+  "107": {
+    "D_ddam_calc1": "ln34+(skill('Vigor'.blvl)+skill('Might'.blvl))*par8",
+    "D_desccalca1": "ln34+(skill('Vigor'.blvl)+skill('Might'.blvl))*par8",
+    "calc1": "ln34+(skill('Vigor'.blvl)+skill('Might'.blvl))*par8",
+    "calc2": "par1"
+  },
+  "116": {
+    "aurarangecalc": "par1",
+    "calc1": "(ln34/par5) + stat('extra_stbounce'.accr)"
+  },
+  "121": {
+    "aurarangecalc": "20",
+    "calc4": "ln12"
+  },
+  "126": {
+    "D_ddam_calc2": "ln34",
+    "D_desccalca1": "ln34",
+    "calc2": "ln34"
+  },
+  "130": {
+    "M148_Range": "8",
+    "calc1": "7"
+  },
+  "136": {
+    "ELenSymPerCalc": "",
+    "calc1": "min(par1+lvl/par2,par6)"
+  },
+  "139": {
+    "calc1": "par1"
+  },
+  "140": {
+    "D_desccalca1": "5+lvl/10"
+  },
+  "143": {
+    "calc1": "ln34+(skill('Leap'.blvl)+skill('Whirlwind'.blvl))*par8",
+    "calc2": "par7+skill('Leap'.blvl)*par9"
+  },
+  "144": {
+    "calc1": "par1"
+  },
+  "147": {
+    "D_desccalca2": "15*(par6-par5)/100+par5",
+    "D_desccalcb2": "dm56",
+    "auralencalc": "par7+(skill('Frenzy'.blvl)*par9)",
+    "aurastatcalc2": "dm56"
+  },
+  "152": {
+    "D_desccalca1": "par4-min(((110*lvl)/(lvl+6)*(par4-par3)/100),(par4-par3))",
+    "auralencalc": "par4-min(((110*lvl)/(lvl+6)*(par4-par3)/100),(par4-par3))",
+    "calc1": "ln12+(skill('Bash'.blvl)+skill('Concentrate'.blvl))*par8",
+    "calc2": "par4-min(((110*lvl)/(lvl+6)*(par4-par3)/100),(par4-par3))"
+  },
+  "154": {
+    "M235_Range": "16"
+  },
+  "225": {
+    "M458_Range": "20 + skill('Firestorm'.blvl)",
+    "calc1": "3+blvl/par2"
+  },
+  "229": {
+    "M455_Range": "60"
+  },
+  "230": {
+    "D_desccalca5": "3+lvl/10"
+  },
+  "232": {
+    "D_dsc2calca3": "par9+skill('Shape Shifting'.ln12)",
+    "auralencalc": "par9+skill('Shape Shifting'.ln12)",
+    "calc2": "(blvl-1)/par7 + par8"
+  },
+  "233": {
+    "D_desccalca1": "dm56",
+    "aurastatcalc2": "dm56",
+    "calc2": "(blvl-1)/par7 + par8"
+  },
+  "234": {
+    "calc2": "par2"
+  },
+  "240": {
+    "D_desccalca5": "3+lvl/10"
+  },
+  "242": {
+    "D_desccalca6": "-par2",
+    "aurastatcalc1": "-par2"
+  },
+  "244": {
+    "M479_Range": "150",
+    "M480_Range": "150",
+    "aurarangecalc": "par1"
+  },
+  "245": {
+    "calc1": "1"
+  },
+  "248": {
+    "D_ddam_calc1": "ln34",
+    "calc1": "min((par5 + lvl -1), par6)",
+    "calc2": "ln34"
+  },
+  "251": {
+    "D_dsc2calca1": "par1*2",
+    "aurarangecalc": "par1"
+  },
+  "254": {
+    "D_desccalca1": "3*ln12",
+    "D_desccalca2": "2*ln12",
+    "D_desccalca3": "ln12",
+    "calc1": "ln12"
+  },
+  "255": {
+    "D_desccalca3": "lvl/6+1",
+    "calc1": "lvl/6+1",
+    "calc3": "dm56"
+  },
+  "259": {
+    "M557_Range": "64"
+  },
+  "260": {
+    "aurarangecalc": "par7",
+    "calc1": "ln12"
+  },
+  "261": {
+    "S306_calc1": "min(par1+(lvl/par5),10)",
+    "calc1": "min(par3+(lvl/par5),10)"
+  },
+  "262": {
+    "S281_calc4": "par8+(skill('Wake of Fire Sentry'.blvl)/par6)",
+    "calc4": "par1+(blvl/par6)"
+  },
+  "264": {
+    "D_desccalca3": "par2",
+    "S486_aurarangecalc": "par3",
+    "S486_calc1": "par1"
+  },
+  "266": {
+    "D_desccalca3": "80"
+  },
+  "271": {
+    "M526_Range": "25",
+    "S313_calc4": "par8+(skill('Lightning Sentry'.blvl)/par6)",
+    "calc4": "par1+(blvl/par6)"
+  },
+  "273": {
+    "ELenSymPerCalc": "",
+    "S485_calc4": "par8+(skill('Glacial Burst Sentry'.blvl)/par6)",
+    "calc4": "par1+(blvl/par6)"
+  },
+  "275": {
+    "D_desccalca3": "10+lvl/5"
+  },
+  "280": {
+    "M567_Range": "37",
+    "prgcalc2": "par6",
+    "prgcalc3": "par5"
+  },
+  "384": {
+    "calc1": "min(ln12, 20)",
+    "calc2": "min(ln12, 20)"
+  },
+  "390": {
+    "calc5": "1"
+  },
+  "391": {
+    "calc5": "min(lvl+10,30)",
+    "calc7": "5"
+  },
+  "392": {
+    "calc3": "dm34",
+    "calc5": "min((2 + (lvl / 5)), 5)"
+  },
+  "395": {
+    "D_dsc2calca1": "miss('miasmaboltcloud'.par4) + min(((skill('Enhanced Entropy'.lvl) > 0) ? (skill('Enhanced Entropy'.lvl)*miss('miasmaboltcloud'.par5)) : 0),100)",
+    "M705_Range": "par4+min(((skill('Enhanced Entropy'.lvl)>0)?(skill('Enhanced Entropy'.lvl)*par5):0),100)",
+    "calc1": "min(par1+skill('Enhanced Entropy'.blvl)/par2,par4)"
+  },
+  "398": {
+    "D_desccalca3": "(dm12*2)+1",
+    "calc1": "dm12",
+    "calc2": "par3"
+  },
+  "399": {
+    "calc4": "dm34"
+  },
+  "400": {
+    "M688_Radius": "6",
+    "M701_Radius": "4",
+    "M704_Radius": "8",
+    "aurarangecalc": "(lvl >= 20)?10:((lvl>=10)?8:6)"
+  },
+  "401": {
+    "aurarangecalc": "(lvl >= 20)?17:((lvl>=10)?15:13)",
+    "aurastatcalc1": "-min(ln12,40)"
+  },
+  "402": {
+    "D_dsc2calca1": "miss('abyssexplode'.sd34)+(sksrc('Enhanced Entropy'.lvl)/miss('abyssexplode'.par5))",
+    "D_dsc2calca2": "max(1,(25)*100/(100+stat('ws_tree_channel'.accr)))",
+    "M709_Radius": "par3+(sksrc('Enhanced Entropy'.lvl)/par5)",
+    "M715_Radius": "par3+(sksrc('Enhanced Entropy'.lvl)/par5)",
+    "calc1": "ln12",
+    "localdelay": "max(1,(25)*100/(100+stat('ws_tree_channel'.accr)))"
+  }
+}

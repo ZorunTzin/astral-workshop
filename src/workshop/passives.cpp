@@ -246,6 +246,7 @@ bool visualReady=false;
 unsigned initialRefreshes=0;
 std::atomic<bool> tickPending=false;
 std::atomic<int> pendingNode=-1;
+#include "orb_evolution.inc"
 bool choose(const PluginContext*,const char*);
 // Loader 1.4 fixes child lookup; keep the guarded legacy path for older loaders.
 void updateWidgets(const PluginContext* ctx) noexcept {
@@ -344,9 +345,17 @@ void refresh(const PluginContext* ctx,void*) noexcept {
 }
 void tickTree(const PluginContext* ctx,void*) noexcept {
     Panels::PanelInfo state{.structSize=Panels::PanelInfoSize};
-    bool shown=panels->getPanelInfo(ctx,panel,&state)==Panels::Result::Success &&
+    bool shown=panels->getPanelInfo(ctx,SkillTree::current(),&state)==Panels::Result::Success &&
         state.presentationState==Panels::PresentationState::Open;
     treeVisible=shown;
+    int command=SkillTree::action.exchange(-1);
+    if(shown&&command==0){
+        SkillTree::switchTab(ctx);tickPending=false;return;
+    }
+    if(SkillTree::second){
+        if(shown)SkillTree::transact(ctx,command);
+        pendingNode=-1;tickPending=false;return;
+    }
     if(shown&&(!visualReady||initialRefreshes)){
         refresh(ctx,nullptr);
         if(visualReady&&initialRefreshes)--initialRefreshes;
@@ -362,8 +371,6 @@ void open(const PluginContext*,void*) noexcept;
 void drawTree(const PluginContext* ctx,const Overlay::Frame* frame,void*) noexcept {
 
     if(!treeVisible)return;
-    if(!tickPending.exchange(true) &&
-       threads->runOnUiThread(ctx,tickTree,nullptr)!=Threads::Result::Success)tickPending=false;
     float scale=frame->screenHeight/2160.f;
     float left=(frame->screenWidth-3620*scale)/2,top=(frame->screenHeight-2020*scale)/2;
     float sx=3620.f/1470*scale,sy=2020.f/870*scale;
@@ -374,28 +381,40 @@ void drawTree(const PluginContext* ctx,const Overlay::Frame* frame,void*) noexce
     float mx=client.right?mouse.x*frame->screenWidth/client.right:0;
     float my=client.bottom?mouse.y*frame->screenHeight/client.bottom:0;
     int hover=-1;float nearest=1e9;
-    for(unsigned uid=0;uid<std::size(visualNodes);uid++){
+    const bool page=SkillTree::second.load();
+    if(!page)for(unsigned uid=0;uid<std::size(visualNodes);uid++){
         auto v=visualNodes[uid];if(v.r<=0)continue;float x=left+v.x*sx,y=top+v.y*sy;
         float distance=(mx-x)*(mx-x)+(my-y)*(my-y);
         if(foreground && distance<v.r*v.r*sx*sy && distance<nearest){hover=uid;nearest=distance;}
     }
     static bool held=false;
     bool down=foreground && (GetAsyncKeyState(VK_LBUTTON)&0x8000);
-    if(down&&!held&&hover>=0)pendingNode=hover;
+    SkillTree::render(ctx,frame,foreground ? (mx-left)/sx : -1,
+        foreground ? (my-top)/sy : -1,down&&!held,page);
+    if(!page&&down&&!held&&hover>=0)pendingNode=hover;
     held=down;
+    if(!tickPending.exchange(true) &&
+       threads->runOnUiThread(ctx,tickTree,nullptr)!=Threads::Result::Success)tickPending=false;
 }
 
 void open(const PluginContext* ctx,void*) noexcept {
+    if(treeVisible){
+        // Commit a last click even when F9 precedes the queued UI update.
+        int cmd=SkillTree::action.exchange(-1);
+        if(SkillTree::second)SkillTree::transact(ctx,cmd);
+        panels->closePanel(ctx,SkillTree::current());treeVisible=false;return;
+    }
     PlayerHandle player{};
     if(inventory->getLocalPlayer(ctx,&player)==Inventory::Result::Success){
         const auto key=characterKey();
+        SkillTree::sync();
         if(!key.empty() && key!=editingKey){
             editingKey=key;editingPlayer=player;selected={};
             if(!loadDraft(key,selected))readBuild(ctx,player,selected);
             lastDraftValid=false;
         }
     }
-    if(treeVisible){panels->closePanel(ctx,panel);treeVisible=false;return;}
+    SkillTree::second=false;SkillTree::action=-1;pendingNode=-1;
     visualReady=false;
     if(panels->openPanel(ctx,panel)==Panels::Result::Success){
         treeVisible=true;refresh(ctx,nullptr);
@@ -409,8 +428,20 @@ std::mutex requestMutex;
 Request request{};
 bool queued=false;
 Panels::RegistrationHandle successPanel{}, failurePanel{};
-void showSuccess(const PluginContext* c,void*) noexcept {treeVisible=false;panels->closePanel(c,panel);panels->openPanel(c,successPanel);}
-void showFailure(const PluginContext* c,void*) noexcept {panels->openPanel(c,failurePanel);}
+// Apply completes asynchronously and the player may have changed tabs.
+void finishTree(const PluginContext* c) noexcept {
+    const auto visible=SkillTree::current();
+    treeVisible=false;SkillTree::second=false;
+    SkillTree::action=-1;pendingNode=-1;
+    panels->closePanel(c,visible);
+}
+void showSuccess(const PluginContext* c,void*) noexcept {
+    finishTree(c);panels->openPanel(c,successPanel);
+}
+void showFailure(const PluginContext* c,void*) noexcept {
+    if(SkillTree::second)finishTree(c);
+    panels->openPanel(c,failurePanel);
+}
 void apply(const PluginContext* ctx,void*) noexcept {
     Request job;
     { std::lock_guard lock(requestMutex);job=request;queued=false; }
@@ -580,6 +611,7 @@ bool choose(const PluginContext* ctx,const char* key){
     return false;
 }
 SharedEvents::UiMessageAction onMessage(const PluginContext* ctx,const SharedEvents::UiMessageEvent* event,void*) noexcept {
+    if(SkillTree::second&&treeVisible)return SharedEvents::UiMessageAction::Continue;
     if(event && event->target && event->command && !_stricmp(event->target,id)){
         choose(ctx,event->command);
         return SharedEvents::UiMessageAction::Consume;
@@ -626,6 +658,12 @@ void __cdecl resolveStashProfile(const PluginContext*,void*) noexcept {
  WorkshopStash::Organizer::profileRequestPending=false;
 }
 
+}
+extern "C" __declspec(dllexport) unsigned __cdecl WorkshopEvolutionV1(unsigned player,unsigned skill) noexcept {
+    return SkillTree::query(player,skill);
+}
+extern "C" __declspec(dllexport) void __cdecl WorkshopEvolutionVictoryV1(unsigned player,unsigned boss) noexcept {
+    SkillTree::victory(player,boss);
 }
 D2RL_PLUGIN_EXPORT auto D2RLoaderGetPluginInfo() noexcept -> const PluginInfo* {return &info;}
 D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
@@ -685,6 +723,7 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
     if(std::memcmp(exe+0x2f5020,statExpected,sizeof(statExpected)))return false;
     readItemStat=reinterpret_cast<ReadStatFn>(exe+0x2f5020);
     if(!WorkshopPlayer::Install(ctx))return false;
+    if(!SkillTree::install(ctx,resources))ctx->LogError("Skill Evolution unavailable");
     WorkshopStash::install(ctx,events);
     if(!WorkshopNightmare::install(ctx,events))ctx->LogError("[nightmare-skip] Unsupported native bindings or services; skip disabled.");
     if(!installForgeChronicle(ctx))ctx->LogError("Runeforged Chronicle unavailable; other Workshop features remain active");
@@ -713,5 +752,4 @@ D2RL_PLUGIN_EXPORT bool D2RLoaderLoadPlugin(const PluginContext* ctx) noexcept {
     if(!LeagueCraft::Install(ctx))return false;
     return ctx->RegisterConsoleCommand("astral",command,"Open tree, toggle a node by name, or inscribe the plan.");
 }
-D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {WorkshopStash::Organizer::shutdown();}
-
+D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {SkillTree::published=std::uint64_t(SkillTree::invalid)<<32;WorkshopStash::Organizer::shutdown();}

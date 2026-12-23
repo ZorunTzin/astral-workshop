@@ -45,10 +45,20 @@ int main(){
  landed=1;std::memcpy(packet+4,&landed,2);int ranged=2;std::memcpy(packet,&ranged,4);TreeEffects::Hit(game,&player,&enemy,packet);assert(standaloneCasts==1);ranged=0;std::memcpy(packet,&ranged,4);
  channels[{&player,1}]=40;
  assert(TreeEffects::Evaluate(3,&player,0,TreeEffects::TrapBonusSkill,1)==40);
- Unit trap;trap.type=1;trap.cls=Assassin::NativeSentryClasses[0];
- Curses::MinionOwner=[](void*)->void*{return &player;};
- assert(TreeEffects::Evaluate(3,&trap,0,TreeEffects::TrapBonusSkill,1)==40);
- trap.cls=1;assert(TreeEffects::Evaluate(3,&trap,0,TreeEffects::TrapBonusSkill,1)==0);
+ Unit trap;trap.type=1;
+ auto originalOwner=Curses::MinionOwner;
+ Curses::MinionOwner=[](void*)->void*{assert(false);return nullptr;};
+ for(unsigned cls:Assassin::NativeSentryClasses){
+  trap.cls=cls;trap.id=4000+cls;
+  unsigned client[]={1,cls,trap.id};
+  auto bonus=[&](){return TreeEffects::Evaluate(3,client,0,TreeEffects::TrapBonusSkill,1);};
+  assert(bonus()==0);
+  Assassin::BindSentry(&trap,&player,1000);
+  assert(bonus()==40);
+  ++client[1];assert(bonus()==0);--client[1];
+  Assassin::SentryStats::Clear();assert(bonus()==0);
+ }
+ Curses::MinionOwner=originalOwner;
  // The final packet must not receive the bonus again (including dummy hits).
  TreeEffects::Incoming(game,&player,&enemy,packet);assert(Barbarian::ReadDamage(packet,0x134)==100);
  // ATMG scales the generated missile using the same calc4 as its tooltip/sheet.

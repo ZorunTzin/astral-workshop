@@ -17,7 +17,8 @@ inline bool Carrier(void* u){return u&&static_cast<unsigned*>(u)[0]==3&&int(stat
 using ClientTickFn=void(__fastcall*)(void*,float);
 inline ClientTickFn OriginalClientTick=nullptr;
 inline void __fastcall ClientTick(void* missile,float elapsed){
- if(Carrier(missile)){
+ const auto* unit=static_cast<unsigned*>(missile);
+ if(unit&&unit[0]==3&&(unit[1]==Arrow||unit[1]==Nova||unit[1]==Amazon::PounceRing)){
   unsigned flags=0;auto p=static_cast<unsigned char*>(missile)+0x124;
   std::memcpy(&flags,p,4);flags|=0x00200000u;std::memcpy(p,&flags,4);
  }
@@ -47,13 +48,6 @@ inline void Damage(void* game,void* owner,void* target,const Flight& f,int perce
  p.skill=Skill;p.level=f.level;p.x=Amazon::X(target)-1;p.y=Amazon::Y(target);p.targetX=p.x+2;p.targetY=p.y;p.range=1;
  if(auto m=Pulse::OnCreate(game,&p)){Amazon::CopyDamage(m,f.damage,percent);Curses::NativeMissileHit(game,m,target,0);}
 }
-inline void NovaVisual(void* game,void* owner,void* carrier,const Flight& f,int x,int y){
- constexpr int dirs[16][2]={{100,0},{92,38},{71,71},{38,92},{0,100},{-38,92},{-71,71},{-92,38},{-100,0},{-92,-38},{-71,-71},{-38,-92},{0,-100},{38,-92},{71,-71},{92,-38}};
- for(auto& d:dirs){Pulse::Params p{};p.flags=0x8021;p.owner=owner;p.origin=carrier;p.missile=Nova;p.skill=Skill;p.level=f.level;
-  p.x=x;p.y=y;p.targetX=x+d[0];p.targetY=y+d[1];p.range=8;
-  if(auto m=Pulse::OnCreate(game,&p))if(Amazon::PublishMissiles){void* shots[]={m};Amazon::PublishMissiles(carrier,shots,1,carrier,nullptr,0);}
- }
-}
 inline void Tick(void* game,void* owner,void* carrier,Flight& f,unsigned now){
  if(f.last==now)return;f.last=now;
  int x=Amazon::X(carrier),y=Amazon::Y(carrier);
@@ -67,7 +61,7 @@ inline void Tick(void* game,void* owner,void* carrier,Flight& f,unsigned now){
  });
  f.x=x;f.y=y;
  for(auto id:direct)if(auto u=Curses::Find(game,1,id))Damage(game,owner,u,f,100);
- if(nova){++f.pulses;NovaVisual(game,owner,carrier,f,x,y);for(auto id:area)if(auto u=Curses::Find(game,1,id))Damage(game,owner,u,f,50);}
+ if(nova){++f.pulses;Amazon::ShockRing(game,owner,carrier,Nova,Skill,f.level);for(auto id:area)if(auto u=Curses::Find(game,1,id))Damage(game,owner,u,f,50);}
 }
 inline void Frame(void* game){
  if(!game)return;Reset(game);auto now=Ramp::Frame(game);

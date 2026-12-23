@@ -1,12 +1,24 @@
 // Included inside Throne. All durations use the 25 Hz simulation clock.
-inline void hurt(void* b,void* p,float pct,int flat=0,Domain::Kind type=Domain::Wave,bool scaled=true,bool red=true){
- if(!b||!MonsterRuntime::Living(p))return;
+inline void hurt(void* b,void* p,float pct,int flat=0,Domain::Kind type=Domain::Wave,bool scaled=true){
+ if(!b||!p||!MonsterRuntime::Living(p))return;
  auto& s=state;
  float burn=scaled?s.scale(pct):pct;
  Domain::Mark hit{pos(p),s.last,1,burn,scaled?s.flat(flat):flat,false,burn>=100,flat?type:Domain::Burn};
  Domain::hurt(b,MonsterRuntime::Key(p),hit,false,Area);
- if(red)s.gain(5);
 }
+// Resolve the same cast at each unit's own position and max life. Award
+// souls only after every target has received the same pre-impact scaling.
+template<class F> inline bool areaHit(void* b,void* p,F match,float pct,int flat=0,Domain::Kind type=Domain::Wave,bool scaled=true,bool red=true){
+ bool hitPlayer=false;
+ Domain::forTargets(state.game,p,Area,[&](void* v){
+  if(!match(pos(v)))return;
+  if(v==p)hitPlayer=true;
+  hurt(b,v,pct,flat,type,scaled);
+ });
+ if(hitPlayer&&red)state.gain(5);
+ return hitPlayer;
+}
+inline bool arenaWide(Point){return true;}
 inline void prisons(void* p){
  auto& s=state;
  auto& list=s.cages;
@@ -152,16 +164,15 @@ inline void detonate(void* b,void* p){
  auto& s=state;
  for(auto& m:s.marks){
   if(s.n<m.end)continue;
-  Point q=pos(p);
-  bool in=inside(m.from,q,m.r);
+  auto in=[&](Point q){return inside(m.from,q,m.r);};
   switch(m.kind){
-   case Cleave:if(cone(m.from,m.to,q,m.r))hurt(b,p,75,5000);break;
-   case Coil:if(in)hurt(b,p,30,5000,Domain::Blade);break;
-   case Impale:if(Council::lineHit(m.from,m.to,q,m.r))hurt(b,p,45,5000,Domain::Physical);break;
-   case Nova:if(in)hurt(b,p,50,5000);break;
-   case Spirit:if(in)hurt(b,p,60);break;
+   case Cleave:areaHit(b,p,[&](Point q){return cone(m.from,m.to,q,m.r);},75,5000);break;
+   case Coil:areaHit(b,p,in,30,5000,Domain::Blade);break;
+   case Impale:areaHit(b,p,[&](Point q){return Council::lineHit(m.from,m.to,q,m.r);},45,5000,Domain::Physical);break;
+   case Nova:areaHit(b,p,in,50,5000);break;
+   case Spirit:areaHit(b,p,in,60);break;
    case Pillar:{
-    if(in)hurt(b,p,50);
+    areaHit(b,p,in,50);
     auto a=Throne::spawn(p,m.from,Ice);
     // The projected shard is authoritative even when the tile is occupied.
     if(!a.id)a={0,Ice,m.from,s.n};
@@ -170,7 +181,7 @@ inline void detonate(void* b,void* p){
    case Ring:
     // The impact is a single sample. Once the next warning appears, a
     // player may cross the fading spikes without taking damage or feeding souls.
-    if(s.n==m.end&&ringHit(q,m.from,m.inner,m.r))hurt(b,p,50,5000);
+    if(s.n==m.end)areaHit(b,p,[&](Point q){return ringHit(q,m.from,m.inner,m.r);},50,5000);
     tail(Ring,m.from,m.to,m.r,impactLife,m.inner);
     continue;
    case Winter:case Defile:{
@@ -186,14 +197,14 @@ inline void detonate(void* b,void* p){
  for(auto& zone:s.hazards){
   auto& m=zone.shape;
   if(s.n>=m.end||s.n<zone.tick)continue;
-  bool in=inside(pos(p),m.from,m.r);
+  auto in=[&](Point q){return inside(q,m.from,m.r);};
   if(m.kind==Winter){
    zone.tick+=25;
-   if(in){hurt(b,p,25,5000,Domain::Wave,true,!zone.struck);zone.struck=true;}
+   if(areaHit(b,p,in,25,5000,Domain::Wave,true,!zone.struck))zone.struck=true;
   }else if(m.kind==Defile){
    zone.tick+=((s.n-m.start)%25==0?13:12);
-   if(in){
-    hurt(b,p,10,0,Domain::Burn,true,!zone.struck);zone.struck=true;
+   if(areaHit(b,p,in,10,0,Domain::Burn,true,!zone.struck)){
+    zone.struck=true;
     if(s.n!=m.start)m.r+=bossRange(3);
    }
   }
@@ -245,8 +256,11 @@ inline void fury(void* b,void* p){
  auto best=list.end();
  for(auto it=list.begin();it!=list.end();++it)if(covered(s.locked,it->at,pos(p),2.5f)&&
     (best==list.end()||squared(s.locked,it->at)<squared(s.locked,best->at)))best=it;
- if(best==list.end())hurt(b,p,100,0,Domain::Burn,false);
- else{tail(Nova,best->at,{},5,16);retire(*best);list.erase(best);}
+ // Everyone gets cover from the same pillars before the player's shield breaks.
+ areaHit(b,p,[&](Point q){
+  return std::none_of(list.begin(),list.end(),[&](const Actor& a){return covered(s.locked,a.at,q,2.5f);});
+ },100,0,Domain::Burn,false);
+ if(best!=list.end()){tail(Nova,best->at,{},5,16);retire(*best);list.erase(best);}
  tail(Fury,s.locked,{},s.radius(),20);
  if(++s.blasts<s.phase){charge(b,s.blasts);return;}
  discard(list);s.fury=s.channels=0;s.recover(s.n+22);
@@ -256,7 +270,8 @@ inline void dash(void* b,void* p){
  float d=length(origin,q);
  auto dst=d>26?towards(origin,q,26):d<1?polar(q,4,s.n*.11f):towards(origin,q,d+3);
  move(b,s.safe(dst));tail(Dash,origin,pos(b),bossRange(3.5f),14);
- if(Council::lineHit(origin,pos(b),q,bossRange(3.5f)))hurt(b,p,0,3200,Domain::Wave,true,false);
+ auto end=pos(b);
+ areaHit(b,p,[&](Point at){return Council::lineHit(origin,end,at,bossRange(3.5f));},0,3200,Domain::Wave,true,false);
  s.nextDash=s.n+s.interval(dashDelay);s.idle=s.n+14;s.dashed=true;
 }
 inline void actions(void* b,void* p){
@@ -274,11 +289,12 @@ inline void actions(void* b,void* p){
    // The whole instance is hit. Neither distance to the caster nor Fury cover
    // protects a player. Snapshot targets before strikes can change the unit list.
    tail(Hunger,center,s.locked,s.radius(),26);
-   std::vector<void*> targets;
+   std::vector<Domain::Id> others;
    AuraFeatures::Units(s.game,0,[&](void* v){
-    if(Arena::Level(v)==Area&&MonsterRuntime::Living(v))targets.push_back(v);
+    if(v!=p&&Arena::Level(v)==Area&&MonsterRuntime::Living(v))others.push_back(MonsterRuntime::Key(v));
    });
-   for(auto* v:targets)hurt(b,v,99,0,Domain::Burn,false,false);
+   areaHit(b,p,arenaWide,99,0,Domain::Burn,false,false);
+   for(auto key:others)hurt(b,MonsterRuntime::Find(key),99,0,Domain::Burn,false);
    s.recover(s.n+26);
   }
   return;
@@ -374,7 +390,7 @@ inline void actions(void* b,void* p){
  }
 }
 // A trail left by the arena, including while the King is channeling.
-// One exposure clock across the union prevents stacking and repeated
+// One exposure clock per unit across the union prevents stacking and repeated
 // entry hits. It survives the shift into the blade, as do the pools.
 inline void soulIce(void* b,void* p){
  auto& s=state;
@@ -384,12 +400,29 @@ inline void soulIce(void* b,void* p){
   if(std::none_of(s.pools.begin(),s.pools.end(),[&](const Shape& m){return !squared(m.from,q);}))
    s.pools.push_back({SoulPool,q,{},soulPoolRadius,s.n,0});
  }
- s.onIce=std::any_of(s.pools.begin(),s.pools.end(),[&](const Shape& m){return inside(q,m.from,m.r);});
- if(!s.onIce){s.iceTick=0;return;}
- if(!s.iceTick)s.iceTick=s.n+second;
- if(s.n<s.iceTick)return;
- s.iceTick=s.n+second;
- hurt(b,p,10,0,Domain::Burn,false);
+ if(s.pools.empty())return;
+ Domain::forTargets(s.game,p,Area,[&](void* v){
+  auto at=pos(v);
+  bool on=std::any_of(s.pools.begin(),s.pools.end(),[&](const Shape& m){return inside(at,m.from,m.r);});
+  if(v==p){
+   s.onIce=on;
+   if(!on){s.iceTick=0;return;}
+   if(!s.iceTick)s.iceTick=s.n+second;
+   if(s.n<s.iceTick)return;
+   s.iceTick=s.n+second;
+   s.gain(5);
+  }else{
+   if(!on)return;
+   auto id=Barbarian::Id(v);
+   auto it=std::find_if(s.petIce.begin(),s.petIce.end(),[&](const IceContact& c){return c.id==id;});
+   if(it==s.petIce.end()){s.petIce.push_back({id,s.n+second,s.n});return;}
+   it->last=s.n;
+   if(s.n<it->next)return;
+   it->next=s.n+second;
+  }
+  hurt(b,v,10,0,Domain::Burn,false);
+ });
+ s.petIce.erase(std::remove_if(s.petIce.begin(),s.petIce.end(),[&](const IceContact& c){return c.last!=s.n;}),s.petIce.end());
 }
 inline void encounter(void* b,void* p){
  auto& s=state;
@@ -401,11 +434,11 @@ inline void encounter(void* b,void* p){
  if(!inside(pos(b),center,s.radius()))move(b,s.safe(pos(b)));
  if(s.phase==4){
   if(s.n>=s.finish){
-   s.failed=true;hurt(b,p,100,0,Domain::Burn,false,false);return;
+   s.failed=true;areaHit(b,p,arenaWide,100,0,Domain::Burn,false,false);return;
   }
   if(s.n>=s.drain){
    int before=Ramp::GetUnit(p,6,0);
-   hurt(b,p,5,0,Domain::Burn,false,false);
+   areaHit(b,p,arenaWide,5,0,Domain::Burn,false,false);
    if(!MonsterRuntime::Living(p)){s.failed=true;return;}
    // An unloaded target cannot consume a drain or release the guard.
    if(Ramp::GetUnit(p,6,0)<before){
@@ -466,7 +499,7 @@ inline void closeTownPortals(){
 }
 inline void finish(void* p){
  auto& s=state;
- if(s.active){clearScene();s.pools.clear();s.onIce=false;s.active=false;Arena::SealPortal::ThroneLocked=false;}
+ if(s.active){clearScene();s.pools.clear();s.petIce.clear();s.onIce=false;s.active=false;Arena::SealPortal::ThroneLocked=false;}
  if(s.dead||s.last-s.killedAt<12)return;
  auto* b=find(s.boss,King);
  if(!b)return;
@@ -590,7 +623,8 @@ inline void frame(void* g){
   !Arena::Level||!League::RoomAt||!League::RoomArea||!MonsterRuntime::Spawn)return;
  auto now=Ramp::Frame(g);auto& s=state;
  if(s.game==g&&now==s.last)return;
- if(voiceDevice&&(s.game!=g||now-voiceStart>=8*second))stopVoice();
+ for(auto* channel:{&openingVoice,&combatVoice})
+  if(channel->device&&(s.game!=g||now-channel->start>=8*second))channel->close();
  reset(g,now);
  void* p=nullptr;bool confirmedExit=false;
  AuraFeatures::Units(g,0,[&](void* v){

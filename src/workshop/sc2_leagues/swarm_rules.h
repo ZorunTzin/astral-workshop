@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <unordered_map>
 #include <vector>
 #include <cmath>
 #include <cstdint>
@@ -97,7 +98,9 @@ struct Hive {
  bool incubating=false,final=false,pendingFinal=false,apocUsed=false;
  Evolution evo;unsigned incubate=0,apoc=0,rest=0,exposed=0;
  unsigned nextEvo=75,regen=25,attack=45,pursue=0,reinforce=200,consume=500;
- unsigned novaUntil=0,nextUltra=0,infect=0,absorb=0,rage=0,blood=0,nextBloodHit=0,stage=0,nowBuff=0;
+ unsigned novaUntil=0,nextUltra=0,infect=0,absorb=0,rage=0,blood=0,stage=0,nowBuff=0;
+ unsigned openingUntil=0;
+ std::unordered_map<Domain::Id,unsigned> bloodUntil;
  int stacks=0,rotation=0,spikes=0,salvos=0;
  unsigned viewer=0,killFrame=0,retries=0;bool requested=false;
  int count(bool arena)const{return int(std::count_if(army.begin(),army.end(),[arena](auto& a){return a.arena==arena;}));}
@@ -110,7 +113,9 @@ struct Hive {
  std::array<Point,3> shelters{};
  int totalPods()const{return int(std::count_if(pods.begin(),pods.end(),[](auto& a){return !a.dead;}));}
  bool channel()const{return incubating||pendingFinal||apoc||n<novaUntil||absorb||n<rest;}
- bool shield()const{return lethal||done||incubating||pendingFinal;}
+ // Count time in the arena, including only frames with a successful first spawn.
+ bool opening()const{return n<openingUntil;}
+ bool shield()const{return opening()||lethal||done||incubating||pendingFinal;}
  int damage(int amount){
   if(shield()||amount<=0)return 0;
   int lost=std::min(evo.life,evo.resolved(n<exposed?amount:amount/4));

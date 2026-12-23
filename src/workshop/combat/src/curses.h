@@ -34,6 +34,7 @@ using DamageFn = void(__fastcall*)(void*, void*, void*, void*);
 inline DamageFn OriginalDamage = nullptr;
 inline unsigned DamageLogs = 0, OwnedDamageLogs = 0;
 inline DamageFn OriginalHitLeech = nullptr;
+inline bool (*BlockOpeningHit)(void*,void*,void*) = nullptr;
 inline DamageFn AdditionalHitEffects = nullptr;
 inline DamageFn AdditionalIncomingHit = nullptr;
 inline DamageFn AdditionalAfterDamage = nullptr;
@@ -191,11 +192,15 @@ inline void RegisterOne(void* game, const Curse& curse, short event, short funct
 }
 inline void EnsureClock(void* game, void* owner, void* unit) noexcept;
 inline void ApplyFirePulse(void* game, void* owner, void* unit, int level) noexcept;
+inline bool (*AilmentImmune)(int)=nullptr;
 inline int (*ScaleOpenWounds)(void*,int)=nullptr;
 inline void* __fastcall OnApply(void* raw) noexcept {
     auto* wounds=static_cast<Curse*>(raw);
+    // Reject the Open Wounds state itself, even when no regeneration stat is attached.
+    if(wounds&&wounds->state==62&&Monster(wounds->target)&&AilmentImmune&&
+       AilmentImmune(static_cast<int*>(wounds->target)[1]))return nullptr;
     if(wounds&&Monster(wounds->target)&&static_cast<int*>(wounds->target)[1]==1852){
-        if(wounds->state==62||wounds->state==1||wounds->state==21)return nullptr;
+        if(wounds->state==1||wounds->state==21)return nullptr;
         if(wounds->stat==67&&wounds->value< -25){Curse adjusted=*wounds;adjusted.value=-25;return OriginalApply(&adjusted);}
     }
     if(wounds&&wounds->state==62&&wounds->stat==74&&wounds->value<0&&ScaleOpenWounds){
@@ -407,11 +412,14 @@ inline void Pump(void* game) noexcept {
         }
     }
 }
-inline void __fastcall OnFrame(void* game) noexcept {
+using FrameGuard=bool(*)(void*,unsigned) noexcept;
+inline bool __fastcall OnFrame(void* game, FrameGuard valid=nullptr, unsigned session=0) noexcept {
     ObservedGame = game;
     OriginalFrame(game);
+    if(valid&&!valid(game,session)){ObservedGame=nullptr;return false;}
     if (PollInfection) PollInfection(game);
     Pump(game);
+    return true;
 }
 inline bool FilterFire(void* game, void* raw) noexcept {
     if(AdditionalMissileFilter&&!AdditionalMissileFilter(game,raw))return false;
@@ -687,6 +695,8 @@ inline void AddAttractHit(void* game, void* defender, void* damage) noexcept {
 }
 inline void __fastcall OnHitLeech(void* game, void* attacker, void* defender,
                                   void* damage) noexcept {
+    // The reaction/leech event may use a separate packet from OnDamage.
+    if (BlockOpeningHit && BlockOpeningHit(game,defender,damage))return;
     if (attacker && attacker != defender)
         AddAttractHit(game, defender, damage);
     if (AdditionalHitEffects) AdditionalHitEffects(game, attacker, defender, damage);

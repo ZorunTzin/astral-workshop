@@ -1,5 +1,6 @@
 #pragma once
 #include "council_rules.h"
+#include "evolution_loot.h"
 namespace Council {
 inline int indexOf(void* u){
  if(!u||!Curses::Monster(u))return -1;
@@ -18,8 +19,12 @@ inline void* lord(int i){auto& m=state.bosses[i];return m.alive()?living(m.id,Kn
 #include "council_visuals.h"
 namespace Council {
 inline bool noRegen(void* g,void* u){return g==state.game&&indexOf(u)>=0;}
-inline bool protectedLord(int i){
+inline bool inactiveLord(int i){
  return !state.active||!state.ready||!state.bosses[i].alive()||(i==1&&state.dig);
+}
+inline bool protectedLord(int i){
+ // The opening shield blocks incoming damage only. Native attacks keep their cadence.
+ return inactiveLord(i)||Ramp::Frame(state.game)<state.openingUntil;
 }
 inline bool block(void* g,void* u,void* packet){
  if(!g||state.game!=g)return false;
@@ -32,7 +37,7 @@ inline void incoming(void* g,void* a,void* v,void* packet){
  if(g!=state.game||!packet)return;
  int src=indexOf(a),i=indexOf(v);
  if(src>=0&&!Domain::strike){
-  if(protectedLord(src)){
+  if(inactiveLord(src)){
    AuraFeatures::ScaleResolvedDamage(packet,0,1);Domain::clearFatal(packet);return;
   }
   // Kel's private Vampire ice bolt comes from the native AI. The other
@@ -70,7 +75,10 @@ inline void death(void* g,unsigned id,int cls){
  if(g!=state.game||!state.entered)return;
  if(cls>=Knight&&cls<=Lich){
   auto& m=state.bosses[cls-Knight];
-  if(m.id==id){m.dead=m.lethal=true;m.hp=0;}
+  if(id&&m.id==id){
+   if(!m.lethal&&protectedLord(cls-Knight)){m.id=0;return;}
+   m.dead=m.lethal=true;m.hp=0;
+  }
  }else if(cls>=Necropolis&&cls<=Slaughter){
   for(auto& site:state.sites)if(site.id==id&&site.cls==cls)site.spent=true;
  }else if(cls==Guard){
@@ -87,12 +95,21 @@ inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
  int i=indexOf(u);
  if(i<0||!MonsterRuntime::OriginalDrop)return true;
  auto& m=state.bosses[i];
- if(!m.lethal||m.paid)return true;
+ if(m.paid||!m.id)return true;
+ // A native death can drop before the death notification and without
+ // passing through incoming(). A live or protected member never qualifies.
+ if(!m.lethal){
+  if(!state.entered||protectedLord(i)||MonsterRuntime::Living(u))return true;
+  m.hp=0;m.lethal=true;m.killFrame=state.last;
+ }
  m.paid=true;
  bool last=!state.awarded&&std::all_of(state.bosses.begin(),state.bosses.end(),[](auto& q){return q.paid;});
  if(last)state.awarded=true;
  MonsterRuntime::OriginalDrop(g,u,killer,tc,a,b,c,d,e,f);
- if(last)MonsterRuntime::OriginalDrop(g,u,killer,static_cast<unsigned short>(tc+3-i),a,b,c,d,e,f);
+ // The extra charm is a ground reward like the Essence. Only the base
+ // roll may fill the native caller's output item array and counter.
+ if(last)MonsterRuntime::OriginalDrop(g,u,killer,static_cast<unsigned short>(tc+3-i),a,b,c,0,0,f);
+ EvolutionLoot::Drop(EvolutionLoot::Knight+i,g,u,killer,tc,a,b,c,d,e,f);
  if(Ramp::Log){
   char msg[100];std::snprintf(msg,sizeof msg,"Council: class=%d TC=%u final=%d",cls,unsigned(tc),int(last));Ramp::Log(msg);
  }

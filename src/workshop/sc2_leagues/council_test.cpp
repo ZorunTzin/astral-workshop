@@ -85,7 +85,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
    blockCenter=false;advance();assert(squared(pos(&player),center)==0&&state.active&&state.ready&&display.hud);
   for(int i=0;i<3;i++){
    auto* u=lord(i);assert(u&&squared(pos(u),seats[i])==0&&GetUnit(u,7,0)==maxHP[i]);
-   assert(indexOf(u)==i&&noRegen(game,u)&&!block(game,u,nullptr));
+   assert(indexOf(u)==i&&noRegen(game,u)&&block(game,u,nullptr));
    assert(GetUnit(u,67,0)==(i?95:50)&&GetUnit(u,68,0)==(i?195:150));
    assert(GetUnit(u,105,0)==50);
   }
@@ -93,6 +93,109 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   assert(state.nextPact==state.n-1+375&&state.nextNova==state.n-1+113);
   assert(state.nextDig==state.n-1+206&&state.nextSpike==state.n-1+38);
  };
+ // Delay Kel past the entire normal opening. Protection starts when all three are present.
+ {
+  enter();jump(center);
+  MonsterRuntime::Spawn=[](void* g,void* room,int x,int y,int cls,int a,int b,unsigned short c)->void*{
+   return cls==Lich?nullptr:ASpawn(g,room,x,y,cls,a,b,c);
+  };
+  advance(80);
+  assert(state.active&&!state.ready&&!state.openingUntil&&!lord(2));
+  for(int i:{0,1})assert(lord(i)&&block(game,lord(i),nullptr));
+  MonsterRuntime::Spawn=ASpawn;advance();
+  unsigned deadline=tick+75;
+  assert(state.ready&&state.openingUntil==deadline);
+  auto probe=[&](bool shielded){
+   for(int i=0;i<3;i++){
+    auto* u=lord(i);assert(u&&block(game,u,nullptr)==shielded);
+    alignas(8) unsigned char attack[0x180]{};attack[4]=3;
+    int amount=10000,before=state.bosses[i].hp;
+    for(unsigned off:{0x18u,0x134u})std::memcpy(attack+off,&amount,4);
+    incoming(game,&player,u,attack);
+    std::memcpy(&amount,attack+0x134,4);
+    assert(!(attack[4]&2)&&amount==(shielded?0:state.taken(i,10000)));
+    assert(state.bosses[i].hp==before-amount);
+   }
+  };
+  probe(true);
+  player.mode=17;advance();player.mode=1;advance();
+  assert(state.ready&&state.openingUntil==deadline);
+  advance(72);assert(tick+1==deadline);probe(true);
+  advance();assert(tick==deadline);probe(false);
+  player.mode=17;advance();player.mode=1;advance();
+  assert(state.ready&&state.openingUntil==deadline);
+  for(int i=0;i<3;i++)assert(!block(game,lord(i),nullptr));
+  puts("PASS Council opening: delayed third member, 75 protected ticks, no re-entry refresh");
+ }
+ // Player, pets and mercenary occupy different points. Use the real target scan and
+ // damage fallback, with separate life pools and the native owner fields.
+ {
+  enter();enterRing();
+  Point impact{center.x+12,center.y};
+  unsigned buckets=0;
+  auto addPet=[&](int cls,Point at){
+   auto* u=static_cast<Unit*>(ASpawn(game,nullptr,at.x,at.y,cls,1,-1,0));
+   std::memcpy(reinterpret_cast<unsigned char*>(u)+0xec,&player.id,4);
+   std::memcpy(game+0x2630+8*buckets++,&u,8);
+   u->stats[6]=u->stats[7]=20000*256;
+   u->stats[37]=u->stats[43]=80;
+   return u;
+  };
+  auto* pet=addPet(Curses::SkeletonClass,{impact.x,impact.y+3});
+  auto* hire=addPet(271,impact);
+  auto* outside=addPet(Curses::SkeletonClass,{impact.x,impact.y+4});
+  auto* corridor=addPet(Curses::SkeletonClass,gate);
+  auto* remote=addPet(Curses::SkeletonClass,impact);remote->room=172;
+  auto* corpse=addPet(Curses::SkeletonClass,impact);corpse->mode=12;
+  auto* primal=addPet(SC2Items::PrimalZerglingClass,impact);
+  auto* enemy=addPet(WC3::Ghoul,impact);
+  std::memset(reinterpret_cast<unsigned char*>(enemy)+0xec,0,4);
+  auto refresh=[&](){
+   for(auto* u:{pet,hire,outside,&player}){u->stats[6]=u->stats[7];u->lists.clear();}
+  };
+  player.stats[37]=player.stats[43]=80;
+  danger(Spike,{impact.x-4,impact.y},{impact.x+4,impact.y},3,0);
+  detonate(&player);
+  assert(pet->stats[6]==9999*256&&hire->stats[6]==20000*256-10001*128);
+  assert(player.stats[6]==10000*256&&outside->stats[6]==20000*256);
+  refresh();
+  danger(Nova,impact,{},3,0);detonate(&player);
+  assert(pet->stats[6]==6750*256&&hire->stats[6]==13375*256);
+  assert(GetUnit(pet,67,0)==-35&&GetUnit(hire,67,0)==-35&&GetUnit(outside,67,0)==0);
+  assert(player.stats[6]==10000*256&&outside->stats[6]==20000*256);
+  refresh();
+  // Two overlapping circles around the pets, one separate circle on the player.
+  state.n=10;
+  for(auto q:{impact,impact,center})danger(Barrage,q,{},3,0);
+  detonate(&player);
+  assert(pet->stats[6]==9750*256&&hire->stats[6]==14875*256);
+  assert(player.stats[6]==4250*256&&outside->stats[6]==20000*256);
+  assert(GetUnit(pet,67,0)==-35&&GetUnit(hire,67,0)==-35&&GetUnit(outside,67,0)==0);
+  refresh();
+  auto& knight=state.bosses[0];
+  knight.hp=maxHP[0]/2;
+  jump(impact);shoot(lord(0),&player);jump(center);
+  state.n+=travel(state.shots.back());projectiles(&player);
+  assert(knight.hp==maxHP[0]/2+maxHP[0]/40&&player.stats[6]==10000*256);
+  assert(pet->stats[6]==12750*256&&hire->stats[6]==16375*256&&outside->stats[6]==20000*256);
+  refresh();
+  state.pulse=state.n;frost(lord(2),&player);
+  assert(player.stats[6]==9500*256&&pet->stats[6]==19000*256&&hire->stats[6]==19500*256);
+  assert(outside->stats[6]==19000*256&&state.pulse==state.n+25);
+  refresh();
+  auto original=Curses::OriginalDamage;
+  Curses::OriginalDamage=[](void*,void*,void* victim,void* raw){
+   assert(static_cast<unsigned char*>(raw)[4]&2);SetUnit(victim,6,0,0);
+  };
+  danger(Emergence,impact,{},3,0);detonate(&player);
+  Curses::OriginalDamage=original;
+  assert(!pet->stats[6]&&hire->stats[6]==10000*256&&squared(pos(hire),impact)>0);
+  assert(player.stats[6]==10000*256&&outside->stats[6]==20000*256);
+  for(auto* u:{corridor,remote,corpse,primal,enemy})assert(u->stats[6]==20000*256);
+  std::memset(game+0x2630,0,8*buckets);
+  player.stats[37]=player.stats[43]=0;
+  puts("PASS Council summon damage, hireling DR, arena ownership, one Coil heal and per-victim Barrage");
+ }
  enter();
  for(int cls:{Necropolis,Slaughter,Tower}){
   auto& site=*std::find_if(state.sites.begin(),state.sites.end(),[&](auto& t){return t.cls==cls;});
@@ -198,30 +301,60 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  printf("PASS attacks, ghoul, pact, burrow, 1500 frames, overlay peak %u lines\n",peak);
  std::array<int,3> order={0,1,2};
  do{
-  drops.clear();enter();enterRing();advance(26);
+  drops.clear();enter();enterRing();advance(Domain::openingTicks);
   for(int k=0;k<3;k++){
    int i=order[k];auto* b=lord(i);auto& m=state.bosses[i];
    unsigned short tc=static_cast<unsigned short>(2111+i);
-   assert(loot(game,b,&player,tc,0,0,0,0,0,0)&&int(drops.size())==k);
+   assert(loot(game,b,&player,tc,0,0,0,0,0,0)&&int(drops.size())==2*k);
    for(int j=0;j<4&&!m.lethal;++j){damage(1000000000);incoming(game,&player,b,packet);}
    assert(m.lethal&&m.hp==0&&state.lost()==k+1);
+   Unit echo{};echo.type=1;echo.cls=Knight+i;echo.id=m.id+100000;
+   assert(loot(game,&echo,&player,tc,0,0,0,0,0,0)&&int(drops.size())==2*k&&!m.paid);
    if(k%2)death(game,m.id,Knight+i);
    for(int j=0;j<2;j++)assert(loot(game,b,&player,tc,0,0,0,0,0,0));
    death(game,m.id,Knight+i);
-   assert(drops[k]==2111+i&&state.awarded==(k==2));
+   assert(drops.at(2*k)==2111+i&&drops.back()==2122+i&&state.awarded==(k==2));
    if(k==0)assert(state.scaled(spellDamage)==7500&&state.delay(100)==75);
    if(k==1)assert(state.scaled(spellDamage)==9375&&state.delay(100)==56);
    if(i==2)assert(state.taken(0,10000)==2500&&state.taken(1,10000)==2500);
    advance();
   }
-  assert(drops.size()==4&&drops.back()==2114&&!display.hud);
+  assert(drops.size()==7&&drops[5]==2114&&!display.hud);
   jump(exitPad);blockReturn=true;advance();assert(state.active&&squared(pos(&player),exitPad)==0);
    blockReturn=false;advance();assert(!state.active&&squared(pos(&player),back)==0);
  }while(std::next_permutation(order.begin(),order.end()));
+ // No tracked hit, native Drop first and MonsterDeath second. A protected
+ // or unrelated actor must not pay, even with a subsequent notification.
+ MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,
+                                   uintptr_t output,uintptr_t count,uintptr_t)->uintptr_t{
+  if(tc>=2111&&tc<=2113)assert(output==4&&count==5);
+  else assert(output==0&&count==0);
+  drops.push_back(tc);return 1;
+ };
+ drops.clear();enter();enterRing();
+ auto* openingLord=static_cast<Unit*>(lord(0));openingLord->mode=12;
+ assert(loot(game,openingLord,&player,2111,0,0,0,0,0,0));
+ death(game,openingLord->id,Knight);
+ assert(loot(game,openingLord,&player,2111,0,0,0,0,0,0));
+ assert(drops.empty()&&!state.lost());
+ enter();enterRing();advance(Domain::openingTicks);
+ for(int i=0;i<3;i++){
+  auto* actor=static_cast<Unit*>(lord(i));auto& m=state.bosses[i];
+  auto drop=[&](){assert(loot(game,actor,&player,static_cast<unsigned short>(2111+i),0,0,0,4,5,0));};
+  drop();actor->mode=12;
+  ++actor->id;drop();--actor->id;
+  if(i==1){state.dig=state.n+10;drop();state.dig=0;}
+  assert(!m.lethal&&!m.paid&&drops.size()==2*i);
+  drop();assert(m.lethal&&m.paid&&!m.hp);
+  death(game,actor->id,Knight+i);drop();
+  assert(m.dead&&drops.at(2*i)==2111+i&&drops.back()==2122+i);
+ }
+ assert(state.awarded&&drops.size()==7&&drops[5]==2114);
+ MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{drops.push_back(tc);return 1;};
  // Three complete cycles as the final survivor. Burrow may not crowd
  // out the second volley, and the two ice attacks must remain readable.
  for(int solo:{1,2}){
-  enter();enterRing();
+  enter();enterRing();advance(Domain::openingTicks);
   for(int j=0;j<3;j++)if(j!=solo)death(game,state.bosses[j].id,Knight+j);
   unsigned digs=0,spikes=0,iceHits=0,previous=0;
   for(unsigned frame=0;frame<1400;++frame){

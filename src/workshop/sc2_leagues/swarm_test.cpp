@@ -39,7 +39,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  Druid::SetPrivateSkill=[](void* u,int s,int l,int,const char*,int){assert(s==729);static_cast<Unit*>(u)->levels[s]=l;};
  SC2Items::NativeSummon=[](void*,void*,int s,int){assert(s==729&&player.levels[s]==1);++pet;return 1;};
  Domain::warn=[](){++alerts;};
- MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{assert(tc==2202||tc==6000);++drops;return 1;};
+ MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{assert(tc==(drops<20?2202:drops==20?6000:6011));++drops;return 1;};
  player.room=109;player.stats[6]=10000;player.stats[7]=20000;
  {
   // A closer charm proc must not divert an enemy away from the player.
@@ -89,7 +89,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  assert(pet>0&&pet<150);
  Frame(1100);buffTick(1100);assert(player.levels[729]==1);
  Frame(1511);buffTick(1511);assert(!player.levels[729]);
- Evolution evo;
+ Swarm::Evolution evo;
  for(int i=0;i<101;++i){evo.gain(1);assert(evo.life==evo.maximum());}
  assert(evo.maximum()==2048000000&&evo.mutations()==3);
  evo.life=evo.threshold(49);evo.heal(5,50);assert(evo.life==evo.threshold(50));evo.gain(-15);assert(evo.points==86);
@@ -125,9 +125,12 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  }
  assert(drops==20);jump(gate);advance();assert(h.arena&&h.boss);
  auto* b=living(h.boss,Queen);assert(b&&GetUnit(b,6,0)==4000000*256);
- auto old=h.boss;
+ auto old=h.boss;assert(block(game,b,nullptr)&&h.openingUntil==h.n+Domain::openingTicks);
  player.mode=17;advance(200);assert(h.paused&&display.evo==-1&&h.evo.points==20);
- player.mode=1;advance();assert(h.boss==old);
+ h.attack=h.n+3000; // Isolate passive Evolution from attack-generated stacks.
+ player.mode=1;advance();assert(h.boss==old&&block(game,b,nullptr));
+ advance(73);assert(h.opening()&&block(game,b,nullptr));
+ advance();assert(!block(game,b,nullptr));
  jump(center);h.attack=h.n+3000;
  auto start=h.evo.points;advance(75);assert(h.evo.points==start+1);
  auto hit=[&](int amt){
@@ -167,11 +170,35 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  jump(h.shelters[1]);advance(88);assert(!h.apoc);
  h.evo.life=400;hit(5000);assert(h.lethal);
  for(int i=0;i<2;++i)assert(loot(game,b,&player,6000,0,0,0,0,0,0));
- assert(drops==21);static_cast<Unit*>(b)->mode=12;advance();assert(h.done);
+ assert(drops==22);static_cast<Unit*>(b)->mode=12;advance();assert(h.done);
  Frame(1);player.room=109;Swarm::frame(game);assert(!h.entered&&!h.boss&&display.evo<0);
- h=Hive{};h.game=game;h.arena=true;h.n=100;h.last=tick;
+ h=Hive{};h.game=game;h.entered=h.arena=true;h.paused=false;h.n=100;h.last=tick;
  Frame(tick);player.lists.clear();player.room=Area;player.stats[6]=player.stats[7]=2000000;player.mode=1;
- auto* actor=Swarm::spawn(&player,center,Queen);assert(actor);h.boss=Barbarian::Id(actor);
+ blockSpawn=true;assert(!Swarm::boss(&player)&&!h.openingUntil);blockSpawn=false;
+ auto* actor=Swarm::boss(&player);assert(actor&&h.openingUntil==h.n+75);
+ Curses::BlockOpeningHit=BlockBossOpeningHit;
+ static int reactions=0;
+ Curses::OriginalHitLeech=[](void*,void*,void*,void*){++reactions;};
+ SetUnit(actor,6,99,0);SetUnit(actor,7,100,0);
+ unsigned char proc[0x180]{};proc[4]=3;
+ int rawHit=1000;std::memcpy(proc+0x134,&rawHit,4);
+ Curses::OnHitLeech(game,&player,actor,proc);
+ assert(reactions==0&&proc[4]==1&&Barbarian::ReadDamage(proc,0x134)==0);
+ assert(GetUnit(actor,6,0)==base&&GetUnit(actor,7,0)==base);
+ auto firstQueen=h.boss;
+ death(game,firstQueen,Queen);
+ assert(!h.lethal&&!h.done&&!h.boss);
+ assert(loot(game,actor,&player,6000,0,0,0,0,0,0)&&drops==22);
+ static_cast<Unit*>(actor)->mode=12;
+ actor=Swarm::boss(&player);assert(actor&&h.boss!=firstQueen);
+ auto openingHit=[&](){
+  int amount=1000;unsigned char packet[0x180]{};packet[4]=3;
+  std::memcpy(packet+0x134,&amount,4);limit(game,actor,packet);
+  std::memcpy(&amount,packet+0x134,4);return amount;
+ };
+ assert(openingHit()==0);h.n+=74;assert(openingHit()==0&&h.evo.life==base);
+ ++h.n;assert(openingHit()==250);h.evo.life=base;
+ Curses::OnHitLeech(game,nullptr,actor,proc);assert(reactions==1);
  jump(center);ringAttack(Blood,center,{},5,250);ringAttack(Blood,center,{},5,250);
  ++h.n;detonate(actor,&player);assert(player.stats[6]==1659040);
  h.n+=24;detonate(actor,&player);assert(player.stats[6]==1659040);
@@ -209,6 +236,54 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  snapshot(center);for(auto& shape:display.shapes)assert(shape.kind!=Cleanse);
  assert(Shape({Charge,center,center,4,0,1}).hit(offset(center,4,0)));
  assert(!Shape({Charge,center,center,4,0,1}).hit(offset(center,5,0)));
+ {
+  // Use different maximum life values so each hit must be calculated per target.
+  h=Hive{};h.game=game;h.arena=true;h.paused=false;h.n=100;h.last=tick;h.boss=Barbarian::Id(actor);
+  auto* companion=static_cast<Unit*>(ASpawn(game,nullptr,center.x,center.y,1827,1,-1,0));
+  auto* hire=static_cast<Unit*>(ASpawn(game,nullptr,center.x,center.y,338,1,-1,0));
+  std::memcpy(game+0x2630,&companion,8);std::memcpy(game+0x2638,&hire,8);
+  auto owner=Curses::Owner;auto damage=Curses::OriginalDamage;
+  Curses::Owner=[](void*,void* u)->void*{auto cls=static_cast<Unit*>(u)->cls;return cls==1827||cls==338?&player:nullptr;};
+  Curses::OriginalDamage=[](void*,void*,void* victim,void*){SetUnit(victim,6,0,0);};
+  auto fresh=[&](){
+   clearActions();h.evo=Swarm::Evolution{};++h.n;
+   for(auto* u:{&player,companion,hire}){u->x=center.x;u->y=center.y;u->mode=1;u->lists.clear();}
+   player.stats[6]=player.stats[7]=10000*256;
+   companion->stats[6]=companion->stats[7]=20000*256;
+   hire->stats[6]=hire->stats[7]=16000*256;
+  };
+  auto expect=[&](int hero,int ally,int merc){
+   assert(player.stats[6]==hero*256&&companion->stats[6]==ally*256&&hire->stats[6]==merc*256);
+  };
+  fresh();companion->x+=7;
+  for(int i=0;i<2;++i)ringAttack(Blood,center,{},5,250);
+  detonate(actor,&player);expect(8340,20000,14720);
+  ++h.n;companion->x=center.x;detonate(actor,&player);expect(8340,16840,14720);
+  h.n+=24;detonate(actor,&player);expect(6680,16840,13440);
+  ++h.n;detonate(actor,&player);expect(6680,13680,13440);assert(h.evo.points==10);
+  fresh();jump(offset(center,20,0));
+  for(int i=0;i<2;++i)ringAttack(Storm,{center.x-10,center.y},{center.x+10,center.y},5,250);
+  h.n+=125;detonate(actor,&player);expect(10000,14680,13840);assert(!h.evo.points);
+  fresh();for(int i=0;i<8;++i)ringAttack(Barrage,center,offset(center,38,tau*i/8),2.25f,19);
+  h.n+=19;detonate(actor,&player);expect(4550,9550,11775);assert(h.evo.points==5&&h.impacts.size()==8);
+  fresh();jump(offset(center,20,0));companion->x+=4;hire->x+=7;
+  ringAttack(Spike,center,{},6.25f,18);h.n+=18;detonate(actor,&player);
+  expect(10000,6380,16000);assert(companion->x==center.x+7);
+  fresh();jump(offset(center,20,0));companion->y+=5;hire->y+=6;
+  ringAttack(Charge,center,offset(center,9,0),5,25);h.n+=25;detonate(actor,&player);
+  expect(10000,0,16000);assert(!h.evo.points&&h.rest==h.n+50);
+  // A lethal hit to the player must not skip the remaining targets.
+  fresh();hire->x+=27;ringAttack(Nova,center,{},novaRadius,50);h.n+=50;detonate(actor,&player);
+  expect(0,0,8000);assert(h.evo.points==5);
+  fresh();companion->x+=3;hire->x+=4;h.infect=h.n;infection(actor,&player);infection(actor,&player);
+  expect(5000,10000,16000);assert(h.evo.points==5&&h.army.size()==10&&h.sites.size()==1&&h.impacts.size()==1);
+  fresh();h.shelters.fill(center);companion->x+=7;hire->x+=6;h.apoc=h.n;apocalypse(actor,&player);
+  expect(10000,0,16000);assert(!h.evo.points);
+  fresh();jump(offset(center,9,0));companion->x=gate.x;hire->x+=7;h.apoc=h.n;apocalypse(actor,&player);
+  expect(0,20000,8000);assert(h.evo.points==5);
+  fresh();Curses::Owner=owner;Curses::OriginalDamage=damage;std::memset(game+0x2630,0,16);
+  puts("PASS swarm opening, individual area hits and shelters, overlap, infection and hireling reduction");
+ }
  // Force custom rolls to test exclusion before the elite slot is consumed.
  Arena::Game=game;game[0x104]=2;
  MonsterRuntime::Init=[](void*,int,int){};
@@ -225,6 +300,23 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   sawTotems|=bool(MonsterRuntime::MaskOf(control)&MonsterModifiers::Bit(MonsterModifiers::Totems));
  }
  assert(sawTotems);
+ // A native killing blow bypasses limit(). Drop runs before MonsterDeath.
+ h=Hive{};h.game=game;h.entered=h.arena=h.final=true;h.paused=false;
+ h.phase=3;h.apocUsed=true;h.boss=1234;h.n=100;drops=20;
+ Unit queen{};queen.type=1;queen.cls=Queen;queen.id=h.boss;queen.stats[6]=100;
+ auto drop=[&](){assert(loot(game,&queen,&player,6000,0,0,0,0,0,0));};
+ drop(); // Non-death request.
+ queen.mode=12;++queen.id;drop();--queen.id;
+ h.paused=true;drop();h.paused=false;
+ h.incubating=true;drop();h.incubating=false;
+ h.phase=2;drop();h.phase=3;
+ h.pendingFinal=true;drop();h.pendingFinal=false;
+ h.apocUsed=false;drop();h.apocUsed=true;
+ h.apoc=150;drop();death(game,queen.id,Queen);drop();
+ assert(!h.boss&&!h.lethal&&!h.paid&&drops==20);
+ h.apoc=0;h.boss=++queen.id;drop();
+ assert(h.lethal&&h.paid&&!h.evo.life&&drops==22);
+ death(game,h.boss,Queen);drop();assert(drops==22);
  puts("PASS swarm phases, shield, loot, growth, infection, apocalypse, pet skill, HUD reset");
  return 0;
 }

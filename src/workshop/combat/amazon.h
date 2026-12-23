@@ -59,7 +59,7 @@ inline bool Filter(void* game,void* raw)noexcept{
  for(auto& a:Fans)if(a.owner==owner&&a.skill==p->skill){f=&a;break;}
  if(!f)for(auto& a:Fans)if(a.owner==Invalid||a.frame!=frame){f=&a;a={owner,frame,p->skill,0};break;}
  if(!f)return true;if(f->frame!=frame){f->frame=frame;f->index=0;}
- const int count=p->missile==ChargedBolt?ChargedCount(p->level):ToxicCount(p->level);
+ const int count=p->missile==ChargedBolt?ChargedCount(p->level)+(Evolved::enabled(p->owner,24)?4:0):ToxicCount(p->level)+(Evolved::enabled(p->owner,14)?5:0);
  double angle=6.283185307179586*(f->index++%count)/count;
  p->flags=(p->flags|0x21U)&~2U;p->target=nullptr;p->origin=p->owner;p->x=X(p->owner);p->y=Y(p->owner);
  // Remove Charged Strike's fan initializer after supplying our own direction.
@@ -159,11 +159,13 @@ inline void Frame(void* game){
   if(pending.owner==Invalid||now<pending.due)continue;Impact j=pending;pending={};
   auto* owner=Curses::Find(game,0,j.owner);if(!AuraFeatures::Alive(owner))continue;
   if(j.returning){
-   Shoot(game,owner,owner,j,Return,12,50);
-   Trace("return",j.missile,j.cls,50);
+   const int percent=Evolved::enabled(owner,12)?80:50;
+   Shoot(game,owner,owner,j,Return,12,percent);
+   Trace("return",j.missile,j.cls,percent);
   }else{
    void* nearest=nullptr;double distance=1e20;
-   AuraFeatures::Units(game,1,[&](void* enemy){if(GuardianCombat::Hostile(game,enemy)&&Barbarian::SameAuraArea(owner,enemy)&&Barbarian::Id(enemy)!=j.target){double dx=X(enemy)-j.x,dy=Y(enemy)-j.y,d=dx*dx+dy*dy;if(d<distance&&d<=225){distance=d;nearest=enemy;}}});
+   const double reach=Evolved::enabled(owner,22)?22.5:15.;
+   AuraFeatures::Units(game,1,[&](void* enemy){if(GuardianCombat::Hostile(game,enemy)&&Barbarian::SameAuraArea(owner,enemy)&&Barbarian::Id(enemy)!=j.target){double dx=X(enemy)-j.x,dy=Y(enemy)-j.y,d=dx*dx+dy*dy;if(d<distance&&d<=reach*reach){distance=d;nearest=enemy;}}});
    if(nearest&&j.stage>=0&&j.stage<4){const int ids[]={Split0,Split1,Split2,Split3,Split4};for(int n=0;n<2;++n)Shoot(game,owner,nearest,j,ids[j.stage+1],22,100);}
   }
  }
@@ -241,6 +243,20 @@ inline bool LandAtTarget(void* game,void* attacker,void* target){
  return dx*dx+dy*dy<=9;
 }
 constexpr double PounceRadius=9.0; // Six displayed yards (1.5 native subtiles/yard).
+// Big Shot and Pounce both hit a six-yard disk. Spawn one visual-only
+// ring at the resolved center. No item-cast prediction, hit or proc path.
+inline void ShockRing(void* game,void* owner,void* center,int missile,int skill,int level){
+ if(!Pulse::OriginalCreate||!PublishMissiles||!center)return;
+ constexpr int dirs[16][2]={{100,0},{92,38},{71,71},{38,92},{0,100},{-38,92},{-71,71},{-92,38},{-100,0},{-92,-38},{-71,-71},{-38,-92},{0,-100},{38,-92},{71,-71},{92,-38}};
+ const int x=X(center),y=Y(center);
+ for(auto& d:dirs){
+  Pulse::Params p{};p.flags=0x8021;p.owner=owner;p.origin=center;p.missile=missile;p.skill=skill;p.level=level;
+  p.x=x;p.y=y;p.targetX=x+d[0];p.targetY=y+d[1];p.range=8; // 8 frames at 18/16 subtiles per frame
+  if(auto* wave=Pulse::OriginalCreate(game,&p)){
+   void* shots[]={wave};PublishMissiles(wave,shots,1,wave,nullptr,0);
+  }
+ }
+}
 constexpr double PounceSearchRadius=18.0; // Ground-click acquisition: twelve yards.
 inline void ConsiderPounceTarget(void* game,void* attacker,void* candidate,void*& best,double& distance){
  if(!GuardianCombat::Hostile(game,candidate)||!Barbarian::SameAuraArea(attacker,candidate))return;
@@ -266,7 +282,7 @@ inline int Cast(void* game,void* attacker,int skill,int level){
  if(!moved||!target){--Depth;return 0;}
  const double tx=X(target)-X(attacker),ty=Y(target)-Y(attacker);
  if(tx*tx+ty*ty>36){--Depth;return 0;}
- Curses::Cast(attacker,PounceVisual,level,attacker,0);
+ ShockRing(game,attacker,attacker,PounceRing,PounceVisual,level);
  std::array<unsigned,256> ids{};unsigned count=0;
  AuraFeatures::Units(game,1,[&](void* enemy){double dx=X(enemy)-X(attacker),dy=Y(enemy)-Y(attacker);if(count<ids.size()&&GuardianCombat::Hostile(game,enemy)&&Barbarian::SameAuraArea(attacker,enemy)&&dx*dx+dy*dy<=PounceRadius*PounceRadius)ids[count++]=Barbarian::Id(enemy);});
  for(unsigned n=0;n<count;++n)if(void* enemy=Curses::Find(game,1,ids[n])){

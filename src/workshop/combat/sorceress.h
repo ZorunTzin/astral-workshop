@@ -31,11 +31,11 @@ inline int ComboPower(unsigned owner,unsigned now){
  for(const auto& c:EruptionCombos)if(c.owner==owner&&now<c.until)return std::clamp(c.stacks,1,3);
  return 1;
 }
-inline void AddComboHit(unsigned owner,unsigned now){
+inline void AddComboHit(unsigned owner,unsigned now,unsigned lifetime=75){
  EruptionCombo* slot=nullptr;
  for(auto& c:EruptionCombos)if(c.owner==owner){slot=&c;break;}
  if(!slot)for(auto& c:EruptionCombos)if(c.owner==0xffffffffU||now>=c.until){slot=&c;break;}
- if(slot){const int previous=slot->owner==owner&&now<slot->until?slot->stacks:0;*slot={owner,now+75,std::min(3,previous+1)};}
+ if(slot){const int previous=slot->owner==owner&&now<slot->until?slot->stacks:0;*slot={owner,now+lifetime,std::min(3,previous+1)};}
 }
 inline bool EruptionDispatch=false,EruptionProcWindow=false;
 inline void Reset(void* game){const unsigned now=Ramp::Frame(game);if(Session!=game||now<Last){EnchantAttacks={};Zones={};Eruptions={};EruptionCombos={};FrostNovaTimers={};EruptionPower=1;EruptionDispatch=false;EruptionProcWindow=false;Next=0;Depth=0;Session=game;}Last=now;}
@@ -140,7 +140,7 @@ inline void SyncVisual(void* game,void* missile){
 }
 inline bool StartEruption(void* game,void* owner,void* target,int level){
  Reset(game);const unsigned now=Ramp::Frame(game);
- AddComboHit(Barbarian::Id(owner),now);
+ AddComboHit(Barbarian::Id(owner),now,Evolved::enabled(owner,49)?150:75);
  Zone* slot=nullptr;bool active=false;
  for(auto& z:Eruptions)if(z.owner==Barbarian::Id(owner)&&now<=z.until+5){slot=&z;active=true;break;}
  if(!slot)for(auto& z:Eruptions)if(z.owner==0xffffffffU||now>z.until+5){slot=&z;break;}

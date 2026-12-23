@@ -131,6 +131,8 @@ inline void Hit(void* game,void* attacker,void* defender,void* packet){
         const int permille=CarnagePermille(Level(game,rageOwner,128),Ramp::GetUnit(defender,6,0),Ramp::GetUnit(defender,7,0));
         if(permille>0)AuraFeatures::ScaleResolvedDamage(packet,1000+permille,1000);
     }
+    // Preserve the actual strike and Carnage, but neither trigger nor store ailments.
+    if(Curses::AilmentImmune&&Curses::AilmentImmune(static_cast<int*>(defender)[1]))return;
     const unsigned now=Ramp::Frame(game);Target* t=nullptr;
     for(auto& target:Targets)if(target.id==Id(defender)&&target.cls==static_cast<unsigned*>(defender)[1]){t=&target;break;}
     const int resolvedBase=std::max(0,ReadDamage(packet,0x18));
@@ -208,7 +210,7 @@ inline bool StartStomp(void* game,void* caster,int level){
     if(!cooldown)for(auto& c:StompCooldowns)if(c.id==0xffffffffU){cooldown=&c;break;}
     const auto now=Ramp::Frame(game);if(!cooldown||(cooldown->id==Id(caster)&&now<cooldown->next))return false;
     for(auto& burst:Stomps)if(burst.id==0xffffffffU){
-        burst={Id(caster),static_cast<unsigned*>(caster)[0],static_cast<unsigned*>(caster)[1],Ramp::Frame(game),std::clamp(level,1,1000),StompCount(level)};*cooldown={Id(caster),now+unsigned(TreeStats::Duration(caster,125))};return true;
+        burst={Id(caster),static_cast<unsigned*>(caster)[0],static_cast<unsigned*>(caster)[1],Ramp::Frame(game),std::clamp(level,1,1000),StompCount(level)+(Evolved::enabled(caster,140)?3:0)};*cooldown={Id(caster),now+unsigned(TreeStats::Duration(caster,125))};return true;
     }
     return false;
 }
@@ -486,7 +488,8 @@ inline void Tick(void* game){
         }
     }
     for(auto& t:Targets){if(t.id==0xffffffffU)continue;void* u=Curses::Find(game,1,t.id);
-        if(!Enemy(game,u)||static_cast<unsigned*>(u)[1]!=t.cls){t={};continue;}
+        if(!Enemy(game,u)||static_cast<unsigned*>(u)[1]!=t.cls||
+           (Curses::AilmentImmune&&Curses::AilmentImmune(t.cls))){t={};continue;}
         const int x=Curses::X(u),y=Curses::Y(u);if(x!=t.x||y!=t.y)t.movingUntil=now+10;t.x=x;t.y=y;
         if(t.bleedUntil>=now&&t.bleed&&now>=t.nextBleed){void* owner=Curses::Find(game,0,t.owner);
             if(Curses::Player(owner)){const int damage=int(std::min<std::int64_t>(std::int64_t{t.bleed}*(t.movingUntil>now?3:1),0x1fffffff));BleedTick(game,owner,u,damage);}t.nextBleed=now+25;}

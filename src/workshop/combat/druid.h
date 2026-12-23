@@ -111,9 +111,9 @@ inline int Cast(void* g,void* u,int sid,int level){
  if(sid!=230&&sid!=240)return -1;if(!Curses::Player(u))return 0;Reset(g);level=std::clamp(level,1,1000);const int mana=(9+level)*256;if(Ramp::GetUnit(u,8,0)<mana)return 0;
  int tx=Curses::X(u),ty=Curses::Y(u);if(void* t=Assassin::GetTarget?Assassin::GetTarget(g,u):nullptr){tx=X(t);ty=Y(t);}const int x=X(u),y=Y(u);if(tx==x&&ty==y)tx=x+10;
  bool created=false;double angle=std::atan2(double(ty-y),double(tx-x));
- if(sid==230){for(auto& z:Zones)if(z.owner==Invalid||Last>=z.end){z={Barbarian::Id(u),Last,Last+25*(3+level/10),x,y,tx,ty,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;break;}
+ if(sid==230){for(auto& z:Zones)if(z.owner==Invalid||Last>=z.end){z={Barbarian::Id(u),Last,Last+25*(3+level/10+(Evolved::enabled(u,230)?2:0)),x,y,tx,ty,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;break;}
   if(created)for(int n=-3;n<=3;++n){double a=angle+n*.16;Visual(g,u,IceVisual,x,y,x+int((12+3*(level/5)/2)*std::cos(a)),y+int((12+3*(level/5)/2)*std::sin(a)),12+3*(level/5)/2);}
- }else{for(int n=0,count=std::min(103,3+level/10);n<count;++n)for(auto& s:Seeds)if(s.owner==Invalid){double a=angle+(n-(count-1)*.5)*.20;void* m=Visual(g,u,SeedMissile,x,y,x+int(30*std::cos(a)),y+int(30*std::sin(a)),25);if(m){s={Barbarian::Id(u),Barbarian::Id(m),Last+25,x,y,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;}break;}}
+ }else{for(int n=0,count=std::min(105,3+level/10+(Evolved::enabled(u,240)?2:0));n<count;++n)for(auto& s:Seeds)if(s.owner==Invalid){double a=angle+(n-(count-1)*.5)*.20;void* m=Visual(g,u,SeedMissile,x,y,x+int(30*std::cos(a)),y+int(30*std::sin(a)),25);if(m){s={Barbarian::Id(u),Barbarian::Id(m),Last+25,x,y,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;}break;}}
  if(created){Ramp::SetUnit(u,8,Ramp::GetUnit(u,8,0)-mana,0);if(SoulHarvest::Refresh)SoulHarvest::Refresh(u);}return created?1:0;
 }
 inline void Hit(void* g,void* a,void* d,void* damage){

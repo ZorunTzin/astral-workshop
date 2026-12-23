@@ -281,10 +281,10 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  s=beforeDeadline;restore();
  attack(1800000000);assert(s.lethal&&s.hp==0);
  for(int i=0;i<2;++i)assert(loot(game,b,&player,6001,0,0,0,0,0,0));
- assert(drops.size()==1&&drops.front()==6001);
+ assert(drops.size()==2&&drops.front()==6001&&drops.back()==6007);
  death(game,s.boss,King);finish(&player);
  assert(!Arena::SealPortal::ThroneLocked&&open(109));
- puts("PASS phase gates 66/33/10, Army guard through last mob, cue and absorption, final 500-frame deadline, exactly one loot call");
+ puts("PASS phase gates 66/33/10, Army guard through last mob, cue and absorption, final 500-frame deadline, one reward and one essence");
  // A permanent portal has a town side and an arena side. Only a
  // temporary blue portal may be removed, even after multiple attempts.
  Unit townGate{},arenaGate{},blueGate{};
@@ -310,7 +310,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  const auto gatesOpened=openings;
  player.room=Area;enter();
  assert(s.boss!=oldKing&&s.hp==fullLife&&GetUnit(alive(s.boss,King),6,0)==fullLife);
- assert(portalsDeleted==1&&openings==gatesOpened&&drops.size()==1);
+ assert(portalsDeleted==1&&openings==gatesOpened&&drops.size()==2);
  player.room=109;step();assert(!s.active);
  player.room=Area;at(player,seat);modes();step();
  for(unsigned i=0;i<introWarmup;i++)step();
@@ -616,9 +616,65 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   }
   for(int i=0;i<3;i++)assert(loot(game,b,&player,6001,0,0,0,0,0,0));
   death(game,id,King);step();
-  assert(s.paid&&s.dead&&s.lethal&&s.hp==0&&drops.size()==paidBefore+1);
+  assert(s.paid&&s.dead&&s.lethal&&s.hp==0&&drops.size()==paidBefore+2);
+  assert(drops[paidBefore]==6001&&drops.back()==6007);
   for(int i=0;i<70;i++)step();
   assert(!s.active&&!Arena::SealPortal::ThroneLocked&&s.boss==id&&s.hp==0);
  }
  puts("PASS phase V overkill guard, player lookup gaps, real 5% drain, native kill ordering, no revival and exactly one award");
+ // Two pets, one cast. Use distinct maximum life totals and independently
+ // move both companions in and out of marks, cover and overlapping pools.
+ {
+  rewind();player.room=Area;enter();
+  b=static_cast<Unit*>(alive(s.boss,King));
+  Curses::Owner=[](void*,void* v)->void*{return v&&static_cast<Unit*>(v)->cls==363?&player:nullptr;};
+  auto summon=[&](int slot,int hp){
+   auto* u=static_cast<Unit*>(ASpawn(nullptr,nullptr,center.x,center.y,363,0,0,0));
+   u->stats[6]=u->stats[7]=hp*256;
+   std::memcpy(game+0x2630+slot*8,&u,sizeof u);
+   assert(MonsterRuntime::Opponent(u));return u;
+  };
+  auto* pet=summon(0,20000);
+  auto* otherPet=summon(1,40000);
+  s.n=100;auto clean=s;
+  auto fresh=[&](){
+   s=clean;player.stats[6]=player.stats[7]=30000*256;
+   for(auto* u:{&player,pet,otherPet}){u->stats[6]=u->stats[7];at(*u,center);}
+  };
+  Point outside{center.x+30,center.y};
+  fresh();at(*otherPet,outside);
+  s.marks={{Ring,center,{},17,s.n,s.n}};detonate(b,&player);
+  assert(player.stats[6]==10000*256&&pet->stats[6]==5000*256&&otherPet->stats[6]==40000*256&&s.souls==15);
+  fresh();at(player,outside);at(*otherPet,outside);
+  s.marks={{Defile,center,{},8,s.n,s.n}};detonate(b,&player);
+  s.n+=13;detonate(b,&player);
+  assert(pet->stats[6]==16000*256&&otherPet->stats[6]==40000*256&&s.souls==0);
+  assert(s.hazards.size()==1&&!s.hazards.front().struck&&s.hazards.front().shape.r==8);
+  fresh();at(player,outside);at(*otherPet,outside);
+  s.pools={{SoulPool,center,{},8,s.n,0},{SoulPool,{center.x+1,center.y},{},8,s.n,0}};
+  soulIce(b,&player);s.n+=10;at(*otherPet,center);soulIce(b,&player);
+  s.n+=15;soulIce(b,&player);
+  assert(!s.onIce&&pet->stats[6]==18000*256&&otherPet->stats[6]==40000*256&&!s.souls);
+  s.n+=10;soulIce(b,&player);
+  assert(otherPet->stats[6]==36000*256&&!s.souls);
+  ++s.n;at(*pet,outside);at(*otherPet,outside);soulIce(b,&player);assert(s.petIce.empty());
+  fresh();s.fury=s.n-80;s.placed=3;s.channels=s.n;s.locked=center;
+  s.pillars={{0,Ice,{center.x+8,center.y},s.n}};
+  at(player,outside);at(*pet,{center.x+16,center.y});at(*otherPet,{center.x,center.y+24});
+  fury(b,&player);
+  assert(player.stats[6]==30000*256&&pet->stats[6]==20000*256&&!otherPet->stats[6]);
+  assert(!s.souls&&s.pillars.empty());
+  fresh();damage(1000);incoming(game,b,pet,packet);
+  assert(total()==1000+pet->stats[7]/20&&!s.souls);
+  fresh();at(*otherPet,outside);s.souls=100;s.hunger=s.n;s.locked=pos(b);
+  actions(b,&player);
+  assert(player.stats[6]==300*256&&pet->stats[6]==200*256&&otherPet->stats[6]==400*256&&s.souls==50);
+  fresh();s.phase=4;s.finalEntry=true;s.finish=s.n+finalDuration;s.drain=s.n+1;s.idle=s.finish;
+  encounter(b,&player);
+  assert(!s.finalEntry&&player.stats[6]==28500*256&&pet->stats[6]==19000*256&&otherPet->stats[6]==38000*256);
+  s.n=s.finish-1;encounter(b,&player);
+  assert(s.failed&&!player.stats[6]&&!pet->stats[6]&&!otherPet->stats[6]);
+  std::memset(game+0x2630,0,16);
+  puts("PASS Throne pets: own life, geometry, shared cover, pool timers, melee, Hunger, final drain and player-only souls");
+ }
 }

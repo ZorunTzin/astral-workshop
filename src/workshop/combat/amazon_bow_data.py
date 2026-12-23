@@ -24,8 +24,14 @@ def install(root):
     for k in ['MinDam','MaxDam']+[prefix+str(i) for prefix in ('MinLevDam','MaxLevDam') for i in range(1,6)]:s[k]=str(int(by[source][k] or 0)*256*4//5)
    else:
     s.update(calc2='ln12+'+synergy,Param8='12',Param9='12',EDmgSymPerCalc="skill('Magic Arrow'.blvl)*12")
+    # Native Strafe uses calc1 for the target cap and calc3 for the
+    # single-target floor. The original comments reversed those labels.
+    s.update(calc3='max(3,2+lvl/4)')
+    s['*calc1 desc']='Maximum targets per volley'
+    s['*calc3 desc']='Minimum shots per volley, capped by calc1'
     d['ddam calc1']=d['desccalca1']='clc2'
     d.update(descline2='75',desctexta2='StrSkill39',desccalca2='enma',desccalcb2='exma')
+    d.update(desccalca3='clc1',descline6='74',desctexta6='WorkshopStrafeMinimum',desccalca6='min(clc1,clc3)')
    # Rebuild tooltips; physical partners and the existing magic synergy grant 12%.
    for k in d:
     if k.startswith('dsc3'):d[k]=''
@@ -49,7 +55,7 @@ def install(root):
  (out/'amazon_bow_bindings.h').write_text(''.join(f'inline constexpr int {k}={v};\n' for k,v in binding.items()))
  p=root/'data/local/lng/strings/skills.json';rows=json.loads(p.read_text(encoding='utf-8-sig'))
  last=max(r['id'] for f in p.parent.glob('*.json') for r in json.loads(f.read_text(encoding='utf-8-sig')) if 'id' in r)
- for key,text in {'WorkshopStrafeSplash':'Splash damage: %d%%','WorkshopStrafeRadius':'Splash radius: %d yards'}.items():
+ for key,text in {'WorkshopStrafeSplash':'Splash damage: %d%%','WorkshopStrafeRadius':'Splash radius: %d yards','WorkshopStrafeMinimum':'Minimum shots: %d'}.items():
   r=next((r for r in rows if r['Key']==key),None)
   if r is None:last+=1;r={'id':last,'Key':key};rows.append(r)
   for lang in rows[0]:

@@ -20,7 +20,7 @@ int main(){
   if(p->missile==BigShot::Nova){auto c=static_cast<Unit*>(p->origin);assert((c==&carrier||c==&extraCarrier)&&p->x==c->x&&p->y==c->y&&p->range==8);ring={};ring.type=3;ring.cls=BigShot::Nova;return &ring;}
   assert(p->missile==BigShot::HitMissile&&p->target);impact={};impact.type=3;impact.cls=BigShot::HitMissile;impact.stats[60]=7;impact.stats[62]=5;return &impact;
  };
- Amazon::PublishMissiles=[](void* owner,void** shots,unsigned char,void* origin,void*,unsigned short){if(shots[0]==&ring){assert((owner==&carrier||owner==&extraCarrier)&&origin==owner);++visuals;}else assert(owner==&player&&(shots[0]==&carrier||shots[0]==&extraCarrier));};
+ Amazon::PublishMissiles=[](void* owner,void** shots,unsigned char n,void* origin,void*,unsigned short){assert(n==1);if(shots[0]==&ring){assert(owner==&ring&&origin==owner);++visuals;}else assert(owner==&player&&(shots[0]==&carrier||shots[0]==&extraCarrier));};
  Curses::NativeMissileHit=[](void*,void* m,void* target,int)->int{assert(target==&enemies[0]||target==&enemies[1]||target==&enemies[2]);assert(GetUnit(m,60,0)==7&&GetUnit(m,62,0)==5);int damage=GetUnit(m,21,0);if(damage==148*256/3+128)++direct;else {assert(damage==(148*256/3+128)/2);++area;}return 1;};
  for(int i=0;i<6;++i){auto& e=enemies[i];e={};e.type=1;e.id=500+i;e.stats[6]=1000;e.x=25;e.y=20;void* ptr=&e;std::memcpy(game+0x2630+8*i,&ptr,8);}
  enemies[1].y=24;enemies[2].y=29;enemies[5].y=30;enemies[3].stats[172]=1;enemies[4].room=2;
@@ -44,13 +44,19 @@ int main(){
  // to self-remove at zero lifetime even without a later server delete packet.
  BigShot::OriginalClientTick=[](void* u,float elapsed){
   auto m=static_cast<Unit*>(u);unsigned flags=0;std::memcpy(&flags,static_cast<unsigned char*>(u)+0x124,4);
-  if(m->cls==BigShot::Arrow){assert(flags==0x00200040u);m->stats[999]-=int(elapsed);if(m->stats[999]<=0)m->type=99;}
+  if(m->cls==BigShot::Arrow||m->cls==BigShot::Nova||m->cls==Amazon::PounceRing){assert(flags==0x00200040u);m->stats[999]-=int(elapsed);if(m->stats[999]<=0)m->type=99;}
   else assert(flags==0x40u);
  };
  Unit visual;visual.type=3;visual.cls=BigShot::Arrow;visual.stats[999]=125;unsigned flags=0x40;
  std::memcpy(reinterpret_cast<unsigned char*>(&visual)+0x124,&flags,4);
  for(int i=0;i<124;++i)BigShot::ClientTick(&visual,1.0f);
  assert(visual.type==3&&visual.stats[999]==1);BigShot::ClientTick(&visual,1.0f);assert(visual.type==99);
+ for(int cls:{BigShot::Nova,Amazon::PounceRing}){
+  visual.type=3;visual.cls=cls;visual.stats[999]=8;
+  std::memcpy(reinterpret_cast<unsigned char*>(&visual)+0x124,&flags,4);
+  BigShot::ClientTick(&visual,7.0f);assert(visual.type==3&&visual.stats[999]==1);
+  BigShot::ClientTick(&visual,1.0f);assert(visual.type==99);
+ }
  Unit ordinary;ordinary.type=3;ordinary.cls=Amazon::Split0;
  std::memcpy(reinterpret_cast<unsigned char*>(&ordinary)+0x124,&flags,4);BigShot::ClientTick(&ordinary,1.0f);
  assert(BigShot::SegmentDistance(5,2,0,0,10,0)==4);assert(BigShot::SegmentDistance(12,0,0,0,10,0)==4);

@@ -79,6 +79,13 @@ inline unsigned UnitId(const void* unit) noexcept {
     return static_cast<const unsigned*>(unit)[2];
 }
 
+inline unsigned SessionKey=0;
+inline void ForgetSession() noexcept {
+    Session=nullptr;
+    DropCount=PlayerCount=LastFrame=0;
+    PlayersCached=false;
+    for(auto& buff:Buffs)buff={};
+}
 inline void ResetIfNewGame(void* game, unsigned frame) noexcept {
     if (game != Session || frame < LastFrame) {
         Session = game;
@@ -119,17 +126,19 @@ inline void CachePlayerIds(void* game) noexcept {
     }
 }
 
+inline void* ConnectedClient(void* player) noexcept {
+    void* data = PlayerData ? PlayerData(player) : nullptr;
+    void* client = nullptr;
+    if(data)std::memcpy(&client, static_cast<unsigned char*>(data) + 0x98, sizeof(client));
+    return client;
+}
 inline void SyncOrbToPlayer(void* game, void* orb, void* player) noexcept {
     if (!PlayerData || !SyncMissile)
         return;
     const unsigned layer = UnitId(player) + 1U; // Layer zero still stores the healing amount.
     if (!layer || Ramp::GetUnit(orb, OrbHealStat, layer))
         return;
-    void* data = PlayerData(player);
-    if (!data)
-        return;
-    void* client = nullptr;
-    std::memcpy(&client, static_cast<unsigned char*>(data) + 0x98, sizeof(client));
+    void* client = ConnectedClient(player);
     if (!client)
         return;
 
@@ -343,12 +352,13 @@ inline int __fastcall OnMissileTick(void* game, void* missile) noexcept {
     return Curses::OriginalMissileTick(game, missile);
 }
 
-inline void __fastcall OnFrame(void* game) noexcept {
+inline void __fastcall OnFrame(void* game, Curses::FrameGuard valid=nullptr, unsigned session=0) noexcept {
+    if(session!=SessionKey){ForgetSession();SessionKey=session;}
     // Expire individual stacks before the native list expires on the last stack.
     if (game)
         TickBuffs(game);
-    Curses::OnFrame(game);
-    if (game)
+    if (Curses::OnFrame(game,valid,session) && game)
         FlushDrops(game);
+    else ForgetSession();
 }
 } // namespace SoulHarvest

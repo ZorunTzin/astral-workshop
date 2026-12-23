@@ -38,10 +38,15 @@ inline void Hit(void*,void* attacker,void* defender,void* packet){
 inline void Incoming(void*,void*,void*,void*){}
 inline Curses::EvalFn NativeEvaluate=nullptr;
 inline int __fastcall Evaluate(unsigned char version,void* unit,int formula,int skill,int level){
+ // Hidden clc4 rows are zero unless this player has selected that F9 node.
+ if(unsigned(skill)-Evolved::firstFormula<std::size(Evolved::formulaOwners)){
+  const unsigned sid=Evolved::formulaOwners[unsigned(skill)-Evolved::firstFormula];
+  if(!Curses::Player(unit))return Assassin::SentryStats::Read(unit,sid);
+  return Evolved::enabled(unit,sid)?1:0;
+ }
  if(skill==SplashRadiusSkill)return Curses::Player(unit)?int(ParagonBridge::Radius(8+TreeStats::Value(unit,TreeStats::SplashRadius),unit))-8:0;
  if(skill==TrapBonusSkill){
-  void* owner=Curses::Player(unit)?unit:Curses::Monster(unit)&&Assassin::NativeSentry(static_cast<unsigned*>(unit)[1])&&Curses::MinionOwner?Curses::MinionOwner(unit):nullptr;
-  return Curses::Player(owner)?TreeStats::Value(owner,TreeStats::Trap):0;
+  return Curses::Player(unit)?TreeStats::Value(unit,TreeStats::Trap):Assassin::SentryStats::Read(unit);
  }
  return NativeEvaluate(version,unit,formula,skill,level);
 }

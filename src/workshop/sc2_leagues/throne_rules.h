@@ -24,6 +24,7 @@ constexpr int Seated=1878,Rising=1879;
 inline bool introClass(int cls){return cls==Seated||cls==Rising;}
 constexpr int WinterSkill=731,WinterState=393,WinterMissile=1177;
 constexpr unsigned second=25,riseDuration=5*second,extraCooldown=2*second;
+static_assert(riseDuration>=Domain::openingTicks);
 constexpr unsigned ringWarning=30,ringRecovery=30,ringEnd=3*ringWarning+ringRecovery;
 // At 25 Hz a 1.5 s warning falls between two frames. Round up for dodging.
 constexpr unsigned winterWarning=38,winterLife=150,impactLife=16;
@@ -55,6 +56,7 @@ inline bool ringHit(Point p,Point source,float inner,float outer){
 }
 struct Actor{unsigned id;int cls;Point at;unsigned born;};
 struct Hazard{Shape shape;unsigned tick=0;bool struck=false;};
+struct IceContact {unsigned id,next,last;};
 struct Battle {
  void* game=nullptr;unsigned last=0,n=0,entered=0,boss=0,missing=0;
  bool active=false,lethal=false,dead=false,paid=false,finalEntry=false,failed=false;
@@ -76,6 +78,7 @@ struct Battle {
  std::array<Actor,3> echoes{};
  std::vector<Shape> marks,tails,pools;
  std::vector<Hazard> hazards;
+ std::vector<IceContact> petIce;
  float radius()const{return phase>=3?42.f:52.f;}
  unsigned interval(unsigned frames)const{return phase==4?frames/2:phase==3?frames*4/5:frames;}
  // Add two real seconds after the phase bonus, even in the final phase.

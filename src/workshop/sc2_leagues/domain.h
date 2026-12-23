@@ -1,6 +1,7 @@
 #pragma once
 #include <mmsystem.h>
 #include "boss_fx.h"
+#include "evolution_loot.h"
 #pragma comment(lib,"winmm.lib")
 namespace Domain {
 // The supplied waveform remains alive throughout asynchronous playback.
@@ -16,6 +17,29 @@ inline void (*warn)()=nullptr;
 constexpr int Boss=1852,Crystal=1853,Shade=1854,Step=727;
 constexpr int cx=14225,cy=10150;
 using Id=MonsterModifiers::Id;
+constexpr unsigned openingTicks=3u*25u;
+constexpr int bossLife=4000000*256;
+inline void syncLife(void* u,int maximum,int life){
+ if(Ramp::GetUnit(u,7,0)!=maximum)Ramp::SetUnit(u,7,maximum,0);
+ if(Ramp::GetUnit(u,6,0)!=life)Ramp::SetUnit(u,6,life,0);
+}
+
+// Only the player triggers casts. Each impact also checks the units that
+// can be targeted in this encounter, at their own positions. Damage may
+// remove pets or whole groups, so never hit while walking the unit list.
+template<class F> inline void forTargets(void* g,void* p,int area,F fn){
+ if(!g||g!=MonsterRuntime::Game||!Arena::Level)return;
+ std::vector<Id> followers;
+ AuraFeatures::Units(g,1,[&](void* v){
+  if(Arena::Level(v)==area&&MonsterRuntime::Opponent(v))
+   followers.push_back(MonsterRuntime::Key(v));
+ });
+ if(Curses::Player(p)&&Arena::Level(p)==area&&MonsterRuntime::Living(p))fn(p);
+ for(auto key:followers){
+  auto* v=MonsterRuntime::Find(key);
+  if(v&&Arena::Level(v)==area&&MonsterRuntime::Opponent(v))fn(v);
+ }
+}
 struct Point{int x,y;};
 inline Point pos(void* u){return {Amazon::X(u),Amazon::Y(u)};}
 inline bool inside(Point a,Point b,float r){int x=a.x-b.x,y=a.y-b.y;return x*x+y*y<=r*r;}
@@ -42,7 +66,7 @@ struct Remnant{unsigned id;int cls;unsigned when;unsigned attempts=0;bool settle
 inline void* activeBurn=nullptr;
 struct Fight{
  void* game=nullptr;unsigned last=0,id=0;unsigned paused=0;bool won=false,hidden=false;
- unsigned next[10]{},lastSound=0;
+ unsigned next[10]{},lastSound=0,openingUntil=0;
  int life=0;bool lethal=false,paid=false,confirmed=false;
  unsigned finish=0;bool requested=false;
  unsigned missing=0,seed=1,waveAt=0,pending=0,rotation=0,melee=0;
@@ -93,14 +117,25 @@ inline int groundCharms(void* game){
  }
  return count;
 }
+inline bool opening(){return (f.paused?f.paused:f.last)<f.openingUntil;}
+inline void markLethal(){
+ f.life=0;f.lethal=true;f.finish=Ramp::Frame(f.game);clearScene();
+}
 inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uintptr_t b,uintptr_t c,uintptr_t d,uintptr_t e,uintptr_t h){
  if(!u)return false;
  bool primary=boss(u);
- if(primary&&f.game==g&&f.lethal&&!f.paid&&MonsterRuntime::OriginalDrop&&f.id==Barbarian::Id(u)){
+ if(primary&&f.game==g&&f.id&&f.id==Barbarian::Id(u)&&!f.paid&&MonsterRuntime::OriginalDrop){
+  // The native drop precedes MonsterDeath. Only a dead actor past the
+  // mandatory crystal can finish the encounter without a tracked hit.
+  if(!f.lethal){
+   if(f.won||f.paused||!f.escaped||opening()||shield()||MonsterRuntime::Living(u))return true;
+   markLethal();
+  }
   // monstats selects Ws Regent Reward. File row numbers are not runtime TC IDs.
   int before=groundCharms(g);
   f.paid=true;
   MonsterRuntime::OriginalDrop(g,u,killer,tc,a,b,c,d,e,h);
+  EvolutionLoot::Drop(EvolutionLoot::Zeratul,g,u,killer,tc,a,b,c,d,e,h);
   if(Ramp::Log){
    char msg[140];std::snprintf(msg,sizeof msg,"Domain: reward native TC=%u ground cm2=%d->%d",unsigned(tc),before,groundCharms(g));Ramp::Log(msg);
   }
@@ -108,13 +143,17 @@ inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
  return primary||SC2League::Loot(g,u,killer,tc,a,b,c,d,e,h);
 }
 inline bool immune(void* game,void* u){
- return boss(u)&&(game!=f.game||f.lethal||Barbarian::Id(u)!=f.id||shield());
+ return boss(u)&&(game!=f.game||f.lethal||Barbarian::Id(u)!=f.id||opening()||shield());
 }
 inline void clearFatal(void* packet){
  if(packet)static_cast<unsigned char*>(packet)[4]&=0xfd;
 }
 inline bool block(void* g,void* u,void* packet){
  if(!immune(g,u))return false;
+ if(g==f.game&&Barbarian::Id(u)==f.id&&opening()&&!f.lethal){
+  f.life=bossLife;
+  syncLife(u,bossLife,bossLife);
+ }
  if(packet){AuraFeatures::ScaleResolvedDamage(packet,0,1);clearFatal(packet);}
  return true;
 }
@@ -134,7 +173,7 @@ inline void limit(void* g,void* u,void* p){
  if(f.life-allowed<=2640000*256)f.haste=true;
  Ramp::SetUnit(u,6,f.life,0);
  f.life-=allowed;
- if(f.life<=0){f.lethal=true;f.finish=Ramp::Frame(g);bytes[4]|=2;clearScene();}
+ if(f.life<=0){markLethal();bytes[4]|=2;}
  else clearFatal(p);
  if(allowed<total)AuraFeatures::ScaleResolvedDamage(p,allowed,total);
 }
@@ -184,8 +223,8 @@ inline void* spawn(void* player,Point a,int cls){
  SC2League::Balance(u,ev,cls==Boss?12000:cls==Crystal?650:400,cls==Boss?230:0);
  Ramp::SetUnit(u,12,120,0);
  if(cls==Boss){
-  if(!f.life)f.life=4000000*256;
-  Ramp::SetUnit(u,7,4000000*256,0);Ramp::SetUnit(u,6,f.life,0);
+  if(!f.life)f.life=bossLife;
+  syncLife(u,bossLife,f.life);
  }
  Ramp::SetUnit(u,74,0,0);
  return u;
@@ -368,12 +407,10 @@ inline void hurt(void* b,Id key,const Mark& hit,bool hive=false,int councilArea=
   char msg[160];std::snprintf(msg,sizeof msg,"Domain: kind=%d fatal=%d native=%d hp256=%d->%d base256=%d cold256=%d extra256=%d cbf=%d",int(hit.kind),int(hit.meteor),int(state.used),before,Ramp::GetUnit(after,6,0),state.base,state.cold,extra,Ramp::GetUnit(after,153,0));Ramp::Log(msg);
  }
 }
-inline void impacts(const std::vector<Mark>& hits){
+inline void impacts(void* player,const std::vector<Mark>& hits){
  if(hits.empty())return;
  std::vector<std::pair<Id,Mark>> pending;
- for(int type:{0,1})AuraFeatures::Units(f.game,type,[&](void* v){
-  if(!MonsterRuntime::Opponent(v)||Arena::Level(v)!=171)return;
-  if(type==0&&Barbarian::Id(v)!=f.viewer)return;
+ forTargets(f.game,player,171,[&](void* v){
   auto at=pos(v);
   for(auto& hit:hits)if(hit.contains(at))pending.push_back({MonsterRuntime::Key(v),hit});
  });
@@ -399,6 +436,7 @@ inline void prison(void* b,void* p,Point at){
 inline void restoreSchedule(unsigned n){
  if(!f.paused)return;
  unsigned gap=n-f.paused;
+ if(f.paused<f.openingUntil)f.openingUntil+=gap;
  for(auto& t:f.next)t+=gap;
  f.waveAt+=gap;f.melee+=gap;f.reveal+=gap;
  for(auto& r:f.rifts)r.next=n+50;
@@ -567,11 +605,14 @@ inline void tick(void* p){
  auto* b=core(p);
  if(!b){pause();return;}
  if(fresh){
+  f.openingUntil=n+openingTicks;
   f.next[0]=n+65;f.next[1]=n+25;f.next[4]=n+140;f.waveAt=n+300;
  }
- int mx=4000000*256;
- if(Ramp::GetUnit(b,7,0)!=mx)Ramp::SetUnit(b,7,mx,0);
- if(Ramp::GetUnit(b,6,0)!=f.life)Ramp::SetUnit(b,6,f.life,0);
+ // A streamed-in boss can be adopted by core() without ever passing through spawn().
+ // Establish both life values before threshold checks, including on that path.
+ constexpr int mx=bossLife;
+ if(opening())f.life=mx;
+ syncLife(b,mx,f.life);
  int hp=f.life;
  int ph=phase(hp,mx);
  if(ph>f.stage)f.stage=ph;
@@ -580,7 +621,7 @@ inline void tick(void* p){
  if(f.crystalDue||(!f.escaped&&int64_t(hp)*100<=int64_t(mx)*33))lastStand(b,p,pos(p));
  bool protectedNow=shield();
  for(int stat:{36,37,39,41,43,45}){
-  int value=protectedNow?1000:0;
+  int value=(protectedNow||opening())?1000:0;
   if(Ramp::GetUnit(b,stat,0)!=value)Ramp::SetUnit(b,stat,value,0);
  }
  auto target=pos(p);
@@ -630,6 +671,6 @@ inline void tick(void* p){
  }
  f.marks.erase(std::remove_if(f.marks.begin(),f.marks.end(),[&](auto& m){return n>=m.due;}),f.marks.end());
  publish(target,n);
- impacts(hits);
+ impacts(p,hits);
 }
 }

@@ -1,6 +1,6 @@
 // Included inside Swarm. Time advances in simulation frames, never in the render callback.
 inline void clearActions(){
- h.marks.clear();h.impacts.clear();h.spikes=h.salvos=0;
+ h.marks.clear();h.impacts.clear();h.bloodUntil.clear();h.spikes=h.salvos=0;
  h.novaUntil=h.absorb=h.infect=h.apoc=0;h.rest=h.exposed=0;
 }
 inline void chambers(int start,int count){
@@ -44,12 +44,17 @@ inline void ringAttack(Type kind,Point from,Point to,float size,unsigned duratio
 }
 inline void signal(){if(Domain::warn)Domain::warn();}
 inline void burst(Point at,float size){ringAttack(Blast,at,{},size,10);}
+template<class F> inline void arenaTargets(void* player,F fn){
+ // The approach and arena share a level. Pets waiting at the gate are safe.
+ Domain::forTargets(h.game,player,Area,[&](void* v){if(inArena(pos(v)))fn(v);});
+}
 inline void strike(void* b,void* p,int pct,int flat,Domain::Kind kind,bool fatal=false){
  if(!MonsterRuntime::Living(p)||h.lethal||!b)return;
  if(h.n<h.rage)flat=flat*(100+5*h.stacks)/100;
  Domain::Mark m{pos(p),h.last,1,float(pct),flat,false,fatal,kind};
+ bool feedsQueen=Curses::Player(p);
  Domain::hurt(b,MonsterRuntime::Key(p),m,true);
- h.evo.gain(5);
+ if(feedsQueen)h.evo.gain(5);
 }
 inline unsigned stormRefresh(const Shape& m,unsigned now){
  // The initial cloud is emitted by special(). Overlap later clouds by four frames.
@@ -60,12 +65,10 @@ inline void impact(Shape m,unsigned frames){
  h.impacts.push_back(m);
 }
 inline void detonate(void* b,void* p){
- auto target=pos(p);
  std::vector<Shape> ready;
  for(auto& m:h.marks){
   if(m.kind==Blood){
-   // First contact is immediate. Shared cooldown prevents overlapping pools stacking.
-   if(h.n<m.end&&h.n>=h.nextBloodHit&&m.hit(target))ready.push_back(m);
+   if(h.n<m.end)ready.push_back(m);
   }else if(m.kind==Storm){
    if(auto duration=stormRefresh(m,h.n)){
     auto q=stormPoint(m,h.n);
@@ -82,40 +85,56 @@ inline void detonate(void* b,void* p){
   }
  }
  h.marks.erase(std::remove_if(h.marks.begin(),h.marks.end(),[](auto& m){return m.end<=h.n;}),h.marks.end());
- // Overlapping spokes form a single volley. A player at the hub cannot take eight hits.
- bool hitBarrage=false,hitStorm=false,hitBlood=false;
+ for(auto i=h.bloodUntil.begin();i!=h.bloodUntil.end();){
+  if(i->second<=h.n)i=h.bloodUntil.erase(i);else ++i;
+ }
+ if(ready.empty())return;
+ // Resolve the cast once, even if it hits a whole party or nobody.
+ bool charged=false;
  for(auto& m:ready){
-  bool contact=m.hit(target);
   switch(m.kind){
-   case Nova:
-    if(contact)strike(b,p,100,0,Domain::Burn,true);
-    break;
    case Spike:
-    SC2Ground::Visual(b,FX::spines,m.from.x,m.from.y,12);
-    if(contact){
-     strike(b,p,65,620,Domain::Physical);
-     if(MonsterRuntime::Living(p)){
-      double angle=std::atan2(double(target.y-m.from.y),double(target.x-m.from.x));
-      move(p,safe(offset(target,3,angle),true));
-     }
-    }break;
+    SC2Ground::Visual(b,FX::spines,m.from.x,m.from.y,12);break;
    case Charge:
     SC2Ground::DirectedVisual(b,FX::needle,m.from.x,m.from.y,m.to.x,m.to.y,8);
-    move(b,m.to);
-    if(contact)strike(b,p,100,800,Domain::Physical);
-    h.rest=h.n+50;break;
+    move(b,m.to);charged=true;break;
    case Barrage:
-    SC2Ground::DirectedVisual(b,FX::spines,m.from.x,m.from.y,m.to.x,m.to.y,10);
-    if(contact&&!hitBarrage){strike(b,p,50,450,Domain::Physical);hitBarrage=true;}break;
+    SC2Ground::DirectedVisual(b,FX::spines,m.from.x,m.from.y,m.to.x,m.to.y,10);break;
    case Storm:
-    SC2Ground::Visual(b,FX::storm_bolt,m.from.x,m.from.y,10);
-    if(contact&&!hitStorm){strike(b,p,25,320,Domain::Storm);hitStorm=true;}break;
-   case Blood:
-    if(contact&&!hitBlood){h.nextBloodHit=h.n+25;strike(b,p,15,160,Domain::Burn);hitBlood=true;}break;
+    SC2Ground::Visual(b,FX::storm_bolt,m.from.x,m.from.y,10);break;
    default:break;
   }
-  if(!MonsterRuntime::Living(p)||h.lethal)return;
  }
+ arenaTargets(p,[&](void* v){
+  const auto target=pos(v);
+  const auto key=MonsterRuntime::Key(v);
+  // Overlaps share a hit per victim. Blood starts on that victim's first contact.
+  bool hitBarrage=false,hitStorm=false;
+  for(auto& m:ready){
+   if(!m.hit(target))continue;
+   if(h.lethal||MonsterRuntime::Find(key)!=v||!MonsterRuntime::Living(v))return;
+   switch(m.kind){
+    case Nova:strike(b,v,100,0,Domain::Burn,true);break;
+    case Spike:
+     strike(b,v,65,620,Domain::Physical);
+     if(MonsterRuntime::Find(key)==v&&MonsterRuntime::Living(v)){
+      double angle=std::atan2(double(target.y-m.from.y),double(target.x-m.from.x));
+      move(v,safe(offset(target,3,angle),true));
+     }
+     break;
+    case Charge:strike(b,v,100,800,Domain::Physical);break;
+    case Barrage:
+     if(!hitBarrage){strike(b,v,50,450,Domain::Physical);hitBarrage=true;}break;
+    case Storm:
+     if(!hitStorm){strike(b,v,25,320,Domain::Storm);hitStorm=true;}break;
+    case Blood:
+     if(h.bloodUntil.emplace(key,h.n+25).second)strike(b,v,15,160,Domain::Burn);
+     break;
+    default:break;
+   }
+  }
+ });
+ if(charged)h.rest=h.n+50;
 }
 inline void consume(void* b,void* p){
  if(!h.absorb){
@@ -164,7 +183,9 @@ inline void apocalypse(void* b,void* p){
  for(int i=0;i<12;++i){
   auto q=offset(center,20,tau*i/12);SC2Ground::Visual(b,1164,q.x,q.y,15);
  }
- if(!h.sheltered(pos(p)))strike(b,p,100,0,Domain::Burn,true);
+ arenaTargets(p,[&](void* v){
+  if(!h.sheltered(pos(v)))strike(b,v,100,0,Domain::Burn,true);
+ });
 }
 inline void special(void* b,void* p){
  auto target=pos(p),at=pos(b);
@@ -220,9 +241,10 @@ inline void infection(void* b,void* p){
  for(int i=0;i<3;++i)if(inside(q,offset(center,17,tau*i/3),4))clean=true;
  if(clean){h.infect=0;burst(q,4);return;}
  if(h.n<h.infect)return;
- impact({Infection,q,{},3},25);
+ const Shape blast{Infection,q,{},3};
+ impact(blast,25);
  h.infect=0;brood(p,q,10,true,false,true);h.sites.push_back({q,Tumor});
- strike(b,p,50,0,Domain::Burn);
+ arenaTargets(p,[&](void* v){if(blast.hit(pos(v)))strike(b,v,50,0,Domain::Burn);});
 }
 inline void finish(){
  Domain::stopSound();clearActions();h.done=true;
@@ -253,13 +275,13 @@ inline void* boss(void* p){
   b=Swarm::spawn(p,center,Queen);if(!b)return nullptr;
   h.boss=Barbarian::Id(b);
  }
+ // Start on the first successful spawn. Pausing or reloading a room never renews it.
+ if(!h.openingUntil)h.openingUntil=h.n+Domain::openingTicks;
  if(h.boss!=original&&h.incubating&&h.incubate)SC2Ground::State(b,CocoonState,true);
  h.missing=0;return b;
 }
 inline void sync(void* b){
- int mx=h.evo.maximum();
- if(Ramp::GetUnit(b,7,0)!=mx)Ramp::SetUnit(b,7,mx,0);
- if(Ramp::GetUnit(b,6,0)!=h.evo.life)Ramp::SetUnit(b,6,h.evo.life,0);
+ syncLife(b);
  int speed=(100+h.evo.points)*(h.phase>=2?150:100)/100;
  int run=h.channel()?-100:175*speed/100-100;
  if(Ramp::GetUnit(b,67,0)!=run)Ramp::SetUnit(b,67,run,0);

@@ -5,12 +5,20 @@
 #include <cstring>
 namespace WorkshopPlayer {
 inline std::atomic<unsigned> Id{D2RL::Lifecycle::InvalidUnitId};
+// UI callbacks only publish lifecycle state. Server-side consumers own
+// their queues. The low bit marks a closed game, the upper bits identify
+// transitions even when the game pointer and the player ID are reused.
+inline std::atomic<unsigned> SessionKey{0};
+inline bool Current(unsigned key) noexcept {return !(key&1u)&&SessionKey.load()==key;}
 using FindFn=void*(__fastcall*)(unsigned,unsigned);
 inline FindFn Find=nullptr;
 inline void __cdecl Event(const D2RL::PluginContext*,const D2RL::Lifecycle::GameplayEvent* e,void*) noexcept {
  if(!e)return;
  using K=D2RL::Lifecycle::GameplayEventKind;
- if(e->kind==K::GameJoined||e->kind==K::GameLeft)Id=D2RL::Lifecycle::InvalidUnitId;
+ if(e->kind==K::GameJoined||e->kind==K::GameLeft){
+  Id=D2RL::Lifecycle::InvalidUnitId;
+  SessionKey.store(((SessionKey.load()&~1u)+2u)|unsigned(e->kind==K::GameLeft));
+ }
  else if(e->kind==K::LocalPlayerReady)Id=e->playerId;
 }
 inline void* Local() noexcept {

@@ -78,7 +78,11 @@ def install(root):
   # Native multi-shot selects the B variant for non-bow weapons. Bind both.
   for key in ('srvmissilea','srvmissileb','cltmissilea','cltmissileb'):quake[key]=missile['Missile']
   quake['cltstfunc']='';quake['monanim']='SC'
-  missile['AnimLen']='7';missile['ClientSend']='1'
+  # Teeth supplies the attack mechanics only. Its 32-direction animation
+  # and frame 15 loop end are invalid for the seven-frame shockwave.
+  wave=next(r for r in missiles if r['Missile']=='shockwave')
+  for k in ('CelFile','animrate','AnimLen','AnimSpeed','NumDirections','SubLoop','SubStart','SubStop','TravelSound','HitSound'):missile[k]=wave[k]
+  missile['ClientSend']='0' # Base skill predicts via cltdofunc 17. Evolutions publish explicitly.
   quake['cltmissilec']='';skills[skills.index(by[137])]=quake;by[137]=quake
   label(quake,'Quake','Physical shock waves carrying weapon damage and hit effects. Stop on impact unless Pierce succeeds.', [('Weapon damage: %d%%','(50+5*(lvl-1))*(100+clc5*par8)/300',36),('Minimum added damage: %d','(1+lvl)*(100+clc5*par8)/100',36),('Maximum added damage: %d','(2+lvl)*(100+clc5*par8)/100',36),('Projectiles: %d','clc1',36),('Mana cost: %d',mana_formula(quake),36)])
   # Match War Cry's existing six-warcry hard-point synergy and its rate.

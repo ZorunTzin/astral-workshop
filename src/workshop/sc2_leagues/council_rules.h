@@ -78,6 +78,7 @@ struct Scene {
 };
 struct Battle {
  void* game=nullptr;unsigned last=0,n=0,seed=1,portals[2]{},cooldown=0;
+ unsigned openingUntil=0;
  bool entered=false,active=false,ready=false,awarded=false;
  std::array<Member,3> bosses{};
  std::vector<Site> sites;
