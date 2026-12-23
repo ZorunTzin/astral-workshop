@@ -50,9 +50,22 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  ruptureSound=[](){++ringCalls;};
  hungerSound=[](){++hungerCalls;};
  armySound=[](){++callsToArmy;};
- Curses::OriginalDamage=[](void*,void*,void* v,void* packet){
+ static int killOrder=0;
+ Curses::OriginalDamage=[](void* g,void* a,void* v,void* packet){
   ++fatal;assert(Barbarian::ReadDamage(packet,0x134)>=GetUnit(v,6,0));
+  if(isKing(v)){
+   assert(a==&player&&g==game&&Throne::state.lethal&&!Throne::state.hp);
+   assert(Domain::activeBurn==packet&&Curses::ProcDepth&&static_cast<unsigned char*>(packet)[4]==3);
+   assert(Barbarian::ReadDamage(packet,0x20)==GetUnit(v,6,0));
+   if(killOrder==3)return;
+  }
   SetUnit(v,6,0,0);
+  if(isKing(v)&&killOrder){
+   auto id=Barbarian::Id(v);
+   if(killOrder==1)death(g,id,King);
+   assert(loot(g,v,a,6001,0,0,0,0,0,0));
+   if(killOrder==2)death(g,id,King);
+  }
  };
  auto& s=Throne::state;
  unsigned tick=0;
@@ -111,6 +124,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
    assert(!s.boss&&s.shield()&&s.n==0&&s.hp==fullLife&&s.introActor.id==rising);
    assert(display.intro&&display.riseLeft==125-i&&!display.hud&&s.cages.empty());
    assert(block(game,alive(rising,Rising),nullptr)&&!block(game,&player,nullptr));
+   assert(!purgeTick(game,&player,alive(rising,Rising),200));
    step();
   }
   assert(startCalls==beforeStart+1&&display.hp==fullLife);
@@ -125,8 +139,27 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  alignas(8) unsigned char packet[0x180]{};
  auto damage=[&](int n){std::memset(packet,0,sizeof packet);packet[4]=1;std::memcpy(packet+0x18,&n,4);std::memcpy(packet+0x134,&n,4);};
  auto total=[&](){return Barbarian::ReadDamage(packet,0x134);};
- auto attack=[&](int n){damage(n);incoming(game,&player,b,packet);b->stats[6]=s.hp;};
- attack(4000);assert(total()==1000&&s.hp==fullLife-1000);
+ auto attack=[&](int n){
+  damage(n);packet[4]|=2;incoming(game,&player,b,packet);
+  assert(!total()&&!(packet[4]&2));
+ };
+ auto purge=[&](int life){return purgeTick(game,&player,b,life);};
+ static_assert(fullLife==100000*256);
+ attack(4000);assert(s.hp==fullLife&&b->stats[6]==s.hp);
+ damage(1800000000);packet[4]|=2;assert(block(game,b,packet)&&!total()&&!(packet[4]&2));
+ assert(!purge(0)&&!purge(-1)&&!purgeTick(nullptr,&player,b,200));
+ assert(!purgeTick(game,b,b,200)&&!purgeTick(game,&player,&player,200));
+ player.room=109;assert(!purge(200));player.room=Area;
+ player.stats[6]=0;assert(!purge(200));restore();
+ assert(!purgeTick(game,&player,alive(s.cages.front().id,Cage),200));
+ assert(s.hp==fullLife);
+ for(int i=1;i<=50;i++){
+  assert(purge(200));
+  attack(1800000000);
+  assert(s.hp==(100000-i*200)*256&&b->stats[6]==s.hp);
+ }
+ b->stats[6]=0;b->stats[7]=512;step();
+ assert(b->stats[6]==90000*256&&b->stats[7]==fullLife&&display.hp==s.hp&&s.n==2);
  player.stats[251]=8;damage(1000);crown(&player,packet);assert(total()==920);player.stats[251]=0;
  s.souls=50;damage(1000);incoming(game,b,&player,packet);
  assert(total()==1500+player.stats[7]/20&&s.souls==53);
@@ -169,7 +202,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  }
  s=saved;at(*b,oldPos);
  puts("PASS Hunger hits every player in area 174 for 99% at both radii, through cover, no other areas");
- puts("PASS arena entry, portal guard, 8M HP, 75% mitigation, crown reduction, soul scaling, interruption, exact 99% and 20% healing");
+ puts("PASS arena entry, portal guard, 100k HP, Purge only (50 x 200), crown reduction, soul scaling, interruption, exact 99% and 20% healing");
  assert(covered(center,{center.x+8,center.y},{center.x+22,center.y+4},2.5f));
  assert(!covered(center,{center.x+8,center.y},{center.x+4,center.y},2.5f));
  assert(!covered(center,center,center,3));
@@ -253,33 +286,35 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  fatal=0;hurt(b,&player,100,0,Domain::Burn,false);assert(fatal==1&&!player.stats[6]);restore();
  puts("PASS three expanding bands and teleport window, Defile, three separate Fury shadows, broken pillars and lethal exposed hit");
  s.phase=1;s.hp=fullLife;s.souls=0;s.marks.clear();s.hazards.clear();
- for(int i=0;i<4;i++)attack(1800000000);
+ assert(purge(34000));attack(1800000000);
  assert(s.hp==fullLife/100*66&&total()==0);phase(&player);assert(s.phase==2);
  raiseArmy(&player);assert(s.army.size()==16&&callsToArmy==1);
  assert(std::count_if(s.tails.begin(),s.tails.end(),[](auto& m){return m.kind==Chains;})==16);
- int hp=s.hp;attack(400000);assert(!total()&&hp==s.hp);
+ int hp=s.hp;attack(400000);assert(!purge(200)&&!total()&&hp==s.hp);
  unsigned lastId=s.army.back().id;
  for(auto& a:s.army)if(a.id!=lastId)death(game,a.id,a.cls);
- soldiers(b);assert(s.army.size()==1&&s.shield());
+ soldiers(b);assert(s.army.size()==1&&s.shield()&&!purge(200));
  auto* z=static_cast<Unit*>(alive(lastId,Soldier+3));assert(z);at(*z,pos(b));s.n+=300;
  soldiers(b);assert(s.army.empty()&&!s.shield()&&s.souls==9&&s.hp==hp+fullLife/100);
- for(int i=0;i<4;i++)attack(1800000000);
+ assert(purge(34000));
  phase(&player);assert(s.phase==3&&s.hp==fullLife/100*33&&s.radius()==42);
- for(int i=0;i<4;i++)attack(1800000000);
+ assert(purge(23000)&&!purge(200));
  s.nextRings=s.n+126;s.nextDefile=s.n+250;s.nextCleave=s.n+100;
  phase(&player);assert(s.phase==4&&s.hp==fullLife/100*10&&!s.lethal&&s.finish==s.n+500);
  assert(s.nextRings==s.n+126&&s.nextDefile==s.n+250&&s.nextCleave==s.n+100);
  assert(s.pillars.empty()&&s.tails.size()==1&&s.cages.empty());
  assert(s.finalEntry&&s.shield());
- attack(1800000000);assert(!total()&&s.hp==fullLife/10);
+ attack(1800000000);assert(!purge(200)&&!total()&&s.hp==fullLife/10);
  restore();s.n=s.drain-1;encounter(b,&player);
  assert(!s.finalEntry&&!s.shield()&&player.stats[6]==9500*256);
  auto beforeDeadline=s;
  s.n=s.finish-1;fatal=0;encounter(b,&player);assert(fatal==1&&!player.stats[6]);
- attack(1800000000);death(game,s.boss,King);assert(s.failed&&!s.lethal&&!total());
+ attack(1800000000);death(game,s.boss,King);restore();assert(s.failed&&!s.lethal&&!total()&&!purge(10000));
  assert(loot(game,b,&player,6001,0,0,0,0,0,0)&&drops.empty());
  s=beforeDeadline;restore();
- attack(1800000000);assert(s.lethal&&s.hp==0);
+ attack(1800000000);assert(!s.lethal&&s.hp==10000*256);
+ for(int i=1;i<=50;i++)assert(purge(200)&&s.hp==(10000-i*200)*256);
+ assert(s.lethal&&!s.hp&&!b->stats[6]&&!Curses::ProcDepth&&!Domain::activeBurn&&!purge(200));
  for(int i=0;i<2;++i)assert(loot(game,b,&player,6001,0,0,0,0,0,0));
  assert(drops.size()==2&&drops.front()==6001&&drops.back()==6007);
  death(game,s.boss,King);finish(&player);
@@ -561,6 +596,32 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
  assert(s.n==2&&s.openingPlayed&&startCalls==callsAfterRise+3);
  puts("PASS opening cue at rise, no duplicate on recovery, retry on playback failure");
  puts("PASS rate state, mid-descent interruption and bounded native rejection");
+ // A burn landing just before either gate must survive the transition, even
+ // if the King needs to finish a multi-ring attack before changing phases.
+ for(int stage:{1,2})for(bool channel:{false,true}){
+  rewind();player.room=Area;enter();
+  b=static_cast<Unit*>(alive(s.boss,King));
+  const int gate=stage==1?66000:33000;
+  s.phase=stage;s.hp=(gate+200)*256;
+  Domain::syncLife(b,fullLife,s.hp);
+  s.nextArmy=s.nextWinter=s.nextCleave=500;
+  for(auto& d:s.nextEcho)d=500;
+  if(channel){beginRings(b);rings(b);}
+  const unsigned transition=s.n+1;
+  for(int hit=1;hit<=50;hit++){
+   assert(purge(200));
+   restore();step();
+   assert(s.hp==(gate+200-hit*200)*256&&s.hp==b->stats[6]&&s.army.empty());
+   assert(s.phase==(channel?stage:stage+1));
+   if(stage==1&&!channel)assert(s.nextArmy==transition+50);
+  }
+  if(channel){
+   assert(purge(200)&&!purge(200)&&s.hp==(gate-10000)*256);
+   while(s.rupture){restore();step();}
+   restore();step();assert(s.phase==stage+1);
+  }
+ }
+ puts("PASS 50 Purge ticks through 66% and 33% during Rupture or immediate transitions, no phase skip or early Army");
  // Run the entire damage pipeline, including overkill on each boundary,
  // missing player frames, a channel at 10%, actual drain and the final award.
  for(int ending=0;ending<4;ending++){
@@ -568,7 +629,9 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   auto paidBefore=drops.size();auto id=s.boss;
   b=static_cast<Unit*>(alive(id,King));assert(b);
   auto hitCap=[&](int pct){
+   auto life=s.hp;
    for(int i=0;i<6;i++)attack(1800000000);
+   assert(s.hp==life&&purge((life-fullLife/100*pct)/256));
    assert(!s.lethal&&s.hp==fullLife/100*pct&&!total());
    step();assert(display.hp==s.hp&&s.boss==id);
   };
@@ -576,7 +639,7 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   hitCap(33);assert(s.phase==3);
   beginRings(b);rings(b);assert(s.rupture&&s.marks.size()==1);
   hitCap(10);assert(s.phase==4&&!s.rupture&&s.finalEntry&&s.marks.empty());
-  assert(display.finalLeft==500&&display.phase==4&&s.boss==id);
+  assert(display.finalLeft==500&&display.phase==4&&display.finalEntry&&s.boss==id);
   auto paused=s.n;
   b->room=0;step();
   assert(s.n==paused&&display.hud&&display.phase==4&&display.hp==fullLife/10);
@@ -587,26 +650,30 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   player.room=0;step();player.room=Area;
   assert(s.n==paused&&s.boss==id&&s.hp==fullLife/10);
   for(int i=0;i<24;i++){
-   attack(1800000000);step();assert(s.shield()&&s.hp==fullLife/10&&s.boss==id);
+   attack(1800000000);step();assert(s.shield()&&!purge(200)&&s.hp==fullLife/10&&s.boss==id);
    assert(player.stats[6]==player.stats[7]);
   }
   step();assert(!s.shield()&&player.stats[6]==9500*256&&display.finalLeft==475);
-  assert(display.hp==fullLife/10&&s.phase==4);
+  assert(display.hp==fullLife/10&&s.phase==4&&!display.finalEntry);
   assert(loot(game,b,&player,6001,0,0,0,0,0,0));
   assert(!s.lethal&&!s.paid&&drops.size()==paidBefore);
+  // Neither a native kill notification nor a dead actor qualifies for loot.
+  attack(1800000000);death(game,id,King);
+  b->mode=12;b->stats[6]=0;
+  assert(loot(game,b,&player,6001,0,0,0,0,0,0)&&!purge(200));
+  assert(!s.lethal&&!s.paid&&!s.dead&&s.hp==10000*256&&drops.size()==paidBefore);
+  b->mode=1;b->stats[6]=s.hp;
+  killOrder=ending;
+  assert(purge(10000)&&s.lethal&&!s.hp&&!purge(200));
+  killOrder=0;
   if(ending==0){
-   // A sub-point remainder is lethal in the engine.
-   attack((s.hp-128)*4);assert(s.lethal&&s.hp==0&&total()==fullLife/10);
-  }else if(ending==1){
-   // Native death arrives before the treasure callback.
-   death(game,id+1,King);assert(!s.lethal);
-   b->mode=12;b->stats[6]=0;death(game,id,King);assert(s.lethal&&s.dead);step();
-  }else if(ending==2){
-   // A native killing effect can also submit the drop before death.
-   b->mode=0;b->stats[6]=0;
+   // Delayed callbacks only count for the current King.
+   death(game,id+1,King);assert(!s.dead&&!s.paid);
+  }else if(ending==1||ending==2){
+   assert(s.dead&&s.paid&&drops.size()==paidBefore+2);
+   step();
   }else{
    // A rejected death mode must never revive the King for another hit.
-   attack(1800000000);
    static int retries=0;
    Barbarian::ModeInfo=[](void*,int mode,void*){assert(!mode);};
    Barbarian::ModeChange=[](void*,void*,int)->int{++retries;return 0;};

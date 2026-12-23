@@ -1,4 +1,4 @@
-"""Generate or check the six Skill Evolution boss essences.
+"""Generate or check the Skill Evolution essences (including legacy codes).
 
 python -B src/workshop/evolution_items.py ROOT [--out STAGE] [--verify]
 ROOT is the checkout or ReimaginedWorkshop.mpq. The optional sparse output
@@ -15,12 +15,12 @@ EXCEL = ('global/excel', 'global/excel/base')
 NAMES = 'local/lng/strings/item-names.json'
 REGISTRY = 'hd/items/items.json'
 HELP = 'WsEvolutionEssenceHelp'
-# Codes and order are shared with the six independent character unlocks.
+# Four unlocks. Keep ev4/ev5 for pre-Council saves and preserve the ev6 slot.
 # Code, English name, German name, native text color, existing Workshop art.
 ESSENCES = (
     ('ev1', 'Essence of Zeratul', 'Essenz von Zeratul', '9', 'protoss3'),
     ('ev2', 'Essence of Kerrigan', 'Essenz von Kerrigan', ';', 'zerg3'),
-    ('ev3', 'Essence of the Death Knight', 'Essenz des Todesritters', '1', 'beyond2'),
+    ('ev3', 'Essence of the Frozen Council', 'Essenz des Frostigen Rates', '1', 'beyond2'),
     ('ev4', "Essence of Anub'arak", "Essenz von Anub'arak", '2', 'breach3'),
     ('ev5', "Essence of Kel'Thuzad", "Essenz von Kel'Thuzad", '3', 'night2'),
     ('ev6', 'Essence of the Lich King', 'Essenz des Lichkönigs', '4', 'night3'),
@@ -91,8 +91,8 @@ def names(src):
     labels = [(code, f'ÿc{color}{en}ÿc0', f'ÿc{color}{de}ÿc0')
               for code, en, de, color, _ in ESSENCES]
     labels.append((HELP,
-                   'One point per boss per character.\nF9 > Skill Evolution > Claim All\nCarry this essence in your inventory.',
-                   'Ein Punkt pro Boss und Charakter.\nF9 > Skill Evolution > Claim All\nTragt die Essenz im Inventar.'))
+                   'One point per source, four per hero.\nThe Frozen Council counts as one.\nF9 > Skill Evolution > Claim All\nCarry this essence in your inventory.',
+                   'Ein Punkt je Quelle, vier pro Held.\nDer Frostige Rat zählt als eine Quelle.\nF9 > Skill Evolution > Claim All\nTragt die Essenz im Inventar.'))
     keys = {key.lower() for key, _, _ in labels}
     ids = range(62320, 62320 + len(labels))
     for file in (src / NAMES).parent.glob('*.json'):
@@ -155,7 +155,7 @@ def main():
             require(json.loads(actual) == json.loads(data), f'Unexpected values in {target}')
         else:
             require(actual == data, f'Unexpected rows in {target}')
-    print('PASS. Six boss essences, both item tables, labels, inventory icons and ground beams.')
+    print('PASS. Four rewards, six supported codes, both item tables, labels, inventory icons and ground beams.')
 
 
 if __name__ == '__main__':

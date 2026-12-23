@@ -305,21 +305,21 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   for(int k=0;k<3;k++){
    int i=order[k];auto* b=lord(i);auto& m=state.bosses[i];
    unsigned short tc=static_cast<unsigned short>(2111+i);
-   assert(loot(game,b,&player,tc,0,0,0,0,0,0)&&int(drops.size())==2*k);
+   assert(loot(game,b,&player,tc,0,0,0,0,0,0)&&int(drops.size())==k);
    for(int j=0;j<4&&!m.lethal;++j){damage(1000000000);incoming(game,&player,b,packet);}
    assert(m.lethal&&m.hp==0&&state.lost()==k+1);
    Unit echo{};echo.type=1;echo.cls=Knight+i;echo.id=m.id+100000;
-   assert(loot(game,&echo,&player,tc,0,0,0,0,0,0)&&int(drops.size())==2*k&&!m.paid);
+   assert(loot(game,&echo,&player,tc,0,0,0,0,0,0)&&int(drops.size())==k&&!m.paid);
    if(k%2)death(game,m.id,Knight+i);
    for(int j=0;j<2;j++)assert(loot(game,b,&player,tc,0,0,0,0,0,0));
    death(game,m.id,Knight+i);
-   assert(drops.at(2*k)==2111+i&&drops.back()==2122+i&&state.awarded==(k==2));
+   assert(drops.at(k)==2111+i&&state.awarded==(k==2));
    if(k==0)assert(state.scaled(spellDamage)==7500&&state.delay(100)==75);
    if(k==1)assert(state.scaled(spellDamage)==9375&&state.delay(100)==56);
    if(i==2)assert(state.taken(0,10000)==2500&&state.taken(1,10000)==2500);
    advance();
   }
-  assert(drops.size()==7&&drops[5]==2114&&!display.hud);
+  assert(drops.size()==5&&drops[3]==2114&&drops[4]==2122&&!display.hud);
   jump(exitPad);blockReturn=true;advance();assert(state.active&&squared(pos(&player),exitPad)==0);
    blockReturn=false;advance();assert(!state.active&&squared(pos(&player),back)==0);
  }while(std::next_permutation(order.begin(),order.end()));
@@ -344,12 +344,12 @@ int main(){setbuf(stdout,nullptr);SC2League::Game=SC2Ground::Game=MonsterRuntime
   drop();actor->mode=12;
   ++actor->id;drop();--actor->id;
   if(i==1){state.dig=state.n+10;drop();state.dig=0;}
-  assert(!m.lethal&&!m.paid&&drops.size()==2*i);
+  assert(!m.lethal&&!m.paid&&drops.size()==i);
   drop();assert(m.lethal&&m.paid&&!m.hp);
   death(game,actor->id,Knight+i);drop();
-  assert(m.dead&&drops.at(2*i)==2111+i&&drops.back()==2122+i);
+  assert(m.dead&&drops.at(i)==2111+i);
  }
- assert(state.awarded&&drops.size()==7&&drops[5]==2114);
+ assert(state.awarded&&drops.size()==5&&drops[3]==2114&&drops[4]==2122);
  MonsterRuntime::OriginalDrop=[](void*,void*,void*,unsigned short tc,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t)->uintptr_t{drops.push_back(tc);return 1;};
  // Three complete cycles as the final survivor. Burrow may not crowd
  // out the second volley, and the two ice attacks must remain readable.

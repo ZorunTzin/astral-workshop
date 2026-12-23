@@ -5,7 +5,7 @@
 #include "evolution_view.inc"
 namespace SkillTree {
 constexpr unsigned invalid=Lifecycle::InvalidUnitId;
-struct Plan {unsigned earned=0,active=0,defeated=earned;};
+struct Plan {unsigned earned=0,active=0,defeated=Evolution::requiredKills(earned);};
 struct Record {
     unsigned magic=0x324f5645,cls=invalid,earned=0;
     unsigned ids[6]{}; // Stable native IDs, independent of sorting and locale.
@@ -36,6 +36,7 @@ Progress progress{};
 std::atomic<unsigned> publishedClass{invalid},claimed{};
 std::atomic<std::uint64_t> published{std::uint64_t(invalid)<<32};
 std::atomic<const char*> notice{""};
+std::atomic<bool> adjustedChoices{false};
 std::atomic<int> action{-1};
 std::atomic<bool> second{false},busy{false},unsavedWin{false};
 std::uintptr_t claimSerial=0;
@@ -60,7 +61,9 @@ void publish(){
         (EvolutionView::testPoints?progress.testActive:progress.plan.active);
 }
 bool valid(unsigned cls,Plan p){
-    if(cls>=std::size(Evolution::classes)||p.defeated>63||(p.earned&~p.defeated)||std::popcount(p.active)>std::popcount(p.earned))return false;
+    if(cls>=std::size(Evolution::classes)||p.defeated>Evolution::allBosses||
+       p.earned!=Evolution::points(p.earned)||(Evolution::requiredKills(p.earned)&~p.defeated)||
+       std::popcount(p.active)>std::popcount(p.earned))return false;
     return !p.active || Evolution::at(cls,31u-std::countl_zero(p.active));
 }
 template<class T> bool decodeSkills(const T& r,unsigned cls,unsigned& active){
@@ -73,9 +76,27 @@ template<class T> bool decodeSkills(const T& r,unsigned cls,unsigned& active){
     }
     active=mask;return true;
 }
-bool decode(Record r,unsigned cls,Plan& out){
-    Plan p{r.earned,0,r.defeated};
-    if(!decodeSkills(r,cls,p.active)||!valid(cls,p))return false;
+bool overBudget(const Record& r){
+    return std::count_if(std::begin(r.ids),std::end(r.ids),[](unsigned id){return id!=0;})>
+           std::popcount(Evolution::points(r.earned));
+}
+bool decode(const Record& r,unsigned cls,Plan& out){
+    // Validate the entire old save, including IDs beyond the new budget.
+    // A previous claim is honored even on a partial Council victory. New
+    // claims still need all three kills, so keep incomplete kill masks intact.
+    Plan p{Evolution::points(r.earned),0,r.defeated};
+    if(cls>=std::size(Evolution::classes)||r.defeated>Evolution::allBosses||(r.earned&~r.defeated)||
+       !decodeSkills(r,cls,p.active)||std::popcount(p.active)>std::popcount(r.earned))return false;
+    p.defeated|=Evolution::requiredKills(p.earned);
+    if(overBudget(r)){
+        int left=std::popcount(p.earned);
+        p.active=0;
+        for(auto id:r.ids)if(id&&left>0){
+            p.active|=Evolution::slot(cls,id);
+            --left;
+        }
+    }
+    if(!valid(cls,p))return false;
     out=p;return true;
 }
 template<class T> bool encodeSkills(unsigned cls,unsigned mask,T& out){
@@ -119,7 +140,17 @@ template<class T> bool storeSnapshot(const std::filesystem::path& dest,FileState
        std::memcmp(&current.raw,&disk.raw,current.bytes))return false;
     std::ofstream output(tmp,std::ios::binary|std::ios::trunc);
     output.write(reinterpret_cast<const char*>(&r),sizeof(r));output.close();
-    if(!output||!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))return false;
+    if(!output)return false;
+    if constexpr(std::is_same_v<T,Record>){
+        // No writes on load. Preserve the exact old file, including its
+        // original size and allocation order, before the first replacement.
+        if(disk.bytes&&overBudget(disk.raw)){
+            auto backup=dest;
+            backup+=L".before-council-"+std::to_wstring(GetTickCount64());
+            if(!CopyFileW(dest.c_str(),backup.c_str(),TRUE))return false;
+        }
+    }
+    if(!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))return false;
     disk={r,sizeof(r)};return true;
 }
 bool save(Plan candidate){
@@ -128,7 +159,7 @@ bool save(Plan candidate){
     progress.plan=candidate;unsavedWin=false;publish();return true;
 }
 void clear(){
-    progress={};publish();notice="";action=-1;
+    progress={};publish();notice="";adjustedChoices=false;action=-1;
     ++claimSerial;busy=false;unsavedWin=false;
 }
 bool archivePrevious(const std::filesystem::path& file){
@@ -161,6 +192,7 @@ void load(unsigned player,unsigned cls,const std::string& key){
         if(!decode(r,cls,progress.plan)){
             notice="Could not read evolution data. File preserved.";return;
         }
+        adjustedChoices=overBudget(r);
     }
     if constexpr(EvolutionView::testPoints!=0){
         progress.testActive=progress.plan.active;
@@ -235,7 +267,7 @@ Inventory::IterationAction inspectProof(const PluginContext*,const Items::ItemIn
 }
 const char* redeem(const PluginContext* ctx,PlayerHandle player){
     if(!progress.valid||!player||!items->destroyItem||!items->getItemInfo)return "Character unavailable.";
-    if(progress.plan.earned==63)return "All six points have already been claimed.";
+    if(progress.plan.earned==Evolution::allPoints)return "All four points have already been claimed.";
     Inventory::ItemFilter filter{.structSize=Inventory::ItemFilterSize,
         .containerMask=Items::ContainerBit(Items::ItemContainer::Inventory)};
     Proofs found{};
@@ -245,24 +277,25 @@ const char* redeem(const PluginContext* ctx,PlayerHandle player){
     bool missingWin=false;
     for(unsigned i=0;i<found.size();++i){
         const auto h=found[i];
-        if(!h||(progress.plan.earned&(1u<<i)))continue;
-        if(!(progress.plan.defeated&(1u<<i))){missingWin=true;continue;}
+        const unsigned point=Evolution::points(1u<<i);
+        if(!h||(progress.plan.earned&point))continue;
+        if(Evolution::requiredKills(point)&~progress.plan.defeated){missingWin=true;continue;}
         Items::ItemInfo info{.structSize=Items::ItemInfoSize};
         if(items->getItemInfo(ctx,h,&info)!=Items::Result::Success||info.handle!=h||
             info.code!=proofCode(i)||info.container!=Items::ItemContainer::Inventory||info.socketedItemCount)
             return "Inventory changed. Try Claim All again.";
         const Plan old=progress.plan;
         // Never destroy an Essence before the point is durably recorded.
-        // Each boss commits independently. A leftover duplicate cannot earn twice.
-        if(!save({old.earned|(1u<<i),old.active,old.defeated}))return "Save failed. Remaining Essences kept.";
+        // Each encounter commits independently. Never consume a second Council Essence.
+        if(!save({old.earned|point,old.active,old.defeated}))return "Save failed. Remaining Essences kept.";
         if(items->destroyItem(ctx,player,h,Items::SocketedItemPolicy::RejectIfNotEmpty)!=Items::Result::Success){
             if(!save(old))return "Point saved. Duplicate still in backpack.";
             return "Cannot consume this Essence. Try again.";
         }
         ++count;
     }
-    if(missingWin)return count?"Points claimed. Other Essences require a kill on this character.":
-        "Defeat the matching Uberboss on this character first. Essence kept.";
+    if(missingWin)return count?"Points claimed. Complete the other encounters on this character first.":
+        "Complete the matching encounter on this character first. Essence kept.";
     return !count?"No new Essences in your backpack.":count==1?"One evolution point claimed.":"Evolution points claimed.";
 }
 struct ClaimJob {PlayerHandle handle{};unsigned player=invalid;std::string key;};

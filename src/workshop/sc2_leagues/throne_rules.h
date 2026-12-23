@@ -9,9 +9,11 @@ using Domain::inside;
 constexpr float turn=6.28318530718f;
 enum Effect {Cleave,Winter,Defile,Ring,Dash,Prison,Army,Absorb,Coil,Impale,Nova,Spirit,Pillar,Fury,Hunger,Charm,Drain,Arrival,Slash,Chains,SoulFlight,IceFlower,CoilFlight,SoulPool};
 struct Shape {Effect kind;Point from,to;float r;unsigned start,end;float inner=0;bool warning=false;};
-constexpr int fullLife=8000000*256,finalPercent=10;
+constexpr int fullLife=100000*256,finalPercent=10;
+constexpr int phasePercent[]={0,66,33,finalPercent,0};
+constexpr int purgeLife=10000;
 struct Scene {
- Point viewer{},boss{};unsigned clock=0;bool hud=false,onIce=false;
+ Point viewer{},boss{};unsigned clock=0;bool hud=false,onIce=false,finalEntry=false;
  int phase=1,souls=0,army=0,hp=fullLife;
  unsigned furyLeft=0,finalLeft=0,hungerLeft=0;
  float radius=52;bool intro=false;unsigned welcome=0,riseLeft=0;
@@ -102,18 +104,20 @@ struct Battle {
  void heal(int pct){
   if(phase<4&&!lethal)hp=int(std::min<int64_t>(fullLife,int64_t(hp)+int64_t(fullLife)*pct/100));
  }
- void victory(){
-  if(!lethal){hp=0;lethal=true;killedAt=last;}
- }
- int damage(int raw){
-  if(shield()||raw<=0)return 0;
-  constexpr int threshold[]={0,66,33,finalPercent,0};
-  int floor=(fullLife/100)*threshold[phase];
-  int amount=std::min(raw/4,std::max(0,hp-floor));
+ // Only Purge changes the encounter's life pool. The incoming tick is in
+ // whole HP, independent of weapon damage, resistance and difficulty.
+ int purge(int life){
+  if(shield()||life<=0)return 0;
+  // Fury and Rupture can delay the first two transitions. Leave room for
+  // one full burn below the gate, but never let it reach the following gate.
+  // Entry into Frostmourne remains a hard stop at exactly 10%.
+  int floor=(fullLife/100)*phasePercent[phase];
+  if(phase<=2)floor-=purgeLife*256;
+  int amount=int(std::min<int64_t>(int64_t(life)*256,std::max(0,hp-floor)));
   // D2 treats a remainder below one whole life point as dead.
   if(phase==4&&amount&&hp-amount<256)amount=hp;
   hp-=amount;
-  if(!hp)victory();
+  if(amount&&!hp){lethal=true;killedAt=last;}
   return amount;
  }
  Point safe(Point p,float margin=3)const{

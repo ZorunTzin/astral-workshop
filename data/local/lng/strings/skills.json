@@ -52035,5 +52035,39 @@
     "ptBR": "Minimum shots: %d",
     "ruRU": "Minimum shots: %d",
     "zhCN": "Minimum shots: %d"
+  },
+  {
+    "id": 62148,
+    "Key": "WsPurge",
+    "enUS": "Purge",
+    "deDE": "Läuterung",
+    "esES": "Purga",
+    "esMX": "Purga",
+    "frFR": "Purge",
+    "itIT": "Epurazione",
+    "plPL": "Oczyszczenie",
+    "ptBR": "Expurgo",
+    "ruRU": "Очищение",
+    "jaJP": "浄化",
+    "koKR": "정화",
+    "zhCN": "净化",
+    "zhTW": "淨化"
+  },
+  {
+    "id": 62149,
+    "Key": "WsPurgeDesc",
+    "enUS": "Hurl a slow-moving projectile that\nburns even invulnerable enemies for\n10,000 damage over 2 seconds.\nCooldown 5 seconds",
+    "deDE": "Schleudert ein langsames Geschoss,\ndas selbst unverwundbaren Gegnern\nin 2 Sekunden 10.000 Brandschaden\nzufügt. Abklingzeit 5 Sekunden",
+    "esES": "Lanza un proyectil lento que quema\nincluso a enemigos invulnerables e\ninflige 10.000 de daño en 2 segundos.\nReutilización de 5 segundos",
+    "esMX": "Lanza un proyectil lento que quema\nincluso a enemigos invulnerables e\ninflige 10,000 de daño en 2 segundos.\nRecuperación de 5 segundos",
+    "frFR": "Lance un projectile lent qui brûle\nmême les ennemis invulnérables et\ninflige 10 000 dégâts en 2 secondes.\nRecharge de 5 secondes",
+    "itIT": "Scaglia un proiettile lento che brucia\nanche i nemici invulnerabili e infligge\n10.000 danni in 2 secondi.\nRecupero di 5 secondi",
+    "plPL": "Wystrzeliwujesz powolny pocisk,\nktóry podpala nawet niewrażliwych\nwrogów i zadaje 10 000 obrażeń w 2 s.\nCzas odnowienia 5 s",
+    "ptBR": "Lança um projétil lento que queima\naté inimigos invulneráveis e causa\n10.000 de dano em 2 segundos.\nRecarga de 5 segundos",
+    "ruRU": "Медленный снаряд поджигает даже\nнеуязвимых врагов и наносит\n10 000 ед. урона за 2 сек.\nВремя восстановления 5 сек.",
+    "jaJP": "低速の弾を放ち、無敵の敵さえも\n燃やして2秒間で10,000の\nダメージを与える。\nクールダウン5秒",
+    "koKR": "느린 투사체를 발사해 무적 상태인\n적까지 불태워 2초에 걸쳐\n10,000의 피해를 줍니다.\n재사용 대기시간 5초",
+    "zhCN": "投出缓慢飞行的弹体，灼烧敌人，\n在2秒内造成10,000点伤害，\n对无敌的敌人同样有效。\n冷却时间5秒",
+    "zhTW": "擲出緩慢飛行的投射物，灼燒敵人，\n在2秒內造成10,000點傷害，\n對無敵的敵人同樣有效。\n冷卻時間5秒"
   }
 ]

@@ -109,7 +109,7 @@ inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
  // The extra charm is a ground reward like the Essence. Only the base
  // roll may fill the native caller's output item array and counter.
  if(last)MonsterRuntime::OriginalDrop(g,u,killer,static_cast<unsigned short>(tc+3-i),a,b,c,0,0,f);
- EvolutionLoot::Drop(EvolutionLoot::Knight+i,g,u,killer,tc,a,b,c,d,e,f);
+ EvolutionLoot::Drop(EvolutionLoot::Knight+i,g,u,killer,tc,a,b,c,d,e,f,last);
  if(Ramp::Log){
   char msg[100];std::snprintf(msg,sizeof msg,"Council: class=%d TC=%u final=%d",cls,unsigned(tc),int(last));Ramp::Log(msg);
  }

@@ -1,3 +1,18 @@
+// The six native victory bits remain stable across releases. ev3 represents
+// the whole Council. ev4 and ev5 are legacy alternatives for that same point.
+namespace Evolution {
+constexpr unsigned council=0b011100, allBosses=0b111111;
+constexpr unsigned pointBits[]={1,2,4,32};
+static_assert(std::size(pointBits)==std::size(bosses));
+constexpr unsigned points(unsigned bits){
+    return (bits&(allBosses^council))|((bits&council)?4u:0u);
+}
+constexpr unsigned requiredKills(unsigned bits){
+    return (bits&council)?bits|council:bits;
+}
+constexpr unsigned allPoints=points(allBosses);
+static_assert(std::popcount(allPoints)==std::size(pointBits));
+}
 // Included by passives.cpp. Only this render callback owns the inspected row.
 // The UI thread validates and commits the returned action for the live player.
 namespace EvolutionView {
@@ -176,7 +191,7 @@ int draw(const PluginContext* ctx,const Overlay::Frame* f,float mx,float my,bool
         while(first<std::size(Evolution::skills)&&Evolution::skills[first].cls!=cls)++first;
         while(first+n<std::size(Evolution::skills)&&Evolution::skills[first+n].cls==cls&&n<30)++n;
     }
-    earnedMask&=63u;
+    earnedMask=Evolution::points(earnedMask);
     allocatedMask&=(1u<<n)-1;
     const unsigned earned=std::popcount(earnedMask),spent=std::popcount(allocatedMask);
     const unsigned free=ready?freePoints(earned,spent):0;
@@ -245,22 +260,23 @@ int draw(const PluginContext* ctx,const Overlay::Frame* f,float mx,float my,bool
         p.label(877,353,530,21,ready?"No eligible skills":"Waiting for your character",silver,.5f);
     }
     p.line(32,657,1438,657,brass);
-    std::snprintf(text,sizeof(text),"Uberboss Essences    %u / 6",earned);
+    constexpr unsigned sources=std::size(Evolution::pointBits);
+    std::snprintf(text,sizeof(text),"Uberboss Essences    %u / %u",earned,sources);
     p.label(40,686,450,22,text,gold);
-    p.label(40,716,1006,18,"Defeat each boss on this character. Claim All uses one Essence per new victory.",silver);
-    p.line(116,753,1006,753,brass);
-    for(unsigned i=0;i<6;++i){
-        const bool owned=(earnedMask&(1u<<i))!=0;
-        const float x=116+178.f*i;
+    p.label(40,716,1006,18,"Defeat all three Council members for one shared Essence. Claim it from your backpack.",silver);
+    p.line(158,753,968,753,brass);
+    for(unsigned i=0;i<sources;++i){
+        const bool owned=(earnedMask&Evolution::pointBits[i])!=0;
+        const float x=158+270.f*i;
         p.fill({x-13,743,26,20},ink);
         p.diamond(x,753,10,owned?gold:brass,1.7f);
         if(owned)p.star(x,753,6,gold);
-        p.label(x-85,785,170,18,Evolution::bosses[i],owned?gold:silver,.5f);
+        p.label(x-124,785,248,18,Evolution::bosses[i],owned?gold:silver,.5f);
     }
-    const bool canClaim=ready&&earned<6;
-    p.button(claim,earned==6?"All claimed":"Claim All",canClaim,gold);
+    const bool canClaim=ready&&earned<sources;
+    p.button(claim,earned==sources?"All claimed":"Claim All",canClaim,gold);
     if(pressed&&canClaim&&p.hit(claim))action=31;
-    p.label(1106,786,314,16,testPoints?"Saved to normal progress":"One point per Uberboss",faded,.5f);
+    p.label(1106,786,314,16,testPoints?"Saved to normal progress":"Once per encounter per character",faded,.5f);
     p.line(32,809,1438,809,rule);
     const bool feedback=status&&*status;
     p.label(38,836,1394,18,feedback?status:"Skill upgrades use the original skill. Bonus shots use 1/3 of character level, rounded up. Frozen Galaxy uses Frozen Orb level.",

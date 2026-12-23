@@ -70,7 +70,7 @@ Items::Result __cdecl consume(const PluginContext*,PlayerHandle p,ItemHandle h,I
     auto* item=mock.find(h);assert(item&&item->container==Container::Inventory);
     unsigned bit=0;
     for(unsigned i=0;i<6;++i)if(item->code==S::proofCode(i))bit=1u<<i;
-    assert(bit&&(persisted().earned&bit)); // Persistence must precede consumption.
+    assert(bit&&(persisted().earned&Evolution::points(bit))); // Persistence must precede consumption.
     ++mock.attempts;
     if(h==mock.problem&&(mock.fail==Failure::Destroy||mock.fail==Failure::Rollback)){
         if(mock.fail==Failure::Rollback)assert(fs::create_directory(pendingPath()));
@@ -109,8 +109,8 @@ void records(){
             assert(S::decode(r,cls,p)&&p.active==(1u<<n)&&p.earned==32);
             ++n;
         }
-        assert(n>=6&&S::valid(cls,{63,63})&&!S::valid(cls,{63,127}));
-        assert(!S::encode(cls,{63,1u<<n},r)&&!S::encode(cls,{64,0},r));
+        assert(n>=6&&S::valid(cls,{39,15})&&!S::valid(cls,{39,31})&&!S::valid(cls,{63,63}));
+        assert(!S::encode(cls,{39,1u<<n},r)&&!S::encode(cls,{64,0},r));
     }
     assert(!S::valid(8,{0,0})&&!S::valid(sorc,{0,orbBit}));
     S::Record good{};assert(S::encode(sorc,{3,orbBit|firstOther},good));
@@ -182,14 +182,20 @@ void progression(){
     assert(S::save({1,1}));check(1,1);
     assert(!WorkshopEvolutionV1(player+3,orb));
     S::load(player,sorc,ada);check(3,orbBit);
-    for(unsigned i=2;i<6;++i){WorkshopEvolutionVictoryV1(player,i);mock.put(i);}
-    S::redeem(nullptr,owner);check(63,orbBit);assert(mock.destroyed==6);
+    auto shared=mock.put(2),retired1=mock.put(3),retired2=mock.put(4);
+    for(unsigned i=2;i<4;++i){
+        WorkshopEvolutionVictoryV1(player,i);S::redeem(nullptr,owner);
+        check(3,orbBit);assert(mock.destroyed==2);
+    }
+    WorkshopEvolutionVictoryV1(player,4);WorkshopEvolutionVictoryV1(player,5);mock.put(5);
+    S::redeem(nullptr,owner);check(39,orbBit);assert(mock.destroyed==4);
+    assert(!mock.find(shared)&&mock.find(retired1)&&mock.find(retired2));
     unsigned extra=0;
-    for(unsigned i=0;i<5;++i){S::toggle(others[i]);extra|=1u<<others[i];}
-    check(63,orbBit|extra);S::toggle(others[5]);check(63,orbBit|extra);
-    S::toggle(idx);S::toggle(others[5]);extra|=1u<<others[5];check(63,extra);
-    S::clear();S::load(player,sorc,ada);check(63,extra);
-    mock.put(1);S::redeem(nullptr,owner);check(63,extra);assert(mock.attempts==6&&mock.find(duplicate));
+    for(unsigned i=0;i<3;++i){S::toggle(others[i]);extra|=1u<<others[i];}
+    check(39,orbBit|extra);S::toggle(others[5]);check(39,orbBit|extra);
+    S::toggle(idx);S::toggle(others[5]);extra|=1u<<others[5];check(39,extra);
+    S::clear();S::load(player,sorc,ada);check(39,extra);
+    mock.put(1);S::redeem(nullptr,owner);check(39,extra);assert(mock.attempts==4&&mock.find(duplicate));
 }
 void failures(){
     S::load(player,sorc,ben);check(0);
@@ -238,7 +244,7 @@ void retryWins(){
     };
     const auto replaceFile=[&]{
         S::Record newer{};
-        assert(S::encode(sorc,{4,orbBit,4},newer));
+        assert(S::encode(sorc,{4,orbBit,28},newer));
         std::ofstream out(file,std::ios::binary|std::ios::trunc);
         out.write(reinterpret_cast<const char*>(&newer),sizeof(newer));out.close();assert(out);
     };
@@ -254,13 +260,14 @@ void retryWins(){
 
     // Another game changed the file after the first failed write.
     // Retry, redemption and exit may not replace the newer point selection.
+    WorkshopEvolutionVictoryV1(player,2);WorkshopEvolutionVictoryV1(player,4);
     block(3);replaceFile();
     WorkshopEvolutionVictoryV1(player,3);
     assert(S::unsavedWin&&persisted().earned==4&&persisted().active==orbBit);
     mock={};auto h=mock.put(3);
     S::redeem(nullptr,owner);assert(!mock.destroyed&&mock.find(h));
     leave();S::load(player,sorc,key);check(4,orbBit);
-    assert(S::progress.plan.defeated==4);
+    assert(S::progress.plan.defeated==28);
     // Deletion and creation by another game are also changes.
     block(1);assert(fs::remove(file));
     leave();assert(!fs::exists(file));
@@ -275,7 +282,7 @@ void callbacks(){
         S::claimJob={h,player,key};S::busy=true;return reinterpret_cast<void*>(++S::claimSerial);
     };
     S::load(player,sorc,ben);
-    WorkshopEvolutionVictoryV1(player,2);
+    for(unsigned i=2;i<=4;++i)WorkshopEvolutionVictoryV1(player,i);
     auto stale=queue(owner,ben);
     S::second=true;treeVisible=true;pendingNode=2;S::action=31;
     Lifecycle::GameplayEvent leave{.kind=Lifecycle::GameplayEventKind::GameLeft};
@@ -296,7 +303,7 @@ void callbacks(){
 }
 void reuse(){
     S::clear();
-    S::load(player,sorc,ada);check(63,S::progress.plan.active);
+    S::load(player,sorc,ada);check(39,S::progress.plan.active);
     const auto key=S::path();
     S::clear();
     Lifecycle::CharacterCreatedEvent e{.structSize=Lifecycle::CharacterCreatedEventSize,
@@ -311,7 +318,7 @@ void reuse(){
         if(entry.path().string().starts_with(key.string()+".previous-")){
             S::Record r{};
             std::ifstream in(entry.path(),std::ios::binary);
-            assert(in.read(reinterpret_cast<char*>(&r),sizeof(r))&&r.earned==63);
+            assert(in.read(reinterpret_cast<char*>(&r),sizeof(r))&&r.earned==39);
             in.close();++backups;assert(fs::remove(entry.path()));
         }
     assert(backups==1);
@@ -322,6 +329,66 @@ void reuse(){
     out.write(reinterpret_cast<char*>(&prior),offsetof(S::Record,defeated));out.close();
     S::load(player,sorc,ada);check(1,orbBit);assert(S::progress.plan.defeated==1);
     assert(S::save(S::progress.plan)&&fs::file_size(key)==sizeof(S::Record));
+}
+void councilMigration(){
+    constexpr char key[]="1-436f756e63696c";
+    constexpr unsigned council=28;
+    WorkshopPlayer::Id=player;
+    // Every old combination of claims remains readable. In particular,
+    // previous single-member claims keep their point and never grant two.
+    for(unsigned bits=0;bits<64;++bits){
+        S::Record old{};old.cls=sorc;old.earned=old.defeated=bits;
+        const unsigned expected=(bits&35)|((bits&council)?4:0);
+        S::Plan p{};
+        assert(S::decode(old,sorc,p)&&p.earned==expected);
+        assert(p.defeated==(bits&council?bits|council:bits));
+        S::Record migrated{};
+        assert(S::encode(sorc,p,migrated)&&S::decode(migrated,sorc,p)&&p.earned==expected);
+    }
+    // Old unused Essences count only after all three victories. Even when
+    // carrying both alternatives, exactly one item can be consumed.
+    for(auto retired:{3u,4u}){
+        S::clear();S::load(player,sorc,key);check(0);
+        mock={};auto first=mock.put(retired);
+        WorkshopEvolutionVictoryV1(player,retired);
+        S::clear();S::load(player,sorc,key);
+        S::redeem(nullptr,owner);check(0);assert(mock.find(first));
+        for(unsigned i=2;i<=4;++i)WorkshopEvolutionVictoryV1(player,i);
+        S::redeem(nullptr,owner);check(4);assert(!mock.find(first)&&mock.destroyed==1);
+        auto duplicate=mock.put(2);mock.put(7-retired);
+        S::clear();S::load(player,sorc,key);
+        S::redeem(nullptr,owner);check(4);assert(mock.find(duplicate)&&mock.destroyed==1);
+        assert(fs::remove(S::path()));
+    }
+    for(bool legacy:{false,true}){
+        S::clear();
+        const auto dest=ledger/("evolution-"+std::string(key));
+        S::Record old{};old.cls=sorc;old.earned=old.defeated=63;
+        for(unsigned i=0;i<6;++i)old.ids[i]=Evolution::at(sorc,5-i)->id;
+        S::Plan p{};
+        auto corrupt=old;corrupt.ids[5]=corrupt.ids[0];
+        assert(!S::decode(corrupt,sorc,p));
+        if(legacy)old.magic=0x314f5645;
+        const std::string bytes(reinterpret_cast<const char*>(&old),legacy?offsetof(S::Record,defeated):sizeof(old));
+        std::ofstream out(dest,std::ios::binary|std::ios::trunc);
+        out.write(bytes.data(),bytes.size());out.close();assert(out);
+        const auto read=[](const fs::path& path){
+            std::ifstream in(path,std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>());
+        };
+        S::load(player,sorc,key);check(39,60);
+        assert(S::adjustedChoices&&read(dest)==bytes);
+        S::toggle(0);check(39,60);assert(read(dest)==bytes);
+        S::toggle(5);S::toggle(0);check(39,29);
+        S::clear();S::load(player,sorc,key);check(39,29);assert(!S::adjustedChoices);
+        unsigned backups=0;
+        for(const auto& entry:fs::directory_iterator(ledger))
+            if(entry.path().string().starts_with(dest.string()+".before-council-")){
+                assert(read(entry.path())==bytes);
+                ++backups;assert(fs::remove(entry.path()));
+            }
+        assert(backups==1&&fs::remove(dest));
+    }
 }
 #ifdef WORKSHOP_EVOLUTION_TEST
 void testBudget(){
@@ -373,7 +440,7 @@ void run(){
     testBudget();
     S::clear();items=nullptr;inventory=nullptr;
 #else
-    invalidFiles();progression();failures();callbacks();reuse();retryWins();
+    invalidFiles();progression();failures();callbacks();reuse();retryWins();councilMigration();
     S::clear();items=nullptr;inventory=nullptr;
     for(auto key:{"1-436f72",ada,ben,amazon})assert(fs::remove(temp/("evolution-"+std::string(key))));
 #endif
@@ -385,6 +452,6 @@ int main(){
 #ifdef WORKSHOP_EVOLUTION_TEST
     std::puts("PASS 30 local test points, all class skills, refunds, reload, regular claims and separate saves.");
 #else
-    std::puts("PASS Evolution saves, ID mapping, class and character isolation, six points, kill binding, migration, name reuse, claims, rollback, stale callbacks.");
+    std::puts("PASS Evolution saves, four points, Council kill binding, legacy migration and backups, class isolation, name reuse, claims, rollback, stale callbacks.");
 #endif
 }

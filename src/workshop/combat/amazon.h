@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 // All scheduled work keeps IDs and values, never pointers across game frames.
+namespace Purge { constexpr int Missile=1187; inline void impact(void*,void*,void*) noexcept; }
 namespace Amazon {
 #include "amazon_bindings.h"
 #include "amazon_bow_bindings.h"
@@ -100,6 +101,7 @@ inline int __fastcall MissileHit(void* game,void* missile,void* target,int force
  struct Context {void* prior;Context(void* m):prior(CurrentHitMissile){CurrentHitMissile=m;}~Context(){CurrentHitMissile=prior;}} context(missile);
  Reset(game);BeforeTick(game,missile);Impact request;bool queued=false;
  const int cls=missile?static_cast<unsigned*>(missile)[1]:-1;
+ if(cls==Purge::Missile)Purge::impact(game,missile,target);
  if(cls==Return&&target&&GuardianCombat::Hostile(game,target))Trace("damage at return collision",Barbarian::Id(missile),cls,Ramp::GetUnit(missile,21,0));
  if(!Depth&&Stage(cls)>=0&&target&&GuardianCombat::Hostile(game,target)){
   for(auto& f:Flights)if(f.id==Barbarian::Id(missile)&&f.cls==static_cast<unsigned*>(missile)[1]&&f.until>Ramp::Frame(game)){

@@ -36,7 +36,8 @@ void switchTab(const PluginContext* ctx){
         second=!toEvolution;
         treeVisible=panels->openPanel(ctx,current())==Panels::Result::Success;
     }
-    if(second&&!busy&&publishedClass!=invalid)notice=unsavedWin?"Win not saved. Claim your Essence before leaving.":"";
+    if(second&&!busy&&publishedClass!=invalid)notice=unsavedWin?"Win not saved. Claim your Essence before leaving.":
+        adjustedChoices.exchange(false)?"The Council now grants one point. Extra choices were disabled in reverse save order. Reassign points for free.":"";
     if(!second){visualReady=false;initialRefreshes=4;}
 }
 void render(const PluginContext* ctx,const Overlay::Frame* f,float x,float y,bool click,bool page){

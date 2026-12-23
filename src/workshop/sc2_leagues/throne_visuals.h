@@ -325,7 +325,7 @@ inline void draw(const D2RL::PluginContext* ctx,const D2RL::Overlay::Frame* fram
   unsigned time10=(remaining*10+second-1)/second;
   std::snprintf(buf,sizeof buf,"Soul lost in %u.%u s",time10/10,time10%10);
   caption(mid,timerY,.5f,buf,urgent?scarlet:white,.023f);
-  caption(mid,bottom+.006f*scale,.5f,remaining>duration-second?"Immune until first drain":"-5% Max Life per second",frost,.016f);
+  caption(mid,bottom+.006f*scale,.5f,snap.finalEntry?"Immune until first drain":"-5% Max Life per second",frost,.016f);
   float span=.167f*scale;
   line(mid-span,bottom,mid+span,bottom,black,pen*3);
   if(remaining)line(mid-span,bottom,mid-span+2*span*remaining/duration,bottom,
@@ -363,8 +363,10 @@ inline void draw(const D2RL::PluginContext* ctx,const D2RL::Overlay::Frame* fram
   label(left,.287f,buf,white,.017f);break;
  }
  if(snap.army>0){
-  std::snprintf(buf,sizeof buf,"Immune    %d undead",snap.army);
+  std::snprintf(buf,sizeof buf,"Purge blocked    %d undead",snap.army);
   label(left,.234f,buf,aqua,.016f);
+ }else if(!snap.finalEntry){
+  label(left,.234f,"Purge only",aqua,.016f);
  }
  if(snap.hungerLeft){
   std::snprintf(buf,sizeof buf,"Frostmourne Hungers  %.1fs   Arena  99%% Max Life",snap.hungerLeft*.04);

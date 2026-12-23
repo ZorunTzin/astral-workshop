@@ -449,3 +449,4 @@ ws_primal_brood	0	0	0	0	60		WsSC2SummonName	WsSC2SummonDesc	WsSC2SummonDesc	WsSC
 ws_hungers					56		WsHungers	WsHungersShort	WsHungersLong	WsHungersSheet	5																																																																																																												0
 ws_permafrost					38		WsPermafrost	WsPermaShort	WsPermaLong	WsPermaSheet	7	0-50	0										1				36	StrSkill3		usmc	256	74	StrSkill22		toht																																																																																				0
 ws_eternal_winter					38		WsEternalWinter	WsWinterShort	WsWinterLong	WsWinterSheet	5																																																																																																												0
+ws_purge					16		WsPurge	WsPurgeDesc	WsPurgeDesc	WsPurge																																																																																																													0

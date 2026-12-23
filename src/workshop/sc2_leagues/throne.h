@@ -201,15 +201,46 @@ inline Actor spawn(void* player,Point goal,int cls){
  return {};
 }
 inline bool block(void* g,void* u,void* packet){
- if(!g||g!=state.game||!Curses::Monster(u))return false;
+ if(!Curses::Monster(u))return false;
  int cls=static_cast<int*>(u)[1];
- if(!introClass(cls)&&!(cls>=Ice&&cls< Soldier)&&!(cls==King&&(!isKing(u)||state.shield())))return false;
+ // Even a missing encounter or a retired actor must reject native packets.
+ if(cls!=King){
+  if(!g||g!=state.game)return false;
+  if(!introClass(cls)&&!(cls>=Ice&&cls<Soldier))return false;
+ }
  if(packet){AuraFeatures::ScaleResolvedDamage(packet,0,1);Domain::clearFatal(packet);}
+ return true;
+}
+inline bool purgeTick(void* g,void* attacker,void* target,int hp){
+ auto& s=state;
+ if(!g||g!=s.game||!s.boss||!isKing(target)||!Curses::Player(attacker)||
+    !Arena::Level||Arena::Level(attacker)!=Area||Arena::Level(target)!=Area||
+    !MonsterRuntime::Living(attacker)||!MonsterRuntime::Living(target))return false;
+ int loss=s.purge(hp);
+ if(!loss)return false;
+ if(!s.lethal){
+  Domain::syncLife(target,fullLife,s.hp);
+  if(SoulHarvest::Refresh)SoulHarvest::Refresh(target);
+  return true;
+ }
+ // Commit victory before the engine can synchronously call loot/death in
+ // either order. The final burn uses the native kill path with a real killer.
+ Domain::syncLife(target,fullLife,loss);
+ if(Curses::OriginalDamage){
+  alignas(8) unsigned char packet[0x180]{};packet[4]=3;
+  std::memcpy(packet+0x20,&loss,4);
+  std::memcpy(packet+0x134,&loss,4);
+  auto* previous=Domain::activeBurn;
+  Domain::activeBurn=packet;
+  ++Curses::ProcDepth;Curses::OriginalDamage(g,attacker,target,packet);--Curses::ProcDepth;
+  Domain::activeBurn=previous;
+ }
+ // finish() retries a refused native death mode without reopening the fight.
  return true;
 }
 inline void incoming(void* g,void* a,void* v,void* packet){
  auto& s=state;
- if(!packet||g!=s.game)return;
+ if(!packet||block(g,v,packet)||g!=s.game)return;
  // The echoes use a native attack mode to play their cast gesture.
  // Only the telegraphed spell, resolved through the King, deals damage.
  if(Curses::Monster(a)&&(introClass(static_cast<int*>(a)[1])||
@@ -233,26 +264,12 @@ inline void incoming(void* g,void* a,void* v,void* packet){
    }
   }
  }
- if(!isKing(v)||block(g,v,packet))return;
- int raw=Barbarian::ReadDamage(packet,0x134);
- if(raw<=0)return;
- Ramp::SetUnit(v,6,s.hp,0);
- int allowed=s.damage(raw);
- if(s.lethal)static_cast<unsigned char*>(packet)[4]|=2;else Domain::clearFatal(packet);
- AuraFeatures::ScaleResolvedDamage(packet,allowed,raw);
-}
-// A native finishing hit (e.g. damage over time) can bypass incoming().
-// Only the current actor, after the final handoff, may confirm the kill.
-inline void kingKilled(unsigned id){
- auto& s=state;
- if(id&&id==s.boss&&s.phase==4&&!s.finalEntry&&!s.failed&&(s.active||s.lethal)){
-  s.victory();s.dead=true;
- }
 }
 inline void death(void* g,unsigned id,int cls){
  auto& s=state;
  if(g!=s.game||!id)return;
- if(cls==King)kingKilled(id);
+ // A native death outside Purge is actor loss, never a victory.
+ if(cls==King&&id==s.boss&&s.lethal)s.dead=true;
  if(cls==Cage)for(auto& a:s.cages)if(a.id==id){
   a.id=0;s.gain(-7);tail(SoulFlight,a.at,{},3,28);
  }
@@ -264,15 +281,10 @@ inline bool loot(void* g,void* u,void* killer,unsigned short tc,uintptr_t a,uint
  if(introClass(cls))return true;
  if(cls<King||cls>=Soldier+4)return false;
  if(!isKing(u))return true;
- // Drop is also used for non-death treasure calls. Only accept its
- // fallback when a native death is already observable on this actor.
- auto mode=static_cast<unsigned*>(u)[3];
- if(!state.lethal&&(mode==0||mode==12||Ramp::GetUnit(u,6,0)<=0))kingKilled(Barbarian::Id(u));
- if(state.lethal&&!state.paid&&MonsterRuntime::OriginalDrop){
+ if(state.lethal&&!state.paid&&state.phase==4&&!state.finalEntry&&!state.failed&&MonsterRuntime::OriginalDrop){
   state.paid=true;trace("reward");
   MonsterRuntime::OriginalDrop(g,u,killer,tc,a,b,c,d,e,f);
-  if(state.phase==4&&!state.finalEntry&&!state.failed)
-   EvolutionLoot::Drop(EvolutionLoot::King,g,u,killer,tc,a,b,c,d,e,f);
+  EvolutionLoot::Drop(EvolutionLoot::King,g,u,killer,tc,a,b,c,d,e,f);
  }
  return true;
 }

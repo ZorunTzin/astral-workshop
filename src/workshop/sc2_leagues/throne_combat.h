@@ -70,11 +70,11 @@ inline void soldiers(void* b){
 inline void phase(void* p){
  auto& s=state;
  if(s.phase==4)return;
- int next=s.phase==1?66:s.phase==2?33:finalPercent;
- if(s.hp>fullLife/100*next)return;
+ if(s.hp>fullLife/100*phasePercent[s.phase])return;
  ++s.phase;
  if(s.phase==2){
-  s.nextWinter=s.n+125;s.nextArmy=s.n+40;
+  // Let the Purge that triggered the phase complete before the first shield.
+  s.nextWinter=s.n+125;s.nextArmy=s.n+2*second;
   s.fastCasts=0;s.dashed=false;
   for(int i=0;i<3;i++)s.nextEcho[i]=s.n+5+20*i;
  }else if(s.phase==3){
@@ -451,7 +451,7 @@ inline void encounter(void* b,void* p){
   prisons(p);soldiers(b);
   if(s.phase>=2)ghosts(p);
  }
- if(Ramp::GetUnit(b,6,0)!=s.hp)Ramp::SetUnit(b,6,s.hp,0);
+ Domain::syncLife(b,fullLife,s.hp);
  detonate(b,p);
  if(MonsterRuntime::Living(p))soulIce(b,p);
  if(MonsterRuntime::Living(p))actions(b,p);
@@ -464,7 +464,7 @@ inline void describe(Scene& scene){
  scene.furyLeft=s.nextFury>s.n?s.nextFury-s.n:0;
  scene.finalLeft=s.finish>s.n?s.finish-s.n:0;
  scene.hungerLeft=s.hunger>s.n?s.hunger-s.n:0;
- scene.onIce=s.onIce;
+ scene.onIce=s.onIce;scene.finalEntry=s.finalEntry;
  auto& all=scene.shapes;
  all.insert(all.end(),s.pools.begin(),s.pools.end());
  for(auto& q:s.hazards)all.push_back(q.shape);
@@ -597,7 +597,14 @@ inline void arenaFrame(void* p,Scene& scene){
  auto& s=state;
  if(s.lethal){finish(p);return;}
  if(introduction(p,scene))return;
- auto* b=alive(s.boss,King);
+ auto* b=find(s.boss,King);
+ if(b&&!MonsterRuntime::Living(b)){
+  // An external stat write must not stall the encounter clock or create a
+  // second King. Recover a live actor, replace only an actual death mode.
+  auto mode=static_cast<unsigned*>(b)[3];
+  if(mode==0||mode==12)b=nullptr;
+  else Domain::syncLife(b,fullLife,s.hp);
+ }
  if(!b&&(!s.boss||++s.missing>=2*second)){
   auto replacement=Throne::spawn(p,s.lastBoss,King);
   if(replacement.id){

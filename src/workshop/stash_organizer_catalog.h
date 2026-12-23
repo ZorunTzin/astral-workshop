@@ -1565,7 +1565,7 @@ inline constexpr CatalogEntry BaseNames[]={
 {544433751,"Soul of the Fallen King",1,1,3},
 {540112485,"Essence of Zeratul",1,1,3},
 {540178021,"Essence of Kerrigan",1,1,3},
-{540243557,"Essence of the Death Knight",1,1,3},
+{540243557,"Essence of the Frozen Council",1,1,3},
 {540309093,"Essence of Anub'arak",1,1,3},
 {540374629,"Essence of Kel'Thuzad",1,1,3},
 {540440165,"Essence of the Lich King",1,1,3},

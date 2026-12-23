@@ -2,17 +2,17 @@
   "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
   "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
   "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
-  "combat_sha256": "809b9ac986dd828e9d0d88e1b9721dada5bbefeb7ba4a289ae5a0a9ab72b572a",
+  "combat_sha256": "9dd2719ade125cac6833881635b66219c322f3cd0322b9207028ff9eb884e24c",
   "files": {
-    "Inventory Deposit.dll": "6d42d541cfd24f796941c9af11d5ae0e539075b93a0c08c8ebd6905c6ed18656",
+    "Inventory Deposit.dll": "f98e24dfa0e8a8a12907a0e11cbf48eeca8080a14109a3b136b6bcace1749540",
     "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
     "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
-    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "a5bffc12aaf425618ab2d96e56fdb210fc90b7635fa2d8cbb0a733f104de5f47",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "86861a309ae0cacdc5bc3d6983d4cd45cedac8f19e250df8b2666fab2f4f9f6e",
     "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
-    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "9e2d2c0c468949f19ebdfb03854f825dfc30d85e53b4296a87a2d11b42598f8c",
-    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "5835ac2858dd0cbb6844ff0bd8cf96e78cebcf9b2e66b5814d74a09f86900e37",
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "c3e2599cd548be5d69e2d0a3d116da9a4bf3ec609450f2a78f4956aaf4d5199c",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "6977780516e0c806f5899ecae974f9467b61b93d1c983e9b17b82b1354de0ddd",
     "source-overlay/plugins/inventory-deposit/CHANGELOG.md": "037a550715302ad20124688278c47a289445d97e473d8ab8831915b0d49e6f0d"
   },
   "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs.",
-  "local_candidate": "Astral Workshop 1.5.0 - Skill Evolution and Poison Volley"
+  "local_candidate": "Astral Workshop post-1.5.0 - The Scourge and Purge"
 }

@@ -17,7 +17,7 @@ const OverlayService* overlay=nullptr;
 namespace Evolution {
 struct Skill { unsigned id,cls; const char *name,*title,*effect; unsigned damagePct=100; };
 constexpr const char* classes[]={"Amazon","Sorceress","Necromancer","Paladin","Barbarian","Druid","Assassin","Warlock"};
-constexpr const char* bosses[]={"Zeratul","Kerrigan","Death Knight","Anub'arak","Kel'Thuzad","The Lich King"};
+constexpr const char* bosses[]={"Zeratul","Kerrigan","The Frozen Council","The Lich King"};
 constexpr auto skills=[]{
     std::array<Skill,45> result{};
     const char* names[]={"Blizzard","Chain Lightning","Charged Bolt","Fire Ball","Fire Bolt","Fire Wall",
@@ -37,6 +37,8 @@ FILE* trace=nullptr;
 float width,height;
 unsigned calls,labels;
 bool testBadge=false,testCaption=false,zeroEssences=false;
+unsigned councilLabels=0;
+bool fullSet=false;
 std::array<Overlay::Rect,96> textBounds{};
 void validate(float x,float y){
     assert(x>=0&&x<width&&y>=0&&y<height);
@@ -59,7 +61,9 @@ Overlay::Result __cdecl label(const PluginContext*,const Overlay::TextRequest* r
     assert(r->textLength>0&&r->textSize>0);
     if(!std::strcmp(r->text,"30"))testBadge=true;
     if(!std::strcmp(r->text,"30 / 30 test points free"))testCaption=true;
-    if(!std::strcmp(r->text,"Uberboss Essences    0 / 6"))zeroEssences=true;
+    if(!std::strcmp(r->text,"Uberboss Essences    0 / 4"))zeroEssences=true;
+    if(!std::strcmp(r->text,"Uberboss Essences    4 / 4"))fullSet=true;
+    if(!std::strcmp(r->text,"The Frozen Council"))++councilLabels;
     Overlay::Rect box{r->position.x,r->position.y,r->position.x+r->textLength*r->textSize*.55f,r->position.y+r->textSize};
     validate(box.right,box.bottom);
     assert(labels<textBounds.size());
@@ -76,7 +80,7 @@ Overlay::Result __cdecl measure(const PluginContext*,const Overlay::MeasureTextR
     t->height=m->textSize;return Overlay::Result::Success;
 }
 int render(bool page,unsigned cls,float x,float y,bool press,unsigned earned=1,unsigned spent=0,const char* status=""){
-    calls=labels=0;
+    calls=labels=councilLabels=0;fullSet=false;
     Overlay::Frame f{.screenWidth=width,.screenHeight=height};
     const auto result=EvolutionView::draw(nullptr,&f,x,y,press,2765,page,cls,earned,spent,status);
     assert(calls<600&&labels>=2);
@@ -96,7 +100,9 @@ int main(int argc,char** argv){
         assert(render(true,~0u,x(1200),725,true)==-1);
         assert(render(true,~0u,x(1130),530,true)==-1);
         assert(render(true,0,x(1200),725,true)==31);
-        assert(render(true,0,x(1200),725,true,63)==-1);
+        assert(render(true,0,x(1200),725,true,63)==-1&&fullSet&&councilLabels==1);
+        assert(render(true,0,x(1200),725,true,39)==-1&&fullSet&&councilLabels==1);
+        assert(render(true,0,x(1200),725,true,31)==31&&!fullSet&&councilLabels==1);
         assert(render(true,0,x(1200),725,false)==-1);
         testBadge=testCaption=zeroEssences=false;
         assert(render(false,0,800,25,false,0)==-1);

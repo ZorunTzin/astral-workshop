@@ -19,7 +19,21 @@ CODES = ('Wcb', 'Wcd', 'Wca', 'Wcl', 'Wck')
 ASSETS = ('orb', 'blood', 'chitin', 'frost', 'key', 'scourge')
 TCS = ('Ws Council Knight', 'Ws Council Crypt', 'Ws Council Lich', 'Ws Council Charm')
 UID = 'WsCouncilScourge'
-PROPS = [('all-stats', 3, 5), ('hp', 10, 20), ('res-all', 3, 5), ('dmg-undead', 10, 15)]
+PURGE = 'Purge'  # The matching skill and missile are registered by purge_data.py.
+PURGE_SLOT = 507
+# Use the existing, saved drop-only marker (also used on Annihilus). Its
+# reroll restrictions apply to equipment, not charms. The exact unique key
+# keeps the upgrade off every other small charm, including the Crown.
+PROPS = [('all-stats', '', 3, 5), ('hp', '', 10, 20), ('res-all', '', 3, 5),
+         ('dmg-undead', '', 10, 15), ('oskill', PURGE, 1, 1), ('droponly', '', 1, 1)]
+PURGE_UPGRADE = ('Workshop The Scourge - unlock Purge', None, {
+    'enabled': 1, 'min diff': 0, 'version': 100, 'numinputs': 2,
+    'input 1': UID, 'input 2': 'tsc', 'output': 'useitem', 'ilvl': 100,
+    # As in forging, op 18 checks the first item's unlayered stat for equality.
+    'op': 18, 'param': 442, 'value': 0,
+    'mod 1': 'oskill', 'mod 1 param': PURGE_SLOT, 'mod 1 chance': 100, 'mod 1 min': 1, 'mod 1 max': 1,
+    'mod 2': 'droponly', 'mod 2 chance': 100, 'mod 2 min': 1, 'mod 2 max': 1,
+})
 BEAM = 'data/hd/vfx/particles/overlays/object/horadric_light/fx_horadric_light.particles'
 # Native label colors and existing red, green, blue and gold floor auras.
 # Only the three guaranteed parts and the unique reward are boss drops.
@@ -145,13 +159,14 @@ def excel(src, dst, test_key=False):
          {'input 1': CODES[0], 'output': 'Red Portal,lvl=173,qty=1'}),
         ('Workshop Frozen Throne Key', None,
          {'enabled': 1, 'min diff': 0, 'version': 100, 'numinputs': 3,
-          'input 1': CODES[1], 'input 2': CODES[2], 'input 3': CODES[3], 'output': CODES[4]})
+          'input 1': CODES[1], 'input 2': CODES[2], 'input 3': CODES[3], 'output': CODES[4]}),
+        PURGE_UPGRADE,
     ])
     props = {'*ID': 1583, 'code': 'cm1', 'invfile': 'ws_council_scourge', 'lvl req': 85,
              'nolimit': 1, 'lvl': 1}
     for i in range(1, 13):
-        prop, lo, hi = PROPS[i-1] if i <= len(PROPS) else ('', '', '')
-        props.update({f'prop{i}': prop, f'min{i}': lo, f'max{i}': hi, f'par{i}': ''})
+        prop, param, lo, hi = PROPS[i-1] if i <= len(PROPS) else ('', '', '', '')
+        props.update({f'prop{i}': prop, f'min{i}': lo, f'max{i}': hi, f'par{i}': param})
     table('uniqueitems', 'index', [(UID, 'WsHiveHeart', props)])
     # Consecutive, ungrouped TCs matching the caller's boss order. The last kill
     # rolls the fourth TC separately, so a full six-pick table cannot crowd it out.
@@ -248,6 +263,8 @@ def verify(src, dst, test_key=False):
         craft = one(cube, 'output', CODES[4])
         assert craft['enabled'] == '1' and craft['numinputs'] == '3'
         assert [craft[f'input {i}'] for i in range(1,4)] == list(CODES[1:4])
+        upgrade = one(cube, 'description', PURGE_UPGRADE[0])
+        assert all(upgrade[k] == str(v) for k, v in PURGE_UPGRADE[2].items())
         # The Throne overlay adds the only valid use of the Council key.
         uses = [row for row in cube if any(CODES[4] == row[f'input {i}'] for i in range(1,8))]
         if uses:
@@ -257,8 +274,9 @@ def verify(src, dst, test_key=False):
         u = one(unique, '*ID', '1583')
         assert u['index'] == UID and u['code'] == 'cm1' and u['lvl'] == u['nolimit'] == '1'
         assert u['invfile'] == 'ws_council_scourge' and u['lvl req'] == '85'
-        for i, (name, lo, hi) in enumerate(PROPS, 1):
-            assert (u[f'prop{i}'], u[f'min{i}'], u[f'max{i}']) == (name, str(lo), str(hi))
+        for i, (name, param, lo, hi) in enumerate(PROPS, 1):
+            assert (u[f'prop{i}'], u[f'par{i}'], u[f'min{i}'], u[f'max{i}']) == (
+                name, param, str(lo), str(hi))
         assert not any(u[f'prop{i}'] for i in range(len(PROPS)+1,13))
         first = tc.index(one(tc, 'Treasure Class', 'Ws Hive Reward')) + 1
         assert tuple(r['Treasure Class'] for r in tc[first:first+4]) == TCS
