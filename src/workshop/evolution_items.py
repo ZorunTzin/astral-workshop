@@ -15,7 +15,7 @@ EXCEL = ('global/excel', 'global/excel/base')
 NAMES = 'local/lng/strings/item-names.json'
 REGISTRY = 'hd/items/items.json'
 HELP = 'WsEvolutionEssenceHelp'
-# Four unlocks. Keep ev4/ev5 for pre-Council saves and preserve the ev6 slot.
+# Five unlocks. Keep ev4/ev5 for pre-Council saves and preserve the ev6 slot.
 # Code, English name, German name, native text color, existing Workshop art.
 ESSENCES = (
     ('ev1', 'Essence of Zeratul', 'Essenz von Zeratul', '9', 'protoss3'),
@@ -24,6 +24,7 @@ ESSENCES = (
     ('ev4', "Essence of Anub'arak", "Essenz von Anub'arak", '2', 'breach3'),
     ('ev5', "Essence of Kel'Thuzad", "Essenz von Kel'Thuzad", '3', 'night2'),
     ('ev6', 'Essence of the Lich King', 'Essenz des Lichkönigs', '4', 'night3'),
+    ('ev7', 'Essence of Thanos', 'Essenz von Thanos', '8', 'beyond3'),
 )
 CODES = {row[0] for row in ESSENCES}
 ITEM_FIELDS = ('code', 'namestr', 'normcode', 'ubercode', 'ultracode',
@@ -91,17 +92,18 @@ def names(src):
     labels = [(code, f'ÿc{color}{en}ÿc0', f'ÿc{color}{de}ÿc0')
               for code, en, de, color, _ in ESSENCES]
     labels.append((HELP,
-                   'One point per source, four per hero.\nThe Frozen Council counts as one.\nF9 > Skill Evolution > Claim All\nCarry this essence in your inventory.',
-                   'Ein Punkt je Quelle, vier pro Held.\nDer Frostige Rat zählt als eine Quelle.\nF9 > Skill Evolution > Claim All\nTragt die Essenz im Inventar.'))
+                   'One point per source, five per hero.\nThe Frozen Council counts as one.\nF9 > Skill Evolution > Claim All\nCarry this essence in your inventory.',
+                   'Ein Punkt je Quelle, fünf pro Held.\nDer Frostige Rat zählt als eine Quelle.\nF9 > Skill Evolution > Claim All\nTragt die Essenz im Inventar.'))
     keys = {key.lower() for key, _, _ in labels}
-    ids = range(62320, 62320 + len(labels))
+    # 62326 is the shared help text. 62327 already belongs to Strafe.
+    ids = (*range(62320, 62326), 62328, 62326)
     for file in (src / NAMES).parent.glob('*.json'):
         if file.name == 'item-names.json':
             continue
         for r in json.loads(file.read_bytes()):
             require(r.get('id') not in ids and r.get('Key', '').lower() not in keys,
                     f'Essence localization conflict in {file}')
-    for num, (key, en, de) in zip(ids, labels):
+    for num, (key, en, de) in zip(ids, labels, strict=True):
         require(max(map(len, (en + '\n' + de).splitlines())) <= 40, key)
         matches = [r for r in rows if r['Key'].lower() == key.lower() or r['id'] == num]
         if matches:
@@ -141,7 +143,7 @@ def main():
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
     src, dst = args.root / 'data', (args.out or args.root) / 'data'
-    require(len(CODES) == len({row[4] for row in ESSENCES}) == 6, 'Six distinct essences required')
+    require(len(CODES) == len({row[4] for row in ESSENCES}) == 7, 'Seven distinct essences required')
     expected = {f'{rel}/misc.txt': misc(src / rel) for rel in EXCEL}
     expected.update({REGISTRY: registry(src), NAMES: names(src)})
     for rel, data in expected.items():
@@ -155,7 +157,7 @@ def main():
             require(json.loads(actual) == json.loads(data), f'Unexpected values in {target}')
         else:
             require(actual == data, f'Unexpected rows in {target}')
-    print('PASS. Four rewards, six supported codes, both item tables, labels, inventory icons and ground beams.')
+    print('PASS. Five rewards, seven supported codes, both item tables, labels, inventory icons and ground beams.')
 
 
 if __name__ == '__main__':

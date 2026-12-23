@@ -23,13 +23,13 @@ inline unsigned Query(unsigned player,unsigned id) noexcept {
     return query(player,id);
 }
 inline bool Claimed(unsigned bossIndex) noexcept {
-    return bossIndex<6 && (Query(~0u,~0u)&(1u<<bossIndex));
+    return bossIndex<7 && (Query(~0u,~0u)&(1u<<bossIndex));
 }
 // Only the guarded reward path emits this event. This uses the local player
 // even when a mercenary or pet got the last hit.
 inline void Victory(unsigned bossIndex) noexcept {
     const unsigned player=WorkshopPlayer::Id.load();
-    if(player==~0u||bossIndex>=6)return;
+    if(player==~0u||bossIndex>=7)return;
     using Notify=void(__cdecl*)(unsigned,unsigned) noexcept;
     HMODULE module{};
     if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN,L"d2rl-astral-workshop.dll",&module))return;

@@ -2,7 +2,7 @@
 // Each ordinal is local to the class. Save files use stable skill IDs.
 namespace Evolution {
 inline constexpr const char* classes[]={"Amazon","Sorceress","Necromancer","Paladin","Barbarian","Druid","Assassin","Warlock"};
-inline constexpr const char* bosses[]={"Zeratul","Kerrigan","The Frozen Council","The Lich King"};
+inline constexpr const char* bosses[]={"Zeratul","Kerrigan","The Frozen Council","The Lich King","Thanos"};
 enum class Pattern { Native, PerArrow, Fan, Stream, Pair, Wall, Spiral, Ring, Burst, Well, Double, Triad, Galaxy, TargetSpiral, Converge, Prism, TripleBurst };
 enum class Bolt { Magic, Fire, Ice, Spear, Spark, Poison, Quake, Thunder, Flame, Bone, Spike, Holy, Hammer, None };
 struct Skill {

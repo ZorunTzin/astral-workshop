@@ -25,7 +25,7 @@ struct Mock {
     unsigned scans=0,attempts=0,destroyed=0;
     ItemHandle put(unsigned boss,Container where=Container::Inventory){
         Items::ItemInfo i{.structSize=Items::ItemInfoSize};
-        i.handle=0x110000000ull+bag.size();i.code=boss<6?S::proofCode(boss):Items::MakeItemCode("r01");
+        i.handle=0x110000000ull+bag.size();i.code=boss<7?S::proofCode(boss):Items::MakeItemCode("r01");
         i.container=where;bag.push_back(i);return i.handle;
     }
     Items::ItemInfo* find(ItemHandle h){
@@ -69,7 +69,7 @@ Items::Result __cdecl consume(const PluginContext*,PlayerHandle p,ItemHandle h,I
     assert(p==owner&&policy==Items::SocketedItemPolicy::RejectIfNotEmpty);
     auto* item=mock.find(h);assert(item&&item->container==Container::Inventory);
     unsigned bit=0;
-    for(unsigned i=0;i<6;++i)if(item->code==S::proofCode(i))bit=1u<<i;
+    for(unsigned i=0;i<7;++i)if(item->code==S::proofCode(i))bit=1u<<i;
     assert(bit&&(persisted().earned&Evolution::points(bit))); // Persistence must precede consumption.
     ++mock.attempts;
     if(h==mock.problem&&(mock.fail==Failure::Destroy||mock.fail==Failure::Rollback)){
@@ -90,7 +90,7 @@ void check(unsigned earned,unsigned active=0){
 }
 void catalog(){
     namespace Org=WorkshopStash::Organizer;
-    for(unsigned i=0;i<6;++i){
+    for(unsigned i=0;i<7;++i){
         unsigned n=0;
         for(auto& row:Org::BaseNames)if(Org::normalizedCode(row.key)==Org::normalizedCode(S::proofCode(i))){
             assert(row.width==1&&row.height==1&&row.sortGroup==3);
@@ -110,7 +110,7 @@ void records(){
             ++n;
         }
         assert(n>=6&&S::valid(cls,{39,15})&&!S::valid(cls,{39,31})&&!S::valid(cls,{63,63}));
-        assert(!S::encode(cls,{39,1u<<n},r)&&!S::encode(cls,{64,0},r));
+        assert(!S::encode(cls,{39,1u<<n},r)&&!S::encode(cls,{128,0},r));
     }
     assert(!S::valid(8,{0,0})&&!S::valid(sorc,{0,orbBit}));
     S::Record good{};assert(S::encode(sorc,{3,orbBit|firstOther},good));
@@ -156,13 +156,13 @@ void progression(){
     mock={};
     for(auto where:{Container::Equipment,Container::Cursor,Container::Cube,Container::Belt,Container::Trade,
                     Container::PersonalStash,Container::SharedStash,Container::Ground,Container::CustomPage})mock.put(2,where);
-    const auto unrelated=mock.put(6);
+    const auto unrelated=mock.put(7);
     S::redeem(nullptr,owner);check(0);assert(!mock.attempts);
     auto first=mock.put(0),duplicate=mock.put(0),second=mock.put(1);
     // Hand-me-down rewards from another character cannot grant points.
     S::redeem(nullptr,owner);check(0);assert(!mock.destroyed&&mock.find(first)&&mock.find(second));
     WorkshopPlayer::Id=player;
-    WorkshopEvolutionVictoryV1(player+1,0);WorkshopEvolutionVictoryV1(player,6);
+    WorkshopEvolutionVictoryV1(player+1,0);WorkshopEvolutionVictoryV1(player,7);
     assert(!S::progress.plan.defeated);
     WorkshopEvolutionVictoryV1(player,0);WorkshopEvolutionVictoryV1(player,0);
     S::clear();S::load(player,sorc,ada);check(0);assert(persisted().defeated==1);
@@ -196,6 +196,14 @@ void progression(){
     S::toggle(idx);S::toggle(others[5]);extra|=1u<<others[5];check(39,extra);
     S::clear();S::load(player,sorc,ada);check(39,extra);
     mock.put(1);S::redeem(nullptr,owner);check(39,extra);assert(mock.attempts==4&&mock.find(duplicate));
+    const auto proof=mock.put(6);
+    S::redeem(nullptr,owner);check(39,extra);assert(mock.find(proof));
+    WorkshopEvolutionVictoryV1(player,6);
+    S::redeem(nullptr,owner);check(103,extra);
+    assert(!mock.find(proof)&&mock.destroyed==5);
+    auto again=mock.put(6);
+    S::clear();S::load(player,sorc,ada);S::redeem(nullptr,owner);
+    check(103,extra);assert(mock.find(again)&&mock.destroyed==5);
 }
 void failures(){
     S::load(player,sorc,ben);check(0);
@@ -303,7 +311,7 @@ void callbacks(){
 }
 void reuse(){
     S::clear();
-    S::load(player,sorc,ada);check(39,S::progress.plan.active);
+    S::load(player,sorc,ada);check(103,S::progress.plan.active);
     const auto key=S::path();
     S::clear();
     Lifecycle::CharacterCreatedEvent e{.structSize=Lifecycle::CharacterCreatedEventSize,
@@ -318,7 +326,7 @@ void reuse(){
         if(entry.path().string().starts_with(key.string()+".previous-")){
             S::Record r{};
             std::ifstream in(entry.path(),std::ios::binary);
-            assert(in.read(reinterpret_cast<char*>(&r),sizeof(r))&&r.earned==39);
+            assert(in.read(reinterpret_cast<char*>(&r),sizeof(r))&&r.earned==103);
             in.close();++backups;assert(fs::remove(entry.path()));
         }
     assert(backups==1);
@@ -452,6 +460,6 @@ int main(){
 #ifdef WORKSHOP_EVOLUTION_TEST
     std::puts("PASS 30 local test points, all class skills, refunds, reload, regular claims and separate saves.");
 #else
-    std::puts("PASS Evolution saves, four points, Council kill binding, legacy migration and backups, class isolation, name reuse, claims, rollback, stale callbacks.");
+    std::puts("PASS Evolution saves, five points, Council kill binding, legacy migration and backups, class isolation, name reuse, claims, rollback, stale callbacks.");
 #endif
 }

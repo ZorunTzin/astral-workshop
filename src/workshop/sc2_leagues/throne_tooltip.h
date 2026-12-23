@@ -27,6 +27,13 @@ inline void __cdecl Tooltip(const D2RL::PluginContext* c,D2RL::SharedEvents::Ite
  if(info.code==D2RL::Items::MakeItemCode("Y96")&&info.qualityRecordId==1585){
   int amount=Roll(c,e->item,info,SC2Items::FrostmourneLayer);
   text=SC2Items::GoldLines("+"+(amount>=200&&amount<=400?std::to_string(amount):"200-400")+" Life after each Kill");
+ }else if(info.code==D2RL::Items::MakeItemCode("cm2")&&info.qualityRecordId==1586){
+  auto range=[&](int layer,int low,int high){
+   int value=Roll(c,e->item,info,layer);
+   return value>=low&&value<=high?std::to_string(value):std::to_string(low)+"-"+std::to_string(high);
+  };
+  text=SC2Items::GoldLines("+"+range(13,13,20)+"% Total Damage\n"+
+   range(15,7,13)+"% Total Damage Reduction\n+"+range(0,7,10)+"% Cooldown Recovery");
  }else if(info.code==D2RL::Items::MakeItemCode("cm1")&&info.qualityRecordId==CrownId){
   int roll=Roll(c,e->item,info,RollLayer);
   std::string amount=roll>=5&&roll<=10?std::to_string(roll):"5-10";

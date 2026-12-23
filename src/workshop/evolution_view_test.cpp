@@ -17,7 +17,7 @@ const OverlayService* overlay=nullptr;
 namespace Evolution {
 struct Skill { unsigned id,cls; const char *name,*title,*effect; unsigned damagePct=100; };
 constexpr const char* classes[]={"Amazon","Sorceress","Necromancer","Paladin","Barbarian","Druid","Assassin","Warlock"};
-constexpr const char* bosses[]={"Zeratul","Kerrigan","The Frozen Council","The Lich King"};
+constexpr const char* bosses[]={"Zeratul","Kerrigan","The Frozen Council","The Lich King","Thanos"};
 constexpr auto skills=[]{
     std::array<Skill,45> result{};
     const char* names[]={"Blizzard","Chain Lightning","Charged Bolt","Fire Ball","Fire Bolt","Fire Wall",
@@ -61,8 +61,8 @@ Overlay::Result __cdecl label(const PluginContext*,const Overlay::TextRequest* r
     assert(r->textLength>0&&r->textSize>0);
     if(!std::strcmp(r->text,"30"))testBadge=true;
     if(!std::strcmp(r->text,"30 / 30 test points free"))testCaption=true;
-    if(!std::strcmp(r->text,"Uberboss Essences    0 / 4"))zeroEssences=true;
-    if(!std::strcmp(r->text,"Uberboss Essences    4 / 4"))fullSet=true;
+    if(!std::strcmp(r->text,"Uberboss Essences    0 / 5"))zeroEssences=true;
+    if(!std::strcmp(r->text,"Uberboss Essences    5 / 5"))fullSet=true;
     if(!std::strcmp(r->text,"The Frozen Council"))++councilLabels;
     Overlay::Rect box{r->position.x,r->position.y,r->position.x+r->textLength*r->textSize*.55f,r->position.y+r->textSize};
     validate(box.right,box.bottom);
@@ -100,8 +100,8 @@ int main(int argc,char** argv){
         assert(render(true,~0u,x(1200),725,true)==-1);
         assert(render(true,~0u,x(1130),530,true)==-1);
         assert(render(true,0,x(1200),725,true)==31);
-        assert(render(true,0,x(1200),725,true,63)==-1&&fullSet&&councilLabels==1);
-        assert(render(true,0,x(1200),725,true,39)==-1&&fullSet&&councilLabels==1);
+        assert(render(true,0,x(1200),725,true,127)==-1&&fullSet&&councilLabels==1);
+        assert(render(true,0,x(1200),725,true,103)==-1&&fullSet&&councilLabels==1);
         assert(render(true,0,x(1200),725,true,31)==31&&!fullSet&&councilLabels==1);
         assert(render(true,0,x(1200),725,false)==-1);
         testBadge=testCaption=zeroEssences=false;

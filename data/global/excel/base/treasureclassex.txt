@@ -2130,3 +2130,6 @@ Ws Evolution ev3			-1					0	ev3	1																												0
 Ws Evolution ev4			-1					0	ev4	1																												0
 Ws Evolution ev5			-1					0	ev5	1																												0
 Ws Evolution ev6			-1					0	ev6	1																												0
+Ws Titan Mythical			1			800		0	Ws Mythical Pool	1	Act 5 (H) Equip C	2																										0
+Ws Titan Reward			-6			800		0	WsTitanGlove	1	Ws Titan Mythical	1	Ws Throne Runes	1	Ws Throne Orbs	1	Ws Goblin Crafting Materials	2																				0
+Ws Evolution ev7			-1					0	ev7	1																												0

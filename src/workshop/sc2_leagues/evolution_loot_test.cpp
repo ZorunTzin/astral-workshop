@@ -51,11 +51,18 @@ int main() {
         }
     }
     calls.clear();
+    expectedBoss = expectedReward = 6;
+    claimedBits = 0;
     drop(6, 1020);
+    claimedBits = 64;
+    drop(6, 1020);
+    assert(calls.size()==1 && calls.front()==1021);
+    calls.clear();
+    drop(7, 1020);
     drop(0, 0);
     drop(2, 65535);
     drop(4, 2, true);
-    assert(calls.empty()&&victories==30);
-    std::puts("PASS: six bosses, four Essences, shared Council claim, missed pickup retry, native killer and arguments, invalid TC rejection.");
+    assert(calls.empty()&&victories==31);
+    std::puts("PASS: seven bosses, five Essences, shared Council claim, missed pickup retry, native killer and arguments, invalid TC rejection.");
     return 0;
 }

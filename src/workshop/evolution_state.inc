@@ -238,7 +238,7 @@ void __cdecl onPlayer(const PluginContext*,const Lifecycle::GameplayEvent* e,voi
 // Called once from the event's guarded victory drop, including mercenary kills.
 // An unclaimed win survives an exit and still allows another pickup on a retry.
 void victory(unsigned player,unsigned boss) noexcept {
-    if(player==invalid||boss>=6)return;
+    if(player==invalid||boss>=7)return;
     try{
         std::lock_guard lock(guard);
         if(!progress.valid||player!=progress.player||player!=WorkshopPlayer::Id.load())return;
@@ -255,7 +255,7 @@ void victory(unsigned player,unsigned boss) noexcept {
         }
     }catch(...){notice="Cannot save boss victory.";}
 }
-using Proofs=std::array<ItemHandle,6>;
+using Proofs=std::array<ItemHandle,7>;
 constexpr unsigned proofCode(unsigned i){return Items::MakeItemCode('e','v',char('1'+i));}
 Inventory::IterationAction inspectProof(const PluginContext*,const Items::ItemInfo* item,void* raw) noexcept {
     if(item&&item->container==Items::ItemContainer::Inventory){
@@ -267,7 +267,7 @@ Inventory::IterationAction inspectProof(const PluginContext*,const Items::ItemIn
 }
 const char* redeem(const PluginContext* ctx,PlayerHandle player){
     if(!progress.valid||!player||!items->destroyItem||!items->getItemInfo)return "Character unavailable.";
-    if(progress.plan.earned==Evolution::allPoints)return "All four points have already been claimed.";
+    if(progress.plan.earned==Evolution::allPoints)return "All five points have already been claimed.";
     Inventory::ItemFilter filter{.structSize=Inventory::ItemFilterSize,
         .containerMask=Items::ContainerBit(Items::ItemContainer::Inventory)};
     Proofs found{};

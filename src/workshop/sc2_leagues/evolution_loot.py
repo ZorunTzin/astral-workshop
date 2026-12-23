@@ -1,4 +1,4 @@
-"""Append the six private evolution rewards in both Excel variants.
+"""Append the seven private evolution rewards in both Excel variants.
 
 python -B evolution_loot.py ROOT [--out STAGE] [--verify]
 ROOT contains data/. --out is a sparse overlay. Verification reads staged
@@ -17,6 +17,7 @@ BOSSES = (
     ('ws_council_anub', 'Ws Council Crypt', 'ev4'),
     ('ws_council_lich', 'Ws Council Lich', 'ev5'),
     ('ws_frozen_king', 'Ws Throne Reward', 'ev6'),
+    ('ws_titan', 'Ws Titan Reward', 'ev7'),
 )
 
 
@@ -88,7 +89,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists() or path.read_bytes() != data:
                 path.write_bytes(data)
-    print('PASS: six private boss rewards and relative offsets in both Excel variants.')
+    print('PASS: seven private boss rewards and relative offsets in both Excel variants.')
 
 
 if __name__ == '__main__':

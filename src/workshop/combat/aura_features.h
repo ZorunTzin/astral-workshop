@@ -268,10 +268,12 @@ inline void Tick(void* game) {
 #include "../sc2_leagues/swarm.h"
 #include "../sc2_leagues/council.h"
 #include "../sc2_leagues/throne.h"
+#include "../sc2_leagues/titan.h"
 #include "../sc2_leagues/purge.h"
 inline bool BlockBossOpeningHit(void* g,void* defender,void* packet){
     if(!Curses::Monster(defender))return false;
     const int cls=static_cast<int*>(defender)[1];
+    if(Titan::block(defender,packet))return true;
     if(cls==Throne::King)return Throne::block(g,defender,packet);
     if(cls==Domain::Boss&&(!Domain::f.id||Domain::opening()))return Domain::block(g,defender,packet);
     if(cls==Swarm::Queen&&(!Swarm::h.boss||Swarm::h.opening()))return Swarm::block(g,defender,packet);
@@ -325,21 +327,21 @@ inline bool InstallFeatures(const D2RL::PluginContext* context) {
     if(!League::install(context))context->LogWarn("League encounters disabled: unsupported object API.");
     SC2League::Install();
     League::AdditionalDeath=[](void* g,unsigned id,int cls,unsigned n){
-        Siege::Death(g,id,cls,n);Swarm::death(g,id,cls);Council::death(g,id,cls);Throne::death(g,id,cls);
+        Siege::Death(g,id,cls,n);Swarm::death(g,id,cls);Council::death(g,id,cls);Throne::death(g,id,cls);Titan::death(g,id,cls);
     };
     MonsterRuntime::CustomLoot=[](void* g,void* u,void* k,unsigned short tc,uintptr_t a,uintptr_t b,uintptr_t c,uintptr_t d,uintptr_t e,uintptr_t f){
-        return Throne::loot(g,u,k,tc,a,b,c,d,e,f)||Council::loot(g,u,k,tc,a,b,c,d,e,f)||Swarm::loot(g,u,k,tc,a,b,c,d,e,f)||Siege::Loot(g,u,k,tc,a,b,c,d,e,f);
+        return Titan::loot(g,u,k,tc,a,b,c,d,e,f)||Throne::loot(g,u,k,tc,a,b,c,d,e,f)||Council::loot(g,u,k,tc,a,b,c,d,e,f)||Swarm::loot(g,u,k,tc,a,b,c,d,e,f)||Siege::Loot(g,u,k,tc,a,b,c,d,e,f);
     };
     Domain::warn=Domain::chime;
     Arena::DrawDomain=[](const D2RL::PluginContext* c,const D2RL::Overlay::Frame* f){
-        Domain::draw(c,f);Swarm::draw(c,f);Council::draw(c,f);Throne::draw(c,f);
+        Domain::draw(c,f);Swarm::draw(c,f);Council::draw(c,f);Throne::draw(c,f);Titan::draw(c,f);
     };
     PoeMythicals::ExtraBefore=SC2Items::Before;PoeMythicals::ExtraAfter=SC2Items::After;
     PoeMythicals::BeginAction=Evolved::Begin;
     PoeMythicals::EndAction=Evolved::End;
-    FeatureFrame=[](void* game){DeathRecap::Frame(game);SC2Items::Frame(game);AmazonUnity::Frame(game);BigShot::Frame(game);TrainingDummy::Frame(game);WorkshopShrines::Frame(game);Gull::Frame(game);PoeMythicals::Frame(game);AmazonMasteries::frame(game);LeagueEffects::Frame(game);AuraFeatures::Tick(game);GuardianCombat::Tick(game);RedemptionLife::Tick(game);SetSelectors::Tick(game);Barbarian::Tick(game);Sorceress::Tick(game);FrozenOrb::Frame(game);Evolved::Frame(game);Assassin::Frame(game);Amazon::Frame(game);Druid::Frame(game);MonsterRuntime::Frame(game);SC2Ground::Tick(game);WC3::Tick(game);Arena::Frame(game);Goblins::Frame(game);League::frame(game);SC2League::Frame(game);Siege::Frame(game);Swarm::frame(game);Council::frame(game);Throne::frame(game);Purge::frame(game);Mythicals::Frame(game);};
+    FeatureFrame=[](void* game){DeathRecap::Frame(game);SC2Items::Frame(game);AmazonUnity::Frame(game);BigShot::Frame(game);TrainingDummy::Frame(game);WorkshopShrines::Frame(game);Gull::Frame(game);PoeMythicals::Frame(game);AmazonMasteries::frame(game);LeagueEffects::Frame(game);AuraFeatures::Tick(game);GuardianCombat::Tick(game);RedemptionLife::Tick(game);SetSelectors::Tick(game);Barbarian::Tick(game);Sorceress::Tick(game);FrozenOrb::Frame(game);Evolved::Frame(game);Assassin::Frame(game);Amazon::Frame(game);Druid::Frame(game);MonsterRuntime::Frame(game);SC2Ground::Tick(game);WC3::Tick(game);Arena::Frame(game);Goblins::Frame(game);League::frame(game);SC2League::Frame(game);Siege::Frame(game);Swarm::frame(game);Council::frame(game);Throne::frame(game);Titan::frame(game);Purge::frame(game);Mythicals::Frame(game);};
     Domain::teleport=reinterpret_cast<SkillFn*>(context->exeBase+0x238ea00)[27];
-    CustomCast=[](void* g,void* u,int s,int l){if(s==Throne::WinterSkill)return Throne::cast(g,u,l);if(s==Swarm::Ascension)return Swarm::cast(g,u,l);if(s==Domain::Step)return Domain::step(g,u,l);int big=BigShot::Cast(g,u,s,l);if(big>=0)return big;int unity=AmazonUnity::Cast(g,u,s,l);if(unity>=0)return unity;int mastery=AmazonMasteries::cast(g,u,s,l);if(mastery>=0)return mastery;int d=Druid::Cast(g,u,s,l);if(d>=0)return d;int r=Amazon::Cast(g,u,s,l);return r<0?Assassin::Cast(g,u,s,l):r;};
+    CustomCast=[](void* g,void* u,int s,int l){if(s==Titan::Skill)return Titan::cast(g,u,l);if(s==Throne::WinterSkill)return Throne::cast(g,u,l);if(s==Swarm::Ascension)return Swarm::cast(g,u,l);if(s==Domain::Step)return Domain::step(g,u,l);int big=BigShot::Cast(g,u,s,l);if(big>=0)return big;int unity=AmazonUnity::Cast(g,u,s,l);if(unity>=0)return unity;int mastery=AmazonMasteries::cast(g,u,s,l);if(mastery>=0)return mastery;int d=Druid::Cast(g,u,s,l);if(d>=0)return d;int r=Amazon::Cast(g,u,s,l);return r<0?Assassin::Cast(g,u,s,l):r;};
     Curses::BeforeMissileTick=[](void* g,void* m)noexcept{Amazon::BeforeTick(g,m);PoeMythicals::BeforeTick(g,m);FrozenOrb::BeforeTick(g,m);};Curses::AfterMissileTick=[](void* g,unsigned id,int result)noexcept{Amazon::FinishTick(g,id,result);PoeMythicals::FinishTick(g,id,result);};
     if(!WC3::Install(context))return false;
     if(!Druid::InstallRavenAi(context))return false;
@@ -356,7 +358,7 @@ inline bool InstallFeatures(const D2RL::PluginContext* context) {
         MercenaryDefense::Resolved(g,d,p);
         Throne::crown(d,p);
     };
-    Curses::AdditionalIncomingHit=[](void* g,void* a,void* d,void* p){Evolved::Hit(g,a,d,p);TreeEffects::Incoming(g,a,d,p);LeagueEffects::Before(g,a,d,p);AuraFeatures::IncomingHit(g,a,d,p);Barbarian::Before(g,a,d,p);SC2Ground::Incoming(g,a,d,p);BossEventIncoming(g,a,d,p);Assassin::GravityIncoming(g,d,p);Swarm::incoming(g,a,d,p);Council::incoming(g,a,d,p);Throne::incoming(g,a,d,p);Domain::limit(g,d,p);Domain::resolve(g,a,d,p);};
+    Curses::AdditionalIncomingHit=[](void* g,void* a,void* d,void* p){Evolved::Hit(g,a,d,p);TreeEffects::Incoming(g,a,d,p);LeagueEffects::Before(g,a,d,p);AuraFeatures::IncomingHit(g,a,d,p);Barbarian::Before(g,a,d,p);SC2Ground::Incoming(g,a,d,p);BossEventIncoming(g,a,d,p);Assassin::GravityIncoming(g,d,p);Swarm::incoming(g,a,d,p);Council::incoming(g,a,d,p);Throne::incoming(g,a,d,p);Titan::incoming(a,d,p);Titan::amplify(a,d,p);Domain::limit(g,d,p);Domain::resolve(g,a,d,p);};
     Curses::AdditionalMissileContext=Barbarian::ProjectileContext;
     Curses::AdditionalMissileFilter=[](void* g,void* p) noexcept {return Purge::filter(g,p)&&WC3::Filter(g,p)&&TreeEffects::Filter(g,p)&&MonsterModifierSpells::BeforeCreate(g,p)&&MonsterRuntime::Projectile(g,p)&&Amazon::Filter(g,p)&&Barbarian::FilterProjectile(g,p)&&PoeMythicals::Filter(g,p);};
     Curses::AdditionalMissileCreated=[](void* g,void* p,void* m) noexcept {Purge::created(g,p,m);WC3::Created(g,p,m);TreeEffects::Created(g,p,m);Barbarian::ProjectileCreated(g,p,m);Sorceress::Projectile(g,p,m);FrozenOrb::Created(g,p,m);Evolved::Created(g,p,m);Assassin::Projectile(g,p,m);Amazon::Created(g,p,m);Druid::Projectile(g,p,m);MonsterModifierSpells::Created(g,p,m);PoeMythicals::Created(g,p,m);Council::iceCreated(g,p,m);};
@@ -364,8 +366,8 @@ inline bool InstallFeatures(const D2RL::PluginContext* context) {
     Ramp::OverrideRegen=[](void* game,void* unit,int a,int b) noexcept {
         return WC3::Regen(game,unit,a,b)||MercenaryDefense::Regen(game,unit,a,b);
     };
-    Ramp::BlockRegen=[](void* game,void* unit){return Throne::isKing(unit)||Council::noRegen(game,unit)||(Swarm::h.game==game&&Swarm::protectedUltra(unit))||Swarm::unit(unit,Swarm::Queen)||Domain::boss(unit)||(SC2League::Game==game&&SC2League::Immune(unit));};
-    Curses::AdditionalIgnoreDamage=[](void* game,void* attacker,void* defender,void* packet){return Throne::block(game,defender,packet)||Council::block(game,defender,packet)||Swarm::block(game,defender,packet)||Domain::block(game,defender,packet)||WC3::Ignore(game,attacker,defender,packet)||Siege::Immune(game,defender)||SC2League::Immune(defender)||AmazonUnity::Ghost(defender)||Arena::IgnoreDamage(game,attacker,defender,packet)||Barbarian::IgnoreDamage(game,attacker,defender,packet)||MonsterRuntime::IgnoreDamage(game,attacker,defender,packet);};
+    Ramp::BlockRegen=[](void* game,void* unit){return Titan::actor(unit)||Throne::isKing(unit)||Council::noRegen(game,unit)||(Swarm::h.game==game&&Swarm::protectedUltra(unit))||Swarm::unit(unit,Swarm::Queen)||Domain::boss(unit)||(SC2League::Game==game&&SC2League::Immune(unit));};
+    Curses::AdditionalIgnoreDamage=[](void* game,void* attacker,void* defender,void* packet){return Titan::block(defender,packet)||Throne::block(game,defender,packet)||Council::block(game,defender,packet)||Swarm::block(game,defender,packet)||Domain::block(game,defender,packet)||WC3::Ignore(game,attacker,defender,packet)||Siege::Immune(game,defender)||SC2League::Immune(defender)||AmazonUnity::Ghost(defender)||Arena::IgnoreDamage(game,attacker,defender,packet)||Barbarian::IgnoreDamage(game,attacker,defender,packet)||MonsterRuntime::IgnoreDamage(game,attacker,defender,packet);};
     Curses::AdditionalWarCry=Barbarian::Applied;
     AfterNativePulse=[](void* g,void* u,unsigned i,int l){Barbarian::ShareAura(g,u,i,l);AuraFeatures::AfterPulse(g,u,i,l);};
     context->LogInfo("Monster phase 1 enabled: Extra Fast +200%, halved Magic Resistant bonus, extra elemental casts, multiplicative Stone Skin; champion variants unchanged");

@@ -1,8 +1,8 @@
 // The six native victory bits remain stable across releases. ev3 represents
 // the whole Council. ev4 and ev5 are legacy alternatives for that same point.
 namespace Evolution {
-constexpr unsigned council=0b011100, allBosses=0b111111;
-constexpr unsigned pointBits[]={1,2,4,32};
+constexpr unsigned council=0b011100, allBosses=0b1111111;
+constexpr unsigned pointBits[]={1,2,4,32,64};
 static_assert(std::size(pointBits)==std::size(bosses));
 constexpr unsigned points(unsigned bits){
     return (bits&(allBosses^council))|((bits&council)?4u:0u);
@@ -264,14 +264,14 @@ int draw(const PluginContext* ctx,const Overlay::Frame* f,float mx,float my,bool
     std::snprintf(text,sizeof(text),"Uberboss Essences    %u / %u",earned,sources);
     p.label(40,686,450,22,text,gold);
     p.label(40,716,1006,18,"Defeat all three Council members for one shared Essence. Claim it from your backpack.",silver);
-    p.line(158,753,968,753,brass);
+    p.line(132,753,996,753,brass);
     for(unsigned i=0;i<sources;++i){
         const bool owned=(earnedMask&Evolution::pointBits[i])!=0;
-        const float x=158+270.f*i;
+        const float x=132+216.f*i;
         p.fill({x-13,743,26,20},ink);
         p.diamond(x,753,10,owned?gold:brass,1.7f);
         if(owned)p.star(x,753,6,gold);
-        p.label(x-124,785,248,18,Evolution::bosses[i],owned?gold:silver,.5f);
+        p.label(x-108,785,216,18,Evolution::bosses[i],owned?gold:silver,.5f);
     }
     const bool canClaim=ready&&earned<sources;
     p.button(claim,earned==sources?"All claimed":"Claim All",canClaim,gold);

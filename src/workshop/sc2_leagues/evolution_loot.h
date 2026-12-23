@@ -3,13 +3,13 @@
 
 namespace EvolutionLoot {
 // Preserve all six monster IDs and the TC layout for existing saves.
-enum Boss : unsigned { Zeratul, Kerrigan, Knight, Anub, Lich, King };
+enum Boss : unsigned { Zeratul, Kerrigan, Knight, Anub, Lich, King, Thanos };
 
 // Each existing boss TC already has six picks. Make a separate one-item
 // roll from its packed TC, like the Council charm, only inside the original
 // victory and !paid guard. Absolute record numbers differ across data sets.
 // evolution_loot.py verifies these relative offsets in both Excel trees.
-inline constexpr unsigned Offsets[] = {11, 11, 11, 11, 11, 6};
+inline constexpr unsigned Offsets[] = {11, 11, 11, 11, 11, 6, 1};
 inline void Drop(unsigned boss, void* game, void* source, void* killer, unsigned short tc,
                  uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t /*output*/, uintptr_t /*outputCount*/, uintptr_t f,
                  bool councilCleared = false,

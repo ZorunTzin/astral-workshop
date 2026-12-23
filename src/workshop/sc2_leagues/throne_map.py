@@ -827,7 +827,8 @@ def verify(root,out):
         level=record('levels','Id',174)
         assert [level[k] for k in ('Portal','Act','NumMon','OffsetX','OffsetY','Layer')]==['1','4','0','3600','2000','72']
         assert level['LevelName']==level['LevelWarp']==level['LevelEntry']=='WsThrone'
-        assert record('levels','Id',175)['Portal']=='0'
+        orbit=record('levels','Id',175)
+        assert (orbit['LevelName'],orbit['Portal']) in (('WsSiege172','0'),('WsOrbit','1'))
         preset=record('lvlprest','LevelId',174)
         assert level['Position']==preset['Scan']=='1'
         assert preset['Def']=='1113' and preset['File1']=='Workshop/throne.ds1'

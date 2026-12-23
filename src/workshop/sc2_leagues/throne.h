@@ -14,7 +14,7 @@ inline void reset(void* g,unsigned now){
 }
 inline void crown(void* u,void* packet){
  if(!packet||!Curses::Player(u)||Domain::activeBurn==packet)return;
- int reduction=std::clamp(Ramp::GetUnit(u,ThroneTooltip::RollStat,ThroneTooltip::RollLayer),0,10);
+ int reduction=std::clamp(Ramp::GetUnit(u,ThroneTooltip::RollStat,ThroneTooltip::RollLayer),0,23);
  if(!reduction)return;
  AuraFeatures::ScaleResolvedDamage(packet,100-reduction,100);
  if(Barbarian::ReadDamage(packet,0x134)<Ramp::GetUnit(u,6,0))Domain::clearFatal(packet);
@@ -112,6 +112,7 @@ struct VoiceChannel {
 inline VoiceChannel openingVoice,combatVoice;
 inline void stopVoice(){openingVoice.close();combatVoice.close();}
 inline bool voice(const wchar_t* name,bool opening=false){
+ const bool kingIntro=opening&&wcscmp(name,L"all-life-must-end.wav")==0;
  wchar_t path[1024]{};
  HMODULE module=nullptr;
  // Resolve relative to the actual loaded plugin, including renamed builds.
@@ -135,17 +136,17 @@ inline bool voice(const wchar_t* name,bool opening=false){
   MCI_PLAY_PARMS play{};
   error=mciSendCommandW(channel.device,MCI_PLAY,0,reinterpret_cast<DWORD_PTR>(&play));
   if(!error){
-   if(opening)trace("Warriors of the Frozen Wastes started (MCI)");
+   if(kingIntro)trace("Warriors of the Frozen Wastes started (MCI)");
    return true;
   }
   channel.close();
  }
  if(playFile()){
-  if(opening)trace("Warriors of the Frozen Wastes started (PlaySound)");
+  if(kingIntro)trace("Warriors of the Frozen Wastes started (PlaySound)");
   return true;
  }
  char msg[72]{};
- std::snprintf(msg,sizeof msg,"%s failed, MCI error %u",opening?"Warriors of the Frozen Wastes":"voice",unsigned(error));
+ std::snprintf(msg,sizeof msg,"%s failed, MCI error %u",kingIntro?"Warriors of the Frozen Wastes":"voice",unsigned(error));
  trace(msg);return false;
 }
 // Keep the existing opening filename for compatibility with the packaged plugin.

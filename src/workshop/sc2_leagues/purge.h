@@ -45,6 +45,7 @@ inline void impact(void* g,void* m,void* v) noexcept {
  unsigned n=sync(g);
  for(auto& c:casts)if(c.bolt==Barbarian::Id(m)&&c.bolt!=~0u&&n<c.ready){
   c.bolt=~0u;
+  if(Titan::actor(v)&&!Titan::impact(g,c.player,v))return;
   // Do not bank blocked hits across the King's army or a phase transition.
   if(SC2League::Same(v,Throne::King)&&(!Throne::isKing(v)||Throne::state.shield()))return;
   for(auto& burn:burns)if(!burn.left){
@@ -55,6 +56,7 @@ inline void impact(void* g,void* m,void* v) noexcept {
  }
 }
 inline bool tick(void* g,void* a,void* v){
+ if(Titan::actor(v))return Titan::purgeTick(g,a,v,PerTick);
  if(SC2League::Same(v,Throne::King))return Throne::purgeTick(g,a,v,PerTick);
  // Never kill a prop, a retired actor or a scripted phase through the back door.
  if(!Curses::OriginalDamage||Throne::block(g,v,nullptr)||Domain::block(g,v,nullptr)||

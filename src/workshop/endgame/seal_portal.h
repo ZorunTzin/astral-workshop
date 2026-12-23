@@ -10,13 +10,14 @@ using PointerFn=void*(__fastcall*)(void*);using CodeFn=unsigned(__fastcall*)(voi
 inline PortalFn Original=nullptr;inline PointerFn Inventory=nullptr,First=nullptr,Next=nullptr;inline CodeFn Code=nullptr;
 struct Snapshot{void* game=nullptr;unsigned owner=0,frame=0;TrialCraft::Seal seal;bool ready=false;};
 inline std::array<Snapshot,5> Pending{};
-inline bool ThroneLocked=false;
+inline bool ThroneLocked=false,TitanLocked=false;
 inline void* Session=nullptr;inline unsigned LastFrame=0,Opened=0;
-inline void Reset(void* game,unsigned frame){if(Session!=game||frame<LastFrame){Session=game;Opened=0;ThroneLocked=false;Pending={};}LastFrame=frame;}
+inline void Reset(void* game,unsigned frame){if(Session!=game||frame<LastFrame){Session=game;Opened=0;ThroneLocked=TitanLocked=false;Pending={};}LastFrame=frame;}
 inline int __fastcall Open(void* game,void* player,void* room,int x,int y,int level,void** portal,int object,int permanent){
  if(game)Reset(game,Ramp::Frame(game));
  if(ThroneLocked&&player&&Arena::Level&&Arena::Level(player)==174)return 0;
- if((level==171||level==172||level==174)&&(!player||!Arena::Level||Arena::Level(player)!=109))return 0;
+ if(TitanLocked&&player&&Arena::Level&&Arena::Level(player)==175)return 0;
+ if((level==171||level==172||level==174||level==175)&&(!player||!Arena::Level||Arena::Level(player)!=109))return 0;
  const bool trial=level>=FirstLevel&&level<FirstLevel+5;
  if(trial&&(Opened&(1u<<(level-FirstLevel))))return 0;
  TrialCraft::Seal seal;bool captured=false;

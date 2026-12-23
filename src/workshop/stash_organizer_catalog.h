@@ -1569,6 +1569,8 @@ inline constexpr CatalogEntry BaseNames[]={
 {540309093,"Essence of Anub'arak",1,1,3},
 {540374629,"Essence of Kel'Thuzad",1,1,3},
 {540440165,"Essence of the Lich King",1,1,3},
+{540505701,"Essence of Thanos",1,1,3},
+{544175191,"Infinity Orb",1,1,3},
 };
 inline constexpr const char* UniqueNames[]={
 "The Gnasher",

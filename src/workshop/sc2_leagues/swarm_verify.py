@@ -13,7 +13,8 @@ for base in ('global/excel','global/excel/base'):
  level=one('levels','Id',172)
  assert level['Portal']=='1' and level['LevelName']=='WsHive' and level['OffsetX']=='2900'
  assert one('lvlprest','LevelId',172)['File1']=='Workshop/swarm.ds1'
- assert one('levels','Id',175)['Portal']=='0'
+ orbit=one('levels','Id',175)
+ assert (orbit['LevelName'],orbit['Portal']) in (('WsSiege172','0'),('WsOrbit','1'))
  assert one('levels','Id',174)['Portal']=='1'
  domain=one('misc','code','Wpb')
  orb=one('misc','code','Wkb')

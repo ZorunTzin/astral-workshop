@@ -3,7 +3,7 @@
 namespace EliteResistance {
 // Event bosses only. Ordinary bosses, adds and the King's echoes retain their own rules.
 inline bool Uberboss(int cls){
- return cls==Domain::Boss||cls==Swarm::Queen||cls==Council::Knight||cls==Council::Crypt||
+ return cls==Titan::Boss||cls==Titan::Echo||cls==Domain::Boss||cls==Swarm::Queen||cls==Council::Knight||cls==Council::Crypt||
         cls==Council::Lich||cls==Throne::King||Throne::introClass(cls);
 }
 inline int Reduction(void* u){

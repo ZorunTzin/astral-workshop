@@ -24876,3 +24876,4 @@ Workshop Frozen Throne Key	1			0	100					3	Wcd	Wca	Wcl					Wck																		
 Workshop Throne Portal	1			0	100					1	Wck							Red Portal,lvl=174,qty=1																																																																																							0
 Workshop Crown of the Damned	1			0	100					2	WsCouncilScourge	Wfs						WsThroneCrown	95																																																																																						0
 Workshop The Scourge - unlock Purge	1			0	100	18	442	0		2	WsCouncilScourge	tsc						useitem			100	oskill	100	507	1	1	droponly	100		1	1																																																																										0
+Workshop Shattered Orbit Portal	1			0	100					1	Wto							Red Portal,lvl=175,qty=1																																																																																							0
