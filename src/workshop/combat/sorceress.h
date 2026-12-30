@@ -1,4 +1,5 @@
 #pragma once
+#include "ailment_cast.h"
 // Sorceress uses existing guarded frame, damage, projectile and skill-event hooks.
 // Persistent records contain unit IDs only; no native pointer survives a frame.
 #include "../leagues/craft_bindings.h"
@@ -11,7 +12,7 @@ inline unsigned Last=0,Next=0,Depth=0,Random=0x419e73U;
 inline AuraBuffs::SkillFn NativeMorph=nullptr,NativeStorm=nullptr;
 inline unsigned StormLogs=0,VisualLogs=0,EruptionLogs=0,AttackEvents=0;
 inline int (*TestLevel)(void*,void*,int)=nullptr;
-struct Zone {unsigned owner=0xffffffffU,start=0,next=0,until=0;int x=0,y=0,level=1,area=0;unsigned visualNext=0,seed=0;};
+struct Zone {unsigned owner=0xffffffffU,start=0,next=0,until=0;int x=0,y=0,level=1,area=0;unsigned visualNext=0,seed=0;bool direct=false;};
 inline std::array<Zone,32> Zones{};
 inline std::array<Zone,64> Eruptions{};
 struct EruptionCombo {unsigned owner=0xffffffffU,until=0;int stacks=0;};
@@ -193,14 +194,17 @@ inline void EruptionTick(void* game,unsigned now){
 inline void Projectile(void* game,void* raw,void* missile) noexcept {
  if(!raw)return;const auto& p=*static_cast<Pulse::Params*>(raw);
  if(missile&&p.owner&&p.origin==p.owner&&EnchantWeaponSkill(p.skill)&&std::find(std::begin(LeagueCraft::WeaponMissiles),std::end(LeagueCraft::WeaponMissiles),p.missile)!=std::end(LeagueCraft::WeaponMissiles))EnchantAttackRecovery(game,p.owner);
- if(p.missile==EruptionHit&&missile){
-  // Native snapshot retains weapon proc metadata; scale only damage fields.
+ if(p.missile==EruptionHit&&missile&&p.owner){
+  // Only the tornado's own elemental damage gains the form synergy. The
+  // weapon snapshot already contains the forms' native cross-synergies.
+  const int synergy=std::clamp(Curses::EvalCalc4(game,p.owner,49,p.level,0),0,1000);
   for(int stat:{21,22,48,49,50,51,52,53,54,55,57,58,316,317}){
    auto value=std::int64_t{Ramp::GetUnit(missile,stat,0)}/10;
    if(stat==48||stat==49||stat==50||stat==51||stat==54||stat==55){
     const int mastery=(stat==48||stat==49)?329:(stat==50||stat==51)?330:331;
     const int flat=(stat==49||stat==51||stat==55?10:5)+5*(std::clamp(p.level,1,1000)-1);
-    value+=std::int64_t{flat}*256*std::max(0,100+Ramp::GetUnit(p.owner,mastery,0))/100;
+    const auto scale=std::max<std::int64_t>(0,100LL+Ramp::GetUnit(p.owner,mastery,0));
+    value+=std::int64_t{flat}*256*(100+synergy)*scale/10000;
    }
    Ramp::SetUnit(missile,stat,int(std::clamp<std::int64_t>(value*EruptionPower,0,0x3fffffff)),0);
   }return;
@@ -208,7 +212,7 @@ inline void Projectile(void* game,void* raw,void* missile) noexcept {
  if(p.missile!=ConflagrationMissile||!Curses::Player(p.owner))return;
  Reset(game);const unsigned id=static_cast<unsigned*>(p.owner)[2],now=Ramp::Frame(game);
  for(const auto& z:Zones)if(z.owner==id&&z.start==now)return; // Native nova emits many missiles.
- for(auto& z:Zones)if(z.owner==0xffffffffU||now>=z.until){z={};z.owner=id;z.start=now;z.next=now+25;z.until=now+75;z.x=Curses::X(p.owner);z.y=Curses::Y(p.owner);z.level=std::clamp(p.level,1,1000);z.visualNext=now+5;z.seed=id*1664525U+now+1013904223U;z.area=Barbarian::AuraArea?Barbarian::AuraArea(p.owner):0;return;}
+ for(auto& z:Zones)if(z.owner==0xffffffffU||now>=z.until){z={};z.owner=id;z.start=now;z.next=now+25;z.direct=Ailments::casting(p.owner,41);z.until=now+75;z.x=Curses::X(p.owner);z.y=Curses::Y(p.owner);z.level=std::clamp(p.level,1,1000);z.visualNext=now+5;z.seed=id*1664525U+now+1013904223U;z.area=Barbarian::AuraArea?Barbarian::AuraArea(p.owner):0;return;}
 }
 inline void Hit(void* game,void* attacker,void* defender,void* damage){
  if(damage&&attacker&&!(Barbarian::ReadDamage(damage,0)&2)&&EnchantWeaponSkill(Barbarian::UsedSkill(attacker))&&GuardianCombat::Hostile(game,defender))EnchantAttackRecovery(game,attacker);
@@ -262,6 +266,7 @@ inline void Tick(void* game){
    // Bound the radius and reject unrelated rooms/acts before applying damage.
    auto dx=std::int64_t{Curses::X(target)}-z.x,dy=std::int64_t{Curses::Y(target)}-z.y;if(dx*dx+dy*dy>24*24)return;
    if(!Barbarian::SameAuraArea(owner,target))return;
+   Ailments::Impact source(z.owner,41,z.direct);
    if(void* m=Curses::CreateAt(game,owner,BurnMissile,BurnSkill,z.level,Curses::X(target)-1,Curses::Y(target),Curses::X(target)+1,Curses::Y(target),target,1))Curses::NativeMissileHit(game,m,target,0);
   });
   --Curses::ProcDepth;--Depth;

@@ -38,15 +38,15 @@ Bulwark;3;Keystone;Faithguard;oskill;Holy Shield;3;3;Reduction for Holy Shield;;
 Elements;1;Inner;Spark;all-stats;;3;3;All attributes;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+60 Lightning damage to attacks / -10% enemy lightning resistance
 Elements;1;Outer;Tempest;all-stats;;3;3;All attributes;+7 Lightning damage %;+7 Lightning damage %;+7 Lightning damage %;+15 Lightning damage % / −5% enemy lightning resistance
 Elements;1;Side;Conductor;all-stats;;3;3;All attributes;+5 Lightning pierce %;+5 Lightning pierce %;+5 Lightning pierce %;+10 Lightning pierce % / +10% lightning skill damage
-Elements;1;Keystone;Stormheart;oskill;Static Field;3;3;Lightning bonus for Static;;;;
+Elements;1;Keystone;Stormheart;lightningskill;0;3;3;Elemental skills, skill damage and resistance pierce;;;;
 Elements;2;Inner;Cinder;all-stats;;3;3;All attributes;+30 Fire damage to attacks;+30 Fire damage to attacks;+30 Fire damage to attacks;+60 Fire damage to attacks / -10% enemy fire resistance
 Elements;2;Outer;Inferno;all-stats;;3;3;All attributes;+7 Fire damage %;+7 Fire damage %;+7 Fire damage %;+15 Fire damage % / −5% enemy fire resistance
 Elements;2;Side;Scorch;all-stats;;3;3;All attributes;+5 Fire pierce %;+5 Fire pierce %;+5 Fire pierce %;+10 Fire pierce % / +10% fire skill damage
-Elements;2;Keystone;Firebrand;oskill;Enchant;20;20;Fire bonus for Enchant;;;;
+Elements;2;Keystone;Firebrand;fireskill;0;3;3;Elemental skills, skill damage and resistance pierce;;;;
 Elements;3;Inner;Rime;all-stats;;3;3;All attributes;+30 Cold damage to attacks;+30 Cold damage to attacks;+30 Cold damage to attacks;+60 Cold damage to attacks / -10% enemy cold resistance
 Elements;3;Outer;Glacier;all-stats;;3;3;All attributes;+7 Cold damage %;+7 Cold damage %;+7 Cold damage %;+15 Cold damage % / −5% enemy cold resistance
 Elements;3;Side;Fracture;all-stats;;3;3;All attributes;+5 Cold pierce %;+5 Cold pierce %;+5 Cold pierce %;+10 Cold pierce % / +10% cold skill damage
-Elements;3;Keystone;Winter Tide;aura;Holy Freeze;4;4;Cold bonus for Holy Freeze;;;;
+Elements;3;Keystone;Winter Tide;coldskill;0;3;3;Elemental skills, skill damage and resistance pierce;;;;
 Hunt;1;Inner;Aim;all-stats;;3;3;All attributes;+1 to Curses skills (Necromancer);+1 to Poison and Bone skills (Necromancer);+1 to Summoning skills (Necromancer);+1 to all Necromancer skills
 Hunt;1;Outer;Eagle Eye;all-stats;;3;3;All attributes;25% Bonus to Attack Rating;25% Bonus to Attack Rating;25% Bonus to Attack Rating;50% Bonus to Attack Rating / +25 Maximum damage
 Hunt;1;Side;Draw;all-stats;;3;3;All attributes;+15 Attack speed %;+15 Attack speed %;+15 Attack speed %;+30 Attack speed % / +500 attack rating
@@ -70,7 +70,7 @@ Occult;2;Keystone;Bloodthirster;ws-bleed;0;50;50;;;;;
 Occult;3;Inner;Bone;all-stats;;3;3;All attributes;+30 Magic damage to attacks;+30 Magic damage to attacks;+30 Magic damage to attacks;+60 Magic damage to attacks / -10% enemy magic resistance
 Occult;3;Outer;Ossuary;all-stats;;3;3;All attributes;+15 Magic damage %;+15 Magic damage %;+15 Magic damage %;+30 Magic damage % / −5% enemy magic resistance
 Occult;3;Side;Grave Lore;all-stats;;3;3;All attributes;+10 Energy;+10 Energy;+10 Energy;+20 Energy / +10% energy
-Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic damage for +2 magic skills;;;;
+Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic skills, skill damage and resistance pierce;;;;
 Legion;1;Inner;Sentry;all-stats;;3;3;All attributes;+1 to Combat skills (Barbarian);+1 to Masteries and Throwing skills (Barbarian);+1 to Warcries skills (Barbarian);+1 to all Barbarian skills
 Legion;1;Outer;Watchtower;all-stats;;3;3;All attributes;+750 Missile defense;+750 Missile defense;+750 Missile defense;+1500 Missile defense / +15% faster block rate
 Legion;1;Side;Warden;all-stats;;3;3;All attributes;+15% to Lightning Resistances;+15% to Fire Resistances;+15% to Cold Resistances;+15% to All Resistances / +1% to maximum All Resistances
@@ -78,11 +78,11 @@ Legion;1;Keystone;Machinist;extra_traps;0;2;2;Missile defense for +1 trap;;;;
 Legion;2;Inner;Pack;all-stats;;3;3;All attributes;+1 to Summoning skills (Druid);+1 to Shape Shifting skills (Druid);+1 to Elemental skills (Druid);+1 to all Druid skills
 Legion;2;Outer;Great Hunt;all-stats;;3;3;All attributes;+5 Maximum life %;+5 Maximum life %;+5 Maximum life %;+10 Maximum life % / +5% all resistances
 Legion;2;Side;Trail;all-stats;;3;3;All attributes;5% Maximum mana;5% Maximum mana;5% Maximum mana;10% Maximum mana / +5% to All Resistances
-Legion;2;Keystone;Ravenlord;ws-minion-limit;0;2;2;Maximum life for +1 summon per supported family;;;;
+Legion;2;Keystone;Ravenlord;ws-minion-limit;0;1;1;Maximum summons and minion damage;;;;
 Legion;3;Inner;Crypt;all-stats;;3;3;All attributes;+1 to Summoning skills (Druid);+1 to Shape Shifting skills (Druid);+1 to Elemental skills (Druid);+1 to all Druid skills
 Legion;3;Outer;Tomb;all-stats;;3;3;All attributes;+500 Attack Rating;+500 Attack Rating;+500 Attack Rating;+1000 Attack Rating / 20% Increased attack speed
 Legion;3;Side;Undead Bane;all-stats;;3;3;All attributes;37% Damage to undead;37% Damage to undead;37% Damage to undead;75% Damage to undead / +15 Life after each kill
-Legion;3;Keystone;Legionnaire;aura;Might;4;4;Accuracy for Might aura;;;;
+Legion;3;Keystone;Legionnaire;aura;Fanaticism;4;4;Fanaticism for all classes;;;;
 Arcana;1;Inner;Flow;all-stats;;3;3;All attributes;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+30 Lightning damage to attacks;+60 Lightning damage to attacks / 10% chance to cast level 8 Chain Lightning on striking
 Arcana;1;Outer;Wellspring;all-stats;;3;3;All attributes;+30 Mana regen %;+30 Mana regen %;+30 Mana regen %;+60 Mana regen % / +25 maximum mana
 Arcana;1;Side;Invocation;all-stats;;3;3;All attributes;+10 Cast rate %;+10 Cast rate %;+10 Cast rate %;+20 Cast rate % / +20 maximum mana
@@ -108,9 +108,9 @@ Harvest;3;Outer;Feast;all-stats;;3;3;All attributes;+5 Mana after kill;+5 Mana a
 Harvest;3;Side;Siphon;all-stats;;3;3;All attributes;+37 Mana;+37 Mana;+37 Mana;+75 Mana / +15% mana regeneration
 Harvest;3;Keystone;Mind Drinker;manasteal;0;25;25;Mana on kill for mana steal;;;;
 Legion;4;Heart;Broodheart;all-stats;;3;3;All attributes;+15 Minion maximum life %;+15 Minion maximum life %;+15 Minion maximum life %;+30 Minion maximum life % / +15% minion damage
-Legion;4;Fury;Pack Fury;all-stats;;3;3;All attributes;+15 Minion damage %;+15 Minion damage %;+15 Minion damage %;+30 Minion damage % / +10% minion attack and movement speed
-Legion;4;Rush;Wild Rush;all-stats;;3;3;All attributes;+10 Minion movement and attack speed %;+10 Minion movement and attack speed %;+10 Minion movement and attack speed %;+20 Minion movement and attack speed % / +20% minion maximum life
-Legion;4;Swarm;Swarm;all-stats;;3;3;All attributes;+10% minion damage / +10% minion maximum life;+10% minion damage / +10% minion maximum life;+10% minion damage / +10% minion maximum life;+1 Maximum summons per supported family / +25% minion maximum life
+Legion;4;Fury;Pack Fury;all-stats;;3;3;All attributes;+12 Minion damage %;+12 Minion damage %;+12 Minion damage %;+24 Minion damage % / +8% minion attack and movement speed
+Legion;4;Rush;Wild Rush;all-stats;;3;3;All attributes;+8 Minion movement and attack speed %;+8 Minion movement and attack speed %;+8 Minion movement and attack speed %;+16 Minion movement and attack speed % / +16% minion maximum life
+Legion;4;Swarm;Swarm;all-stats;;3;3;All attributes;+8% minion damage / +8% minion maximum life;+8% minion damage / +8% minion maximum life;+8% minion damage / +8% minion maximum life;+1 Maximum summons per supported family
 Concord;1;Inner;Harmonics;all-stats;;3;3;Harmonics;3% Aura effect;3% Aura effect;3% Aura effect;6% Aura effect / +2% to maximum Magic Resistances
 Concord;1;Outer;Attunement;all-stats;;3;3;Attunement;3% Reservation efficiency;3% Reservation efficiency;3% Reservation efficiency;6% Reservation efficiency / +50 Mana
 Concord;1;Side;Reservoir;all-stats;;3;3;Reservoir;5% Maximum mana;5% Maximum mana;5% Maximum mana;10% Maximum mana / 25% Regenerate Mana
@@ -130,7 +130,7 @@ Ascendance;1;Keystone;Shockwave;ws-tree;5;50;50;Shockwave;;;;
 Ascendance;2;Inner;Demonbane;all-stats;;3;3;Demonbane;37% Damage to demons;37% Damage to demons;37% Damage to demons;75% Damage to demons / +5 Life after each kill
 Ascendance;2;Outer;Deflection;all-stats;;3;3;Bastion;7% Increased chance of blocking;7% Increased chance of blocking;7% Increased chance of blocking;15% Increased chance of blocking / +10 Magic damage reduced
 Ascendance;2;Side;Constitution;all-stats;;3;3;Vigor;5% Vitality;5% Vitality;5% Vitality;10% Vitality / +50 Life
-Ascendance;2;Keystone;Exorcist;dmg-demon;0;150;150;Exorcist;;;;
+Ascendance;2;Keystone;Exorcist;dmg-demon;0;300;300;Damage to demons and undead;;;;
 Ascendance;3;Inner;Recovery;all-stats;;3;3;Recovery;+5% Cooldown recovery rate;+5% Cooldown recovery rate;+5% Cooldown recovery rate;+10% Cooldown recovery rate / 10% Faster cast rate
 Ascendance;3;Outer;Insight;all-stats;;3;3;Insight;5% Energy;5% Energy;5% Energy;10% Energy / 5% Maximum mana
 Ascendance;3;Side;Spellcraft;all-stats;;3;3;Spellcraft;5% Spell damage;5% Spell damage;5% Spell damage;10% Spell damage / +50 Mana

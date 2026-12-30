@@ -1,6 +1,7 @@
 #include "item_sort_model.h"
 #include "widget_access.h"
 #include "local_player.h"
+#include "ailment_stats.h"
 #include <D2RLPlugin/api.h>
 #define NOMINMAX
 #include <windows.h>
@@ -368,6 +369,42 @@ void tickTree(const PluginContext* ctx,void*) noexcept {
     tickPending=false;
 }
 void open(const PluginContext*,void*) noexcept;
+// A read-only locator for the six new specializations. Hovering a row points
+// out its four ranks and its Keystone. It never writes to the player's plan.
+void spellLegend(const EvolutionView::Canvas& c,bool overNode){
+    using namespace EvolutionView;
+    if(!overlay||!overlay->drawText||!overlay->drawLine||!overlay->drawFilledRectangle)return;
+    static constexpr struct {const char* status; Ink color;} styles[]={
+        {"Ignited",{1,.55f,.29f,1}},{"Shocked",{.50f,.69f,1,1}},{"Frostbite",{.57f,.94f,1,1}},
+        {"Destabilized",{.83f,.62f,1,1}},{"Decaying",{.64f,.89f,.40f,1}},{"Fractured",{.91f,.75f,.61f,1}}
+    };
+    static_assert(std::size(styles)==std::size(spellBranches));
+    if(c.f->screenWidth<c.sx*1390)return;
+    constexpr unsigned order[]={3,5,4,2,0,1};
+    for(unsigned row=0;row<6;++row){
+        const unsigned k=order[row];
+        const auto& path=spellBranches[k];
+        const auto& style=styles[k];
+        const float x=row<3?48.f:1142.f,y=767+27.f*(row%3),w=280;
+        if(row%3==0){
+            c.label(x,736,w,15,row<3?"OCCULT":"ELEMENTS",gold);
+            c.label(x,736,w,14,"Spell ailments",silver,1);
+            c.line(x,749,x+w,749,brass);
+        }
+        bool focus=c.hit({x,y-13,w,26});
+        if(focus)c.fill({x,y-12,w,24},tint(style.color,.13f));
+        c.diamond(x+8,y,5,style.color,1.3f);
+        c.label(x+23,y,132,16,style.status,style.color);
+        c.label(x+157,y,119,15,path.name,focus?ivory:silver,1);
+        // Avoid drawing markers across native tooltips on this same surface.
+        if(overNode)continue;
+        for(unsigned j=0;j<std::size(path.ids);++j){
+            if(!focus&&j!=4)continue;
+            auto& v=visualNodes[path.ids[j]];
+            c.diamond(v.x,v.y,v.r+1,style.color,focus?2.f:1.f);
+        }
+    }
+}
 void drawTree(const PluginContext* ctx,const Overlay::Frame* frame,void*) noexcept {
 
     if(!treeVisible)return;
@@ -391,6 +428,8 @@ void drawTree(const PluginContext* ctx,const Overlay::Frame* frame,void*) noexce
     bool down=foreground && (GetAsyncKeyState(VK_LBUTTON)&0x8000);
     SkillTree::render(ctx,frame,foreground ? (mx-left)/sx : -1,
         foreground ? (my-top)/sy : -1,down&&!held,page);
+    if(!page&&sx>0&&sy>0)
+        spellLegend({ctx,frame,sx,sy,foreground?(mx-left)/sx:-1,foreground?(my-top)/sy:-1},hover>=0);
     if(!page&&down&&!held&&hover>=0)pendingNode=hover;
     held=down;
     if(!tickPending.exchange(true) &&
@@ -490,6 +529,10 @@ void apply(const PluginContext* ctx,void*) noexcept {
         for(unsigned i=9;i<12;i++)if(mask&(1u<<i)){
             const auto& n=stars[p][i];
             if(n.property==65535){add(summonCountProperty,n.lo);}
+            // Merge fixed bonuses with learned ranks (e.g. Exorcist and Demonbane).
+            // Proc fields encode chance and level separately and must stay intact.
+            else if(n.lo==n.hi && n.property!=strikeProperty && n.property!=killProperty && n.property!=attackProperty)
+                add(n.property,n.lo,n.param);
             else effects.push_back({n.property,n.param,n.lo,n.hi});
             const auto& extra=keystoneExtras[number(p,i)];
             for(unsigned j=0;j<extra.count;j++){

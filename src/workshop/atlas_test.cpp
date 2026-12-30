@@ -53,9 +53,12 @@ void __fastcall captureForge(bool, int source, void*, void* item, void*, int, in
     assert((source==7||source==0) && item && property);
     dispatched.push_back(*property);
 }
-alignas(8) unsigned char affixTableMock[0x1700]{};
-alignas(8) unsigned char affixRecordsMock[3*0x8c]{};
-unsigned char* __fastcall fakeAffixTables(bool){return affixTableMock;}
+alignas(8) unsigned char affixRecordsMock[2043*0x8c]{};
+DataTables::Result __cdecl fakeAffixTable(const PluginContext*,DataTables::Bank,DataTables::TableId id,DataTables::TableView* view) noexcept {
+    assert(id==DataTables::TableId::MagicAffixes);
+    view->rows=affixRecordsMock;view->rowSize=0x8c;view->rowCount=2043;
+    return DataTables::Result::Success;
+}
 int __fastcall fakeAffixQuality(void*){return 4;}
 unsigned __fastcall fakeAffixCode(void* p){return static_cast<unsigned*>(p)[1];}
 void testAffixStrength() {
@@ -86,16 +89,15 @@ void testAffixStrength() {
         auto after=strengthenAffix(before,4,80);
         assert(std::memcmp(&before,&after,sizeof(before))==0);
     }
-    *reinterpret_cast<uintptr_t*>(affixTableMock+0x15e8)=reinterpret_cast<uintptr_t>(affixRecordsMock);
-    *reinterpret_cast<uintptr_t*>(affixTableMock+0x1610)=reinterpret_cast<uintptr_t>(affixRecordsMock+2*0x8c);
-    affixTables=fakeAffixTables;affixQuality=fakeAffixQuality;affixCode=fakeAffixCode;
+    static const DataTableService tables{.getTable=fakeAffixTable};
+    affixTables=&tables;affixQuality=fakeAffixQuality;affixCode=fakeAffixCode;
     auto property=reinterpret_cast<Items::PropertySpec*>(affixRecordsMock+0x24);
     *property={13,0,30,40};
     assert(ordinaryAffixRecord(true,affixRecordsMock,0,property));
     assert(!ordinaryAffixRecord(true,affixRecordsMock+1,0,property));
-    auto automatic=reinterpret_cast<Items::PropertySpec*>(affixRecordsMock+2*0x8c+0x24);
+    auto automatic=reinterpret_cast<Items::PropertySpec*>(affixRecordsMock+1972*0x8c+0x24);
     *automatic={13,0,30,40};
-    assert(!ordinaryAffixRecord(true,affixRecordsMock+2*0x8c,0,automatic));
+    assert(!ordinaryAffixRecord(true,affixRecordsMock+1972*0x8c,0,automatic));
     alignas(8) unsigned char unit[64]{},data[32]{};
     *reinterpret_cast<unsigned*>(unit)=4;
     *reinterpret_cast<void**>(unit+0x10)=data;
@@ -112,7 +114,7 @@ void testAffixStrength() {
     reinterpret_cast<unsigned*>(unit)[1]=0;
 
     dispatched.clear();
-    applyForgeProperty(true,0,nullptr,unit,affixRecordsMock+2*0x8c,0,0,0,automatic,0,0x40,nullptr);
+    applyForgeProperty(true,0,nullptr,unit,affixRecordsMock+1972*0x8c,0,0,0,automatic,0,0x40,nullptr);
     assert(dispatched.size()==1&&dispatched[0].minimum==30); // AutoMagic unmodified.
     std::puts("PASS: quality factors, skills and IDs, fixed traits, both proc fields, dynamic charges, random-affix boundaries, no shared-table mutation.");
 }
@@ -238,6 +240,42 @@ int main(){
      it.serviceVersion=1;it.serviceSize=ItemServiceSize;it.getItemDetails=forgeDetails;
      forgeTooltipSnapshot={};forgeTooltip(nullptr,&event,nullptr);assert(std::string(text)=="\xee\x81\xbe" "4Runeforged (Lore)" "\xee\x81\xbe" "0");
      it.serviceSize=0;it.getItemDetails=nullptr;
+    }
+    {
+     // Replay a saved Sigil through the real listener, not just its formatter.
+     auto old=it;auto read=readItemStat;auto find=WorkshopPlayer::Find;
+     readItemStat=nullptr;WorkshopPlayer::Find=nullptr;
+     it.serviceVersion=1;it.serviceSize=ItemServiceSize;
+     it.getItemInfo=[](const PluginContext*,ItemHandle item,Items::ItemInfo* info) noexcept {
+        info->code=Items::MakeItemCode("Wsig");if(item==3)info->code=Items::MakeItemCode("cm1");
+        info->runtimeId=40;info->classId=123;return Items::Result::Success;
+     };
+     it.getItemDetails=[](const PluginContext*,ItemHandle item,Items::ItemDetails* details,Items::ItemStatValue* out,unsigned cap) noexcept {
+        assert(item!=3&&cap>=6);
+        out[0]={251,9,519,0};out[1]={251,10,40,0};out[2]={250,8,255,0};details->statCount=3;
+        if(item==1){out[3]={251,7,1544,0};out[4]={251,12,1285,0};details->statCount=5;}
+        if(item==4){out[3]={251,8,6,0};out[4]={251,8,2,0};out[5]={251,0,45,0};details->statCount=6;}
+        return Items::Result::Success;
+     };
+     auto show=[](ItemHandle handle,unsigned size=1024){
+        char text[1024]{};SharedEvents::ItemTooltipEvent e{.item=handle,.text=text,.capacity=size};
+        treeTooltip(nullptr,&e,nullptr);assert(e.length==std::strlen(text)&&e.length<size);return std::string(text);
+     };
+     auto saved=show(1);
+     assert(saved.find("+8% Chance to Ignite with Spells")!=std::string::npos);
+     assert(saved.find("+6% Chance to Shock with Spells")!=std::string::npos);
+     assert(saved.find("+5% Ailment Damage")!=std::string::npos&&saved.find("+5% Reaction Damage")!=std::string::npos);
+     assert(saved.find("Frostbite")==std::string::npos);
+     assert(show(1,8).empty()&&show(2).empty()&&show(3).empty());
+     assert(show(4).find("+8% Chance to inflict Frostbite")!=std::string::npos);
+     assert(show(4).find("+45% Cooldown Recovery Rate")!=std::string::npos);
+     it.getItemDetails=nullptr;
+     static unsigned unit[]={4,123,40};
+     WorkshopPlayer::Find=[](unsigned id,unsigned type)->void*{return id==40&&type==4?unit:nullptr;};
+     readItemStat=[](void*,int stat,unsigned layer){assert(stat==251&&layer!=9&&layer!=10);return layer==7?1544:layer==12?1285:0;};
+     assert(show(1)==saved);unit[2]=41;assert(show(1).empty());
+     it=old;readItemStat=read;WorkshopPlayer::Find=find;
+     std::puts("PASS: saved Sigil status tooltip via ItemDetails and checked fallback, masks, split layers and identity.");
     }
     PluginContext ctx{}; ThreadService svc{};svc.runOnGameThread=enqueueGame;svc.runOnUiThread=enqueueUi;threads=&svc;
     WidgetService widgetMock{};widgetMock.findPanel=noPanel;widgets=&widgetMock;
@@ -372,7 +410,7 @@ int main(){
         assert(minted==n+1 && forged==minted-1);
         assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==pointRequirement && e.minimum==103;}));
         Build read{};assert(readItem(&ctx,5,read) && read==build && read.depth==build.depth);
-        if(p==6 && k==10)assert(std::any_of(planEffects.begin(),planEffects.end(),[&](auto e){return e.propertyId==summonCountProperty && e.minimum==2 && e.maximum==2;}));
+        if(p==6 && k==10)assert(std::any_of(planEffects.begin(),planEffects.end(),[&](auto e){return e.propertyId==summonCountProperty && e.minimum==1 && e.maximum==1;}));
 
     }
     
@@ -429,8 +467,8 @@ int main(){
     Build swarm{};swarm[6]=511u|(14u<<12);
     swarm.depth[number(6,15)]=4;
     clickApply(swarm);
-    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==stars[6][12].property&&e.minimum==55;}));
-    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==stars[6][13].property&&e.minimum==30;}));
+    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==stars[6][12].property&&e.minimum==24;}));
+    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==stars[6][13].property&&e.minimum==24;}));
     assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==summonCountProperty&&e.minimum==1;}));
     // A count Keystone must not write a zero Energy property over the shared
     // attribute bundle. Grave Lore keeps its flat Energy plus percentage bonus.
@@ -439,7 +477,7 @@ int main(){
     for(unsigned p=0;p<regionCount;p++)for(unsigned i=0;i<9;i++)if(std::strcmp(stars[p][i].key,"GraveLore")==0){gp=p;gi=i;}
     grave[gp]|=(1u<<(gi-2))|(1u<<gi);grave.depth[number(gp,gi)]=4;
     clickApply(grave);
-    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==summonCountProperty&&e.minimum==2;}));
+    assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==summonCountProperty&&e.minimum==1;}));
     assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==10&&e.minimum==68;}));
     assert(std::any_of(planEffects.begin(),planEffects.end(),[](auto e){return e.propertyId==287&&e.minimum==10;}));
     // Excel balance import: test actual minted Sigil payloads, including a
@@ -463,7 +501,28 @@ int main(){
     assert(exact(wideStats[11].wide,200)&&exact(flatUnit,1));
     assert(!exact(wideStats[11].native,200));
     clickApply(allocate("BloodTithe"));assert(exact(strikeProperty,25,82,10));
-    clickApply(allocate("Ravenlord"));assert(exact(summonCountProperty,2));
+    clickApply(allocate("Ravenlord"));assert(exact(summonCountProperty,1)&&exact(463,20));
+    clickApply(allocate("Legionnaire"));assert(exact(125,4,122)&&!exact(125,4,98));
+    // Both summon sources stack, including the rank 5 cross-bonuses.
+    Build legion=swarm;legion[6]|=(1u<<10)|(1u<<11);
+    legion.depth[number(6,13)]=legion.depth[number(6,14)]=4;
+    clickApply(legion);
+    assert(exact(summonCountProperty,2)&&exact(463,104)&&exact(462,40)&&exact(464,48));
+    Build reloaded{};assert(readItem(&ctx,5,reloaded)&&reloaded==legion&&reloaded.depth==legion.depth);
+    clickApply(allocate("Exorcist"));assert(exact(98,300)&&exact(99,300));
+    Build enemies=allocate("Exorcist");
+    enemies[6]=routeMask(6,8);enemies.depth[number(6,8)]=4;
+    enemies.depth[number(10,3)]=4;
+    clickApply(enemies);
+    assert(exact(98,486)&&exact(99,486)); // Both 9-bit fields allow up to 491.
+    struct Element {const char* key;unsigned skills,damage,pierce;};
+    for(auto e:{Element{"Firebrand",103,244,232},Element{"Stormheart",323,245,233},
+                Element{"WinterTide",322,246,234},Element{"Boneweaver",325,283,278}}){
+        clickApply(allocate(e.key));
+        assert(exact(e.skills,3)&&exact(e.damage,25)&&exact(e.pierce,25));
+        assert(std::none_of(planEffects.begin(),planEffects.end(),[](auto t){return t.propertyId==125||t.propertyId==265;}));
+    }
+    std::puts("PASS: four elemental Keystones, Exorcist stacking, Fanaticism, Ravenlord and reduced summon ranks.");
     clickApply(allocate("SoulFont"));assert(exact(stars[named("SoulFont").first][named("SoulFont").second].property,3,58));
     auto [rp,ri]=named("Reaping");clickApply(allocate("Reaping",4));
     assert(exact(innerRanks[number(rp,ri)][0].effects[0].propertyId,11));
@@ -491,7 +550,7 @@ int main(){
     for(const char* key:{"Tempest","Inferno","Glacier","Virulence","Fang"}){
         auto [p,i]=named(key);Build b=allocate(key,4);b[p]|=1u<<(9+i/3);
         clickApply(b);
-        assert(findProperty(stars[p][i].property)==(std::strcmp(key,"Fang")==0?75:36));
+        assert(findProperty(stars[p][i].property)==(std::strcmp(key,"Fang")==0?75:p==3?61:36));
     }
     {auto [p,i]=named("LongReach");Build b=allocate("LongReach",4);clickApply(b);
      assert(findProperty(stars[p][i].property)==75);
@@ -508,7 +567,7 @@ int main(){
     clickApply(speed);assert(findProperty(wideStats[6].native)==76&&findProperty(wideStats[11].native)==35);
     speed[wp]|=1u<<10;clickApply(speed);
     assert(findProperty(wideStats[6].native)==76&&findProperty(wideStats[11].native)==35);
-    std::puts("PASS: all four spell-mastery clusters grant 36%, Fang retains 75 minimum damage; Pursuit+Wind grant 76 FRW and 35 FHR together, including their Keystone.");
+    std::puts("PASS: elemental clusters plus Keystones grant 61%, poison retains 36%, Fang retains 75 minimum damage; Pursuit+Wind grant 76 FRW and 35 FHR together, including their Keystone.");
     {auto [p,i]=named("Bloodthirster");Build b{};b[p]=routeMask(p,i);clickApply(b);
      assert(findProperty(stars[p][i].property)==50);}
     {auto [p,i]=named("Berserker");Build b{};b[p]=routeMask(p,i);clickApply(b);
@@ -520,7 +579,7 @@ int main(){
     assert(choose(&ctx,"Node2"));
     assert(selected[0]==1); // Unlearning Side returns Outer and its Keystone.
     std::puts("PASS: straight stem prerequisites and descendant point refunds match visible edges.");
-    std::puts("PASS: imported Keystone procs, +2 summons, Energy Shield, 11 Life on hit, 20% physical pierce and saved 200-FHR overflow.");
+    std::puts("PASS: imported Keystone procs, +1 summon from Ravenlord, Energy Shield, 11 Life on hit, 20% physical pierce and saved 200-FHR overflow.");
     std::puts("PASS: all 33 keystones, Apply click without chart, level requirement, persisted receipts, 408 active cluster rank allocations and their effective properties, 120-point cap, one-sigil replacement.");
     // Exact legacy ALP4 disk layout migrates without reinterpreting depth as masks.
     LegacyReceipt4 v4{};v4.magic=0x34504c41;v4.allocation[0]=7;v4.allocation.depth[0]=4;
@@ -547,5 +606,45 @@ int main(){
     assert(maximumTrap);
     assert(channel(0)==45&&channel(1)==40&&channel(2)==40&&channel(3)==25&&channel(5)==85&&channel(6)==4);
     std::puts("PASS: complete new branches plus Resonance/Shockwave/Tempo fit property capacity and grant exact aggregate bonuses.");
+    // The six side branches share their on-disk stat with the 9/10 masks.
+    // Verify independent ranks, Keystone-only plans, and simultaneous loads.
+    Build spells{};
+    const char* branches[]={"Scorch","Conductor","Fracture","GraveLore","Toxin","NightSight"};
+    const char* caps[]={"Firebrand","Stormheart","WinterTide","Boneweaver","Blight","Bloodthirster"};
+    constexpr int totals[]={0,1,2,4,6};
+    for(unsigned k=0;k<6;++k){
+        const auto& ids=spellBranches[k].ids;
+        const auto [p,i]=named(branches[k]);
+        const int weight=(k&1)?256:1;
+        const int layer=AilmentStats::layers[k/2];
+        const int finish=(k==0||k==3||k==4)?5:5*256;
+        assert(ids[0]==number(p,i));
+        for(unsigned r=0;r<=4;++r){
+            clickApply(allocate(branches[k],r));
+            assert(channel(layer)==totals[r]*weight&&channel(12)==(r==4?finish:0));
+            const auto v=address(ids[r]);
+            assert(v.region==p&&v.node==i&&v.rank==r);
+            assert(std::strstr(visualNodes[ids[r]].tooltip,AilmentStats::labels[k]));
+        }
+        Build cap=allocate(caps[k]);
+        clickApply(cap);
+        assert(channel(layer)==2*weight&&channel(12)==0);
+        assert(std::strstr(visualNodes[ids[5]].tooltip,AilmentStats::labels[k]));
+        cap.depth[number(p,i)]=4;clickApply(cap);
+        assert(channel(layer)==8*weight&&channel(12)==finish);
+        spells[p]|=k%2?routeMask(p,i):cap[p];
+        spells.depth[number(p,i)]=4;
+    }
+    spells[9]=7;spells[10]=7;clickApply(spells);
+    for(int layer:{7,8,11})assert(channel(layer)==8+6*256);
+    assert(channel(9)==7&&channel(10)==7&&channel(12)==15+15*256);
+    Build roundTrip{};assert(readItem(&ctx,5,roundTrip)&&roundTrip==spells&&roundTrip.depth==spells.depth);
+    const std::string spellsText=treeBonusLines({}, {channel(7),channel(8),channel(11),channel(12)});
+    for(unsigned k=0;k<8;++k){
+        const int bonus=k>=6?15:k&1?6:8;
+        const std::string label="+"+std::to_string(bonus)+"% "+AilmentStats::labels[k]+(k<6?" with Spells":"");
+        assert(spellsText.find(label)!=std::string::npos);
+    }
+    std::puts("PASS: all six spell paths, packed chance and damage channels, Sigil lines and saved allocation masks.");
     return 0;
 }

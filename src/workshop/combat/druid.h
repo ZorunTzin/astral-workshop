@@ -1,4 +1,5 @@
 #pragma once
+#include "ailment_cast.h"
 // Bounded timers retain identities, never native pointers across server frames.
 namespace Druid {
 #include "druid_bindings.h"
@@ -6,8 +7,8 @@ constexpr unsigned Invalid=0xffffffffU;
 inline AuraBuffs::SkillFn NativeRaven=nullptr;
 inline void* Game=nullptr;inline unsigned Last=0,Next=0,Depth=0;
 struct Player {unsigned id=Invalid,raven=0,visual=0;int hits=0,ravenLevel=-1;};
-struct Zone {unsigned owner=Invalid,next=0,end=0;int x=0,y=0,tx=0,ty=0,level=1,area=0;};
-struct Seed {unsigned owner=Invalid,id=Invalid,end=0;int x=0,y=0,level=1,area=0;};
+struct Zone {unsigned owner=Invalid,next=0,end=0;int x=0,y=0,tx=0,ty=0,level=1,area=0;bool direct=false;};
+struct Seed {unsigned owner=Invalid,id=Invalid,end=0;int x=0,y=0,level=1,area=0;bool direct=false;};
 struct Mark {unsigned target=Invalid,owner=Invalid,until=0;int level=0;};
 struct Vine {unsigned id=Invalid,next=0;};
 inline std::array<Player,16> Players{};inline std::array<Zone,64> Zones{};
@@ -111,9 +112,9 @@ inline int Cast(void* g,void* u,int sid,int level){
  if(sid!=230&&sid!=240)return -1;if(!Curses::Player(u))return 0;Reset(g);level=std::clamp(level,1,1000);const int mana=(9+level)*256;if(Ramp::GetUnit(u,8,0)<mana)return 0;
  int tx=Curses::X(u),ty=Curses::Y(u);if(void* t=Assassin::GetTarget?Assassin::GetTarget(g,u):nullptr){tx=X(t);ty=Y(t);}const int x=X(u),y=Y(u);if(tx==x&&ty==y)tx=x+10;
  bool created=false;double angle=std::atan2(double(ty-y),double(tx-x));
- if(sid==230){for(auto& z:Zones)if(z.owner==Invalid||Last>=z.end){z={Barbarian::Id(u),Last,Last+25*(3+level/10+(Evolved::enabled(u,230)?2:0)),x,y,tx,ty,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;break;}
+ if(sid==230){for(auto& z:Zones)if(z.owner==Invalid||Last>=z.end){z={Barbarian::Id(u),Last,Last+25*(3+level/10+(Evolved::enabled(u,230)?2:0)),x,y,tx,ty,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0,Ailments::casting(u,230)};created=true;break;}
   if(created)for(int n=-3;n<=3;++n){double a=angle+n*.16;Visual(g,u,IceVisual,x,y,x+int((12+3*(level/5)/2)*std::cos(a)),y+int((12+3*(level/5)/2)*std::sin(a)),12+3*(level/5)/2);}
- }else{for(int n=0,count=std::min(105,3+level/10+(Evolved::enabled(u,240)?2:0));n<count;++n)for(auto& s:Seeds)if(s.owner==Invalid){double a=angle+(n-(count-1)*.5)*.20;void* m=Visual(g,u,SeedMissile,x,y,x+int(30*std::cos(a)),y+int(30*std::sin(a)),25);if(m){s={Barbarian::Id(u),Barbarian::Id(m),Last+25,x,y,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0};created=true;}break;}}
+ }else{for(int n=0,count=std::min(105,3+level/10+(Evolved::enabled(u,240)?2:0));n<count;++n)for(auto& s:Seeds)if(s.owner==Invalid){double a=angle+(n-(count-1)*.5)*.20;void* m=Visual(g,u,SeedMissile,x,y,x+int(30*std::cos(a)),y+int(30*std::sin(a)),25);if(m){s={Barbarian::Id(u),Barbarian::Id(m),Last+25,x,y,level,Barbarian::AuraArea?Barbarian::AuraArea(u):0,Ailments::casting(u,240)};created=true;}break;}}
  if(created){Ramp::SetUnit(u,8,Ramp::GetUnit(u,8,0)-mana,0);if(SoulHarvest::Refresh)SoulHarvest::Refresh(u);}return created?1:0;
 }
 inline void Hit(void* g,void* a,void* d,void* damage){
@@ -162,11 +163,11 @@ inline void Frame(void* g){
  for(auto& s:Seeds)if(s.owner!=Invalid){void* owner=Curses::Find(g,0,s.owner);if(!AuraFeatures::Alive(owner)||(s.area&&Barbarian::AuraArea(owner)!=s.area)){s={};continue;}
   void* missile=Curses::Find(g,3,s.id);if(missile){s.x=X(missile);s.y=Y(missile);}bool impact=false;
   AuraFeatures::Units(g,1,[&](void* t){if(impact||!GuardianCombat::Hostile(g,t)||!Barbarian::SameAuraArea(owner,t))return;int dx=X(t)-s.x,dy=Y(t)-s.y;if(dx*dx+dy*dy<=9)impact=true;});
-  if(impact||!missile||Last>=s.end){if(impact){Area(g,owner,s.x,s.y,5,SpellDamage(g,owner,240,s.level,20+10*(s.level-1)),SpellDamage(g,owner,240,s.level,30+10*(s.level-1)),0,true);Visual(g,owner,AvatarVisual,s.x,s.y,s.x+1,s.y,10);if(missile)Curses::NativeMissileHit(g,missile,nullptr,0);}s={};}
+  if(impact||!missile||Last>=s.end){if(impact){Ailments::Impact source(s.owner,240,s.direct);Area(g,owner,s.x,s.y,5,SpellDamage(g,owner,240,s.level,20+10*(s.level-1)),SpellDamage(g,owner,240,s.level,30+10*(s.level-1)),0,true);Visual(g,owner,AvatarVisual,s.x,s.y,s.x+1,s.y,10);if(missile)Curses::NativeMissileHit(g,missile,nullptr,0);}s={};}
  }
  if(Last<Next)return;Next=Last+5;
  for(auto& z:Zones)if(z.owner!=Invalid){if(Last>=z.end){z={};continue;}void* owner=Curses::Find(g,0,z.owner);if(!AuraFeatures::Alive(owner)||(z.area&&Barbarian::AuraArea(owner)!=z.area)){z={};continue;}if(!WinterTick(Last,z.next,z.end))continue;
-  AuraFeatures::Units(g,1,[&](void* t){if(!GuardianCombat::Hostile(g,t)||!Barbarian::SameAuraArea(owner,t)||!Cone(z,X(t),Y(t)))return;Deal(g,owner,t,SpellDamage(g,owner,230,z.level,15+8*(z.level-1)),SpellDamage(g,owner,230,z.level,25+8*(z.level-1)),2);if(void* list=List(g,owner,t,SlowState,40)){Curses::Write(g,list,67,-35);Curses::Write(g,list,68,-35);}});
+  AuraFeatures::Units(g,1,[&](void* t){if(!GuardianCombat::Hostile(g,t)||!Barbarian::SameAuraArea(owner,t)||!Cone(z,X(t),Y(t)))return;Ailments::Impact source(z.owner,230,z.direct);Deal(g,owner,t,SpellDamage(g,owner,230,z.level,15+8*(z.level-1)),SpellDamage(g,owner,230,z.level,25+8*(z.level-1)),2);if(void* list=List(g,owner,t,SlowState,40)){Curses::Write(g,list,67,-35);Curses::Write(g,list,68,-35);}});
   for(int n=0;n<5;++n){double a=std::atan2(double(z.ty-z.y),double(z.tx-z.x))+(n-2)*.20;int r=(4+(n%3)*3)*(12+3*(z.level/5)/2)/12;int x=z.x+int(r*std::cos(a)),y=z.y+int(r*std::sin(a));Visual(g,owner,IceGround,x,y,x+1,y,30);}
  }
  AuraFeatures::Units(g,0,[&](void* u){if(!AuraFeatures::Alive(u))return;auto* p=Track(u);if(!p)return;int level=Active(u,221);

@@ -38,15 +38,15 @@ Bulwark;3;Keystone;Faithguard;oskill;Holy Shield;3;3;Reduction for Holy Shield
 Elements;1;Inner;Spark;extra-ltng;;15;15;Lightning damage %
 Elements;1;Outer;Tempest;extra-ltng;;15;15;Lightning damage %
 Elements;1;Side;Conductor;pierce-ltng;;10;10;Lightning pierce %
-Elements;1;Keystone;Stormheart;oskill;Static Field;3;3;Lightning bonus for Static
+Elements;1;Keystone;Stormheart;lightningskill;0;3;3;Elemental skills, skill damage and resistance pierce
 Elements;2;Inner;Cinder;extra-fire;;15;15;Fire damage %
 Elements;2;Outer;Inferno;extra-fire;;15;15;Fire damage %
 Elements;2;Side;Scorch;pierce-fire;;10;10;Fire pierce %
-Elements;2;Keystone;Firebrand;oskill;Enchant;20;20;Fire bonus for Enchant
+Elements;2;Keystone;Firebrand;fireskill;0;3;3;Elemental skills, skill damage and resistance pierce
 Elements;3;Inner;Rime;extra-cold;;15;15;Cold damage %
 Elements;3;Outer;Glacier;extra-cold;;15;15;Cold damage %
 Elements;3;Side;Fracture;pierce-cold;;10;10;Cold pierce %
-Elements;3;Keystone;Winter Tide;aura;Holy Freeze;4;4;Cold bonus for Holy Freeze
+Elements;3;Keystone;Winter Tide;coldskill;0;3;3;Elemental skills, skill damage and resistance pierce
 Hunt;1;Inner;Aim;att%;;25;25;Attack rating %
 Hunt;1;Outer;Eagle Eye;att%;;50;50;Attack rating %
 Hunt;1;Side;Draw;swing2;;30;30;Attack speed %
@@ -70,7 +70,7 @@ Occult;2;Keystone;Bloodthirster;ws-bleed;0;50;50;
 Occult;3;Inner;Bone;extra-mag;;15;15;Magic damage %
 Occult;3;Outer;Ossuary;extra-mag;;30;30;Magic damage %
 Occult;3;Side;Grave Lore;enr;;20;20;Energy
-Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic damage for +2 magic skills
+Occult;3;Keystone;Boneweaver;magicskill;0;3;3;Magic skills, skill damage and resistance pierce
 Legion;1;Inner;Sentry;ac-miss;;750;750;Missile defense
 Legion;1;Outer;Watchtower;ac-miss;;1500;1500;Missile defense
 Legion;1;Side;Warden;res-ltng;;15;15;Lightning resist
@@ -78,11 +78,11 @@ Legion;1;Keystone;Machinist;extra_traps;0;2;2;Missile defense for +1 trap
 Legion;2;Inner;Pack;hp%;;5;5;Maximum life %
 Legion;2;Outer;Great Hunt;hp%;;10;10;Maximum life %
 Legion;2;Side;Trail;move2;;25;25;Run/walk %
-Legion;2;Keystone;Ravenlord;ws-minion-limit;0;2;2;Maximum life for +1 summon per supported family
+Legion;2;Keystone;Ravenlord;ws-minion-limit;0;1;1;Maximum summons and minion damage
 Legion;3;Inner;Crypt;att;;500;500;Attack rating
 Legion;3;Outer;Tomb;att;;1000;1000;Attack rating
 Legion;3;Side;Undead Bane;dmg-undead;;75;75;Damage vs undead %
-Legion;3;Keystone;Legionnaire;aura;Might;4;4;Accuracy for Might aura
+Legion;3;Keystone;Legionnaire;aura;Fanaticism;4;4;Fanaticism for all classes
 Arcana;1;Inner;Flow;regen-mana;;30;30;Mana regen %
 Arcana;1;Outer;Wellspring;regen-mana;;60;60;Mana regen %
 Arcana;1;Side;Invocation;cast2;;20;20;Cast rate %
@@ -108,8 +108,8 @@ Harvest;3;Outer;Feast;mana-kill;;10;10;Mana after kill
 Harvest;3;Side;Siphon;mana;;75;75;Mana
 Harvest;3;Keystone;Mind Drinker;manasteal;0;25;25;Mana on kill for mana steal
 Legion;4;Heart;Broodheart;ws-pet-life;;30;30;Minion maximum life %
-Legion;4;Fury;Pack Fury;ws-pet-damage;;30;30;Minion damage %
-Legion;4;Rush;Wild Rush;ws-pet-speed;;20;20;Minion movement and attack speed %
+Legion;4;Fury;Pack Fury;ws-pet-damage;;24;24;Minion damage %
+Legion;4;Rush;Wild Rush;ws-pet-speed;;16;16;Minion movement and attack speed %
 Legion;4;Swarm;Swarm;ws-pet-count;;1;1;Maximum summons per supported family
 Concord;1;Inner;Harmonics;ws-aura-effect;0;6;6;Harmonics
 Concord;1;Outer;Attunement;ws-reservation-efficiency;0;6;6;Attunement
@@ -130,7 +130,7 @@ Ascendance;1;Keystone;Shockwave;ws-tree;5;50;50;Shockwave
 Ascendance;2;Inner;Demonbane;dmg-demon;0;75;75;Demonbane
 Ascendance;2;Outer;Deflection;block;0;15;15;Bastion
 Ascendance;2;Side;Constitution;vit%;0;10;10;Vigor
-Ascendance;2;Keystone;Exorcist;dmg-demon;0;150;150;Exorcist
+Ascendance;2;Keystone;Exorcist;dmg-demon;0;300;300;Damage to demons and undead
 Ascendance;3;Inner;Recovery;ws-tree;0;10;10;Recovery
 Ascendance;3;Outer;Insight;enr%;0;10;10;Insight
 Ascendance;3;Side;Spellcraft;ws-orb-spell;0;10;10;Spellcraft

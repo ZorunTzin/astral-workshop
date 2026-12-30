@@ -5,6 +5,7 @@
 namespace MonsterCaption {
 struct Snapshot {unsigned cls=0;MonsterModifiers::Mask mask=0;};
 inline std::mutex Mutex;
+inline void (*Hover)(unsigned,unsigned) noexcept=nullptr;
 inline std::unordered_map<unsigned,Snapshot> Snapshots;
 inline void Clear(){std::lock_guard<std::mutex> lock(Mutex);Snapshots.clear();}
 inline void Publish(void* unit,MonsterModifiers::Mask mask){
@@ -24,7 +25,9 @@ extern "C" {
  // Rendering reads a copied ID/class/mask only, never server units or actors.
  void WorkshopMonsterCaptionAppend(void* unit,void* panel) noexcept {
   try {
-   if(!panel)return;auto mask=MonsterCaption::Read(unit);if(!(mask&(MonsterModifiers::All&~((1u<<13)-1))))return;
+   if(!panel)return;
+   if(MonsterCaption::Hover&&unit&&*static_cast<unsigned*>(unit)==1)MonsterCaption::Hover(static_cast<unsigned*>(unit)[2],static_cast<unsigned*>(unit)[1]);
+   auto mask=MonsterCaption::Read(unit);if(!(mask&(MonsterModifiers::All&~((1u<<13)-1))))return;
    static thread_local std::array<std::array<char,4096>,8> buffers{};
    static thread_local unsigned cursor=0;auto& buffer=buffers[cursor++%buffers.size()];
    const char* original=nullptr;std::memcpy(&original,static_cast<unsigned char*>(panel)+0x28,8);

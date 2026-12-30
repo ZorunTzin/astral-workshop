@@ -395,3 +395,11 @@ ws_cocoon	392				1						1																																																					1	
 ws_hungers	393																																									1												Frostmourne Hungers																				0
 ws_eternal_winter	394																								1																																90	108	75	202	255													0
 ws_titan_snap	395																																									1												Infinity Snap																				0
+ws_ignited	396																																										burning														89		255	100	34													0
+ws_shocked	397																																										holyshockfront	holyshockback													89		104	173	255													0
+ws_frostbite	398																																										shiverarmor														89		111	227	255													0
+ws_destabilized	399																																										psychicward														89		207	124	255													0
+ws_decaying	400																																										rabiesplague														89		124	212	53													0
+ws_fractured	401																																										dust																															0
+ws_superconduct	402																																										convictionfront	convictionback																														0
+ws_soul_rot	403																																										death_mark																															0

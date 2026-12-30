@@ -4,6 +4,30 @@ from pathlib import Path
 from combat.port import read,write
 HERE=Path(__file__).resolve().parent
 
+def apply_form_synergies(by,ds,bindings):
+ # Use only invested points for form damage, Storm procs and the tornado.
+ forms={36:'FireProc',39:'ColdProc',43:'LightningProc'}
+ def bonus(points,exclude=None):
+  return '('+'+'.join("skill('"+by[sid]['skill']+"'.blvl)" for sid in forms if sid!=exclude)+')*'+str(points)
+ for sid,key in forms.items():
+  form=by[sid]
+  form['EDmgSymPerCalc']=by[bindings[key]]['EDmgSymPerCalc']=bonus(8,sid)
+  d=ds[form['skilldesc']]
+  d['dsc3calca1']=d['dsc3calca2']='8'
+ # Native Bash only uses calc4 for conversion when EType is set. Here the
+ # runtime tornado and its tooltip share this otherwise unused percentage.
+ storm=by[49]
+ assert not storm['EType'] and storm['skill']=='Lightning'
+ storm['calc4']=bonus(5)
+ storm['*calc4 desc']='Coming Storm elemental pulse synergy %'
+ d=ds[storm['skilldesc']]
+ d['desccalca3']='5*lvl*(100+clc4)/100'
+ d['desccalca4']='5*(lvl+1)*(100+clc4)/100'
+ # Reuse the three localized form names and damage-per-base-level captions.
+ for i,(sid,n) in enumerate(((39,1),(36,1),(36,2)),1):
+  label=ds[by[sid]['skilldesc']]['dsc3texta'+str(n)]
+  d.update({f'dsc3line{i}':'36',f'dsc3texta{i}':label,f'dsc3calca{i}':'5'})
+
 def install(root):
  root=Path(root);labels={};bindings=None;visuals={};aura_definitions=[]
  for folder in ('data/global/excel','data/global/excel/base'):
@@ -140,8 +164,6 @@ def install(root):
   # Use the same intercepted native buff cast as Paladin reservations. The old
   # Fade dofunc (65) never entered our toggle hook (18), so its state vanished.
   form_names={36:'Avatar of Fire',39:'Frozen Queen',43:'Masterful Form'}
-  # Hard points only; share damage bonuses without multiplying reservation or utility.
-  form_synergy={sid:'('+ '+'.join("skill('"+by[other]['skill']+"'.blvl)" for other in form_names if other!=sid)+')*5' for sid in form_names}
   local_auras=[]
   for sid,st,base,growth in ((36,avatar_state,60,12),(39,queen_state,60,12),(43,master_state,60,12)):
    row=by[sid]
@@ -159,7 +181,7 @@ def install(root):
    else:
     name='Masterful Form';description='Reserve mana for lightning damage and cast speed. 25% lightning storm on attack.'
     lines=[('Cast speed: +%d%%','10+2*lvl'),('Added lightning minimum: %d','3+lvl'),('Added lightning maximum: %d','60+10*lvl')]
-   label(sid,name,description+' Cast again to disable.',lines+[('Mana reserved: %d',reserve)]+[(form_names[other]+': +%d%% damage per base level','5') for other in form_names if other!=sid])
+   label(sid,name,description+' Cast again to disable.',lines+[('Mana reserved: %d',reserve)]+[(form_names[other]+': +%d%% damage per base level','8') for other in form_names if other!=sid])
    helper_aura=clone_skill(original[0],'Workshop Sorceress Reservation '+str(sid))
    helper_aura['calc4']="skill('"+row['skill']+"'.lvl)"
    local_auras.append((sid,65,int(st['*ID']),int(helper_aura['*Id']),base,growth))
@@ -177,8 +199,7 @@ def install(root):
    desc.update({'str alt':key,'descdam':'5'})
    if sid==44:by[sid]['EDmgSymPerCalc']=guardian_synergy
    if sid in (36,39,43):
-    by[sid].update(calc1='enma',calc2='exma',EDmgSymPerCalc=form_synergy[sid])
-    by[procids[(36,39,43).index(sid)]]['EDmgSymPerCalc']=form_synergy[sid]
+    by[sid].update(calc1='enma',calc2='exma')
     for i in range(1,7):
      stat=by[sid]['aurastat'+str(i)]
      if stat in ('firemindam','coldmindam','lightmindam'):by[sid]['aurastatcalc'+str(i)]='enma'
@@ -211,6 +232,7 @@ def install(root):
   local.update(EruptionVisual=int(vortex['*ID']),EruptionVisualSkill=int(vortex_spell['*Id']),EruptionHit=int(eruption_hit['*ID']))
   if bindings:assert bindings==local
   bindings=local
+  apply_form_synergies(by,ds,bindings)
   ch,chars=read(p/'charstats.txt')
   next(r for r in chars if r['class']=='Sorceress')['StartSkill']='Fire Ball'
   write(p/'charstats.txt',ch,chars)

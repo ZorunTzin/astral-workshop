@@ -2,12 +2,27 @@
 import json
 from combat.port import read
 
+# Same byte order as ailment_stats.h. Every term is an exact bonus. The two
+# halves of a layer can therefore be summed without rolling across a boundary.
+SPELL_CHANNELS = {
+    'fire':(7,1,'Chance to Ignite'), 'lightning':(7,256,'Chance to Shock'),
+    'cold':(8,1,'Chance to inflict Frostbite'), 'magic':(8,256,'Chance to Destabilize'),
+    'poison':(11,1,'Chance to inflict Decay'), 'physical':(11,256,'Chance to Fracture'),
+    'ailment':(12,1,'Ailment Damage'), 'reaction':(12,256,'Reaction Damage')
+}
+
+def spell_bonus(channel, amount):
+    layer,weight,_=SPELL_CHANNELS[channel]
+    assert 0<amount<256
+    return dict(code='ws-tree',parameter=layer,minimum=weight*amount,maximum=weight*amount,bonus=True)
+
 FLAT = {'hp':'Life','mana':'Mana','str':'Strength','dex':'Dexterity','vit':'Vitality','enr':'Energy',
         'ac':'Defense','ac-miss':'Defense vs. missiles','att':'Attack Rating','dmg-min':'Minimum damage',
         'dmg-max':'Maximum damage','light':'Light Radius','red-dmg':'Damage reduced','red-mag':'Magic damage reduced',
         'healperhit':'Life on hit','heal-kill':'Life after each kill','mana-kill':'Mana after each kill','regen':'Replenish Life',
         'extra_traps':'Maximum traps','ws-pet-count':'Maximum summons','ws-minion-limit':'Maximum summons',
-        'all-stats':'All attributes','allskills':'All skills','magicskill':'Magic skills'}
+        'all-stats':'All attributes','allskills':'All skills','magicskill':'Magic skills',
+        'fireskill':'Fire skills','lightningskill':'Lightning skills','coldskill':'Cold skills'}
 PERCENT = {'ws-aura-effect':'Aura effect','ws-reservation-efficiency':'Reservation efficiency','ws-impale':'chance to Impale','ws-orb-avoid':'chance to avoid damage','ws-orb-spell':'Spell damage','dmg-demon':'Damage to demons','ws-bleed':'chance to cause Bleeding','move2':'Faster run/walk','balance2':'Faster hit recovery','swing2':'Increased attack speed',
            'cast2':'Faster cast rate','block2':'Faster block rate','block':'Increased chance of blocking',
            'str%':'Strength','dex%':'Dexterity','vit%':'Vitality','enr%':'Energy',
@@ -68,6 +83,10 @@ class Formatter:
             element={'ltng':'Lightning','pois':'Poison','mag':'Magic'}.get(code[6:],code[6:].title())
             return f'+{value}% to {element} skill damage'
         if code == 'ws-tree':
+            for layer,weight,label in SPELL_CHANNELS.values():
+                if int(parameter)==layer and 0<n//weight<256:
+                    assert n==hi and n%weight==0
+                    return f'+{n//weight}% {label}'+(' with Spells' if layer!=12 else '')
             names={1:'Trap damage',2:'Bleed damage',3:'Bleed duration',0:'Cooldown recovery rate',5:'Melee splash damage'}
             if int(parameter)==6:return f'+{n/2:g} yards Melee splash radius'
             return f'+{value}% {names[int(parameter)]}'

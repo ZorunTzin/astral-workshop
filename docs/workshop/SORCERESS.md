@@ -140,3 +140,7 @@ Synergies use the lower tooltip section. Form level-one damage is divided by thr
 ## 0.13.13
 
 Retired/dead Frost Guardians use the verified native pet detach, client delete queue and world removal path, after collecting unit IDs outside iteration. Enchant restores 5+level life and mana on direct melee attack events, capped at current maxima (including reservation); missile/proc damage cannot restore resources.
+
+## Local balance after 1.6.0
+
+Each hard point in Avatar of Fire, Frozen Queen or Masterful Form adds 8% to the added elemental damage and Storm procs of the other two forms. Each point also adds 5% to all three elemental components of Coming Storm's pulses. The bonuses add together before mastery and the combo multiplier. The weapon share stays at 10%. The three forms do not need to be active for their invested points to count.

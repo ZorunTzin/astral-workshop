@@ -2,7 +2,7 @@
 import csv,json,math,struct,re
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
-from node_text import Formatter
+from node_text import Formatter, SPELL_CHANNELS, spell_bonus
 
 from tree_layout import logical,root_ui,is_key
 
@@ -28,6 +28,21 @@ def export(root,positions):
     inner_design=json.loads(Path(__file__).with_name("INNER-CLUSTERS.json").read_text(encoding="utf8"))
     assert len(inner_design)==33
     overrides=json.loads(Path(__file__).with_name("CLUSTER-OVERRIDES.json").read_text(encoding="utf8"))
+    # Keep all existing point costs, paths, and persisted UID/depth pairs. The
+    # six side branches and their respective Keystones gain additive effects.
+    spell_paths={}
+    for row in rows:
+        path=overrides.get(row['name'],{}).get('spell_path')
+        if not path:continue
+        assert row['slot']=='Side' and len(path['chances'])==4
+        key=next(r['name'] for r in rows if r['region']==row['region'] and
+                 r['path']==row['path'] and r['slot']=='Keystone')
+        element=path['element']
+        assert element not in spell_paths and path['finisher'] in ('ailment','reaction')
+        overrides.setdefault(key,{}).setdefault('keystone_extra',[]).append(
+            spell_bonus(element,path['keystone_chance']))
+        spell_paths[element]=(row['name'],key)
+    assert set(spell_paths)==set(SPELL_CHANNELS)-{'ailment','reaction'}
     inner_effects={}
     suffix={"maximum all resistances":"res-all-max","cold skill damage":"extra-cold","fire skill damage":"extra-fire",
         "lightning skill damage":"extra-ltng","poison skill damage":"extra-pois","enhanced weapon damage":"dmg%",
@@ -88,6 +103,12 @@ def export(root,positions):
             if not 9<=i<12:
                 plan=draft[name];assert plan['property']=='all-stats' and plan['minimum']==plan['maximum']=='3'
                 effect="+3 to all attributes"
+                branch=overrides.get(name,{}).get('spell_path')
+                if branch:
+                    element=branch['element']
+                    preview=formatter.many([spell_bonus(element,sum(branch['chances'])),
+                                            spell_bonus(branch['finisher'],branch['damage'])])
+                    effect+=f"\n{element.title()} spell path at 5/5\n"+preview
                 base=[]
                 for rank,col in enumerate(("Knoten 2","Knoten 3","Knoten 4","Knoten 5 mit Bonus"),1):
                     custom=overrides.get(name,{}).get("ranks",[])
@@ -124,6 +145,24 @@ def export(root,positions):
                         if bonus:
                             extra=formatter.effect(code,0,bv,bv)
                             rank_text+='\n'+extra if rank_text else extra
+                    if branch:
+                        # Promote simple ranks to multi-term ranks without
+                        # dropping the flat stat or the original rank 5 bonus.
+                        if (n,rank-1) not in inner_effects:
+                            effects=[(number,param,v,v)]
+                            if bv:effects.append((bp,0,bv,bv))
+                            bonus_mask=2 if bv else 0
+                            base[-1]=(0,0,0)
+                        else:
+                            effects,bonus_mask=inner_effects[n,rank-1]
+                        extra=[spell_bonus(element,branch['chances'][rank-1])]
+                        if rank==4:extra.append(spell_bonus(branch['finisher'],branch['damage']))
+                        for term in extra:
+                            bonus_mask|=1<<len(effects)
+                            effects.append((props[term['code']],term['parameter'],term['minimum'],term['maximum']))
+                        assert len(effects)<=5
+                        inner_effects[n,rank-1]=(effects,bonus_mask)
+                        rank_text+='\n'+formatter.many(extra)
                     tip[f"WorkshopNode{uid}"]=f"{inner_design[name]['title'] if slot==0 else name} {rank+1}/5\n"+(rank_text or 'Unlocks the next node')
                 clusters[n]=base
             text=name+"\n"+effect;tip[f"WorkshopNode{root_ui(n)}"]=text;guide.append("- "+text)
@@ -265,6 +304,16 @@ def export(root,positions):
         x,y=positions_by_id[uid]
         geometry.append("{%d,%d,%d,%s},"%(x,y,diameter(uid)//2+1,json.dumps(tip["WorkshopNode"+str(uid)].replace(chr(8722),"-"))))
     geometry.append("};")
+    # The passive-page legend links directly to the same generated layout.
+    # Reordering a branch must move its highlights together with its buttons.
+    geometry.append('struct SpellBranch { const char* name; unsigned ids[6]; }; constexpr SpellBranch spellBranches[]={')
+    for element in tuple(SPELL_CHANNELS)[:6]:
+        name,key=spell_paths[element]
+        def find_node(title):
+            return next(uid for uid in positions_by_id if tip['WorkshopNode'+str(uid)].splitlines()[0]==title)
+        nodes=[find_node(name)]+[find_node(f'{name} {k}/5') for k in range(2,6)]+[find_node(key)]
+        geometry.append('{%s,{%s}},'%(json.dumps(name),','.join(map(str,nodes))))
+    geometry.append('};')
     (dest/"visual.inc").write_text("\n".join(geometry),encoding="utf8")
     # Direct panel children match the widget paths accepted by older loaders.
     for element in children:

@@ -86,8 +86,10 @@ inline int IncreasedRate(int base, unsigned seconds) noexcept {
     return static_cast<int>(std::floor(value + 0.5));
 }
 
+inline void (*ObservePoison)(void*,void*) noexcept=nullptr;
 inline void* __fastcall OnList(void* unit, int state) noexcept {
     void* result = OriginalList(unit, state);
+    if(state==2 && ObservePoison)ObservePoison(unit,result);
     if (!Active || state != 2 || !unit || *static_cast<unsigned*>(unit) != 1)
         return result;
     for (unsigned i = 0; i < Active->count; ++i)

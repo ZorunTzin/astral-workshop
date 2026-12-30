@@ -2,17 +2,17 @@
   "upstream": "https://github.com/Pyre-Flies/D2R-Mods",
   "commit": "734eda9d7a8c91fe6805df5b2313f76521321756",
   "sdk_commit": "27491caea045acb3b1715ac13a95508c665163be",
-  "combat_sha256": "a0daab818139308ed48b624d6e8113a0bdb3d1fa80e1fc927b30ef92bac28fc8",
+  "combat_sha256": "ce87c3836d1b0ad416b68bb99f9f1b203e3390390ec59b8a488f3f2f89a88a53",
   "files": {
-    "Inventory Deposit.dll": "a17dc3c2124575b33223edb29cde72aba049ac465d2095d273ece3c135404c49",
+    "Inventory Deposit.dll": "27d76294e46fb21da28f43b9a0ccaba0b60a2677b842c7876df9e7c4445f5229",
     "source-overlay/plugins/inventory-deposit/CMakeLists.txt": "ea33d145315654fc43f45f1cd93b83198b158ad87801ba8e8e74ec4b81a32b8d",
     "source-overlay/plugins/controller-qol/src/bulk_stash.cpp": "324d10ee726f77d75f8fcd8cc36bdd0133c8860e575b16b3022b850557623fad",
-    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "76d61cf64ef43189a97982bca4258b73605ad765dc3e770f4e1ce1d1810bd0a5",
+    "source-overlay/plugins/inventory-deposit/docs/WORKSHOP-COMPATIBILITY.md": "c89fc7c2a225148e7e2a8d511b180a3f554c9752c56d313e264b6e180a1f16f1",
     "source-overlay/plugins/inventory-deposit/src/deposit_native.cpp": "dd423b8446d08ead673e3ffbf8bbc78eee24fc26ebe7191f32a915f6abff2e41",
-    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "f5a20e4e55988e2d5496e4e8d947952bda96a15ad8f067db0de64136c7424579",
-    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "0f401680814dfda5a8baccff8a25dc5b56f18be9164f225d7cdd78c578bed081",
+    "source-overlay/plugins/inventory-deposit/src/workshop_state_compatibility.h": "1c46957a72d63bdb8a47475bbe0dca0fab56960e722e4f4b1aec8424aad0109a",
+    "source-overlay/plugins/inventory-deposit/tests/workshop_state_tests.cpp": "4114c272f0547b0fe12b5eab29a5484aacd49e11b1bade282c3c3c54eef9534a",
     "source-overlay/plugins/inventory-deposit/CHANGELOG.md": "037a550715302ad20124688278c47a289445d97e473d8ab8831915b0d49e6f0d"
   },
   "validation": "16/16 automated tests; no gameplay. Docs checker: three pre-existing missing links in unrelated companion/history docs.",
-  "local_candidate": "Astral Workshop post-1.5.1 - Thanos beam, cones and teleport"
+  "local_candidate": "Astral Workshop post-1.6.0 - Spell reaction health loss and balance"
 }

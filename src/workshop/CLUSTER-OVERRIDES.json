@@ -2,58 +2,58 @@
   "Swarm": {
     "ranks": [
       {
-        "label": "+10% minion damage / +10% minion maximum life",
+        "label": "+8% minion damage / +8% minion maximum life",
         "effects": [
           {
             "code": "ws-pet-damage",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           },
           {
             "code": "ws-pet-life",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           }
         ]
       },
       {
-        "label": "+10% minion damage / +10% minion maximum life",
+        "label": "+8% minion damage / +8% minion maximum life",
         "effects": [
           {
             "code": "ws-pet-damage",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           },
           {
             "code": "ws-pet-life",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           }
         ]
       },
       {
-        "label": "+10% minion damage / +10% minion maximum life",
+        "label": "+8% minion damage / +8% minion maximum life",
         "effects": [
           {
             "code": "ws-pet-damage",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           },
           {
             "code": "ws-pet-life",
             "parameter": 0,
-            "minimum": 10,
-            "maximum": 10,
+            "minimum": 8,
+            "maximum": 8,
             "bonus": false
           }
         ]
@@ -718,7 +718,19 @@
           }
         ]
       }
-    ]
+    ],
+    "spell_path": {
+      "element": "physical",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "reaction",
+      "damage": 5
+    }
   },
   "Warden": {
     "ranks": [
@@ -902,8 +914,8 @@
       {
         "code": "dmg-undead",
         "parameter": 0,
-        "minimum": 150,
-        "maximum": 150,
+        "minimum": 300,
+        "maximum": 300,
         "bonus": false
       }
     ]
@@ -2297,5 +2309,158 @@
         ]
       }
     ]
+  },
+  "Firebrand": {
+    "keystone_extra": [
+      {
+        "code": "extra-fire",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      },
+      {
+        "code": "pierce-fire",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      }
+    ]
+  },
+  "Stormheart": {
+    "keystone_extra": [
+      {
+        "code": "extra-ltng",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      },
+      {
+        "code": "pierce-ltng",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      }
+    ]
+  },
+  "Winter Tide": {
+    "keystone_extra": [
+      {
+        "code": "extra-cold",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      },
+      {
+        "code": "pierce-cold",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      }
+    ]
+  },
+  "Boneweaver": {
+    "keystone_extra": [
+      {
+        "code": "extra-mag",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      },
+      {
+        "code": "pierce-mag",
+        "parameter": 0,
+        "minimum": 25,
+        "maximum": 25,
+        "bonus": false
+      }
+    ]
+  },
+  "Ravenlord": {
+    "keystone_extra": [
+      {
+        "code": "ws-pet-damage",
+        "parameter": 0,
+        "minimum": 20,
+        "maximum": 20,
+        "bonus": false
+      }
+    ]
+  },
+  "Scorch": {
+    "spell_path": {
+      "element": "fire",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "ailment",
+      "damage": 5
+    }
+  },
+  "Conductor": {
+    "spell_path": {
+      "element": "lightning",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "reaction",
+      "damage": 5
+    }
+  },
+  "Fracture": {
+    "spell_path": {
+      "element": "cold",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "reaction",
+      "damage": 5
+    }
+  },
+  "Grave Lore": {
+    "spell_path": {
+      "element": "magic",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "ailment",
+      "damage": 5
+    }
+  },
+  "Toxin": {
+    "spell_path": {
+      "element": "poison",
+      "chances": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "keystone_chance": 2,
+      "finisher": "ailment",
+      "damage": 5
+    }
   }
 }

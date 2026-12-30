@@ -120,30 +120,48 @@ Other learned node bonuses remain active.
 +3 to all attributes
 - Conductor
 +3 to all attributes
+Lightning spell path at 5/5
++6% Chance to Shock with Spells
++5% Reaction Damage
 - Cinder
 +3 to all attributes
 - Inferno
 +3 to all attributes
 - Scorch
 +3 to all attributes
+Fire spell path at 5/5
++6% Chance to Ignite with Spells
++5% Ailment Damage
 - Rime
 +3 to all attributes
 - Glacier
 +3 to all attributes
 - Fracture
 +3 to all attributes
+Cold spell path at 5/5
++6% Chance to inflict Frostbite with Spells
++5% Reaction Damage
 - Stormheart
-+3 to Static Field (All Classes)
++3 Lightning skills
++25% to Lightning skill damage
+-25% to enemy Lightning Resistance
++2% Chance to Shock with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Firebrand
-+20 to Enchant (All Classes)
++3 Fire skills
++25% to Fire skill damage
+-25% to enemy Fire Resistance
++2% Chance to Ignite with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Winter Tide
-+4 to Holy Freeze (All Classes)
++3 Cold skills
++25% to Cold skill damage
+-25% to enemy Cold Resistance
++2% Chance to inflict Frostbite with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
@@ -192,30 +210,44 @@ Other learned node bonuses remain active.
 +3 to all attributes
 - Toxin
 +3 to all attributes
+Poison spell path at 5/5
++6% Chance to inflict Decay with Spells
++5% Ailment Damage
 - Veil
 +3 to all attributes
 - Shroud
 +3 to all attributes
 - Night Sight
 +3 to all attributes
+Physical spell path at 5/5
++6% Chance to Fracture with Spells
++5% Reaction Damage
 - Bone
 +3 to all attributes
 - Ossuary
 +3 to all attributes
 - Grave Lore
 +3 to all attributes
+Magic spell path at 5/5
++6% Chance to Destabilize with Spells
++5% Ailment Damage
 - Blight
 +2 to Lower Resist (All Classes)
++2% Chance to inflict Decay with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Bloodthirster
 50% chance to cause Bleeding
++2% Chance to Fracture with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Boneweaver
 +3 Magic skills
++25% to Magic skill damage
+-25% to enemy Magic Resistance
++2% Chance to Destabilize with Spells
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
@@ -238,7 +270,7 @@ Other learned node bonuses remain active.
 +3 to all attributes
 - Tomb
 +3 to all attributes
-- Exorcist
+- Undead Bane
 +3 to all attributes
 - Machinist
 +2 Maximum traps
@@ -246,12 +278,13 @@ Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Ravenlord
-+2 Maximum summons
++1 Maximum summons
+20% Minion damage
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Legionnaire
-+4 to Might (All Classes)
++4 to Fanaticism (All Classes)
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
@@ -333,6 +366,80 @@ Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.
 - Mind Drinker
 25% Mana stolen per hit
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+
+## Concord
+
+- Harmonics
++3 to all attributes
+- Attunement
++3 to all attributes
+- Reservoir
++3 to all attributes
+- Trapcraft
++3 to all attributes
+- Weaponcraft
++3 to all attributes
+- Precision
++3 to all attributes
+- Barbed Edge
++3 to all attributes
+- Bloodletting
++3 to all attributes
+- Hemorrhage
++3 to all attributes
+- Resonance
+25% Aura effect
+25% Reservation efficiency
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+- Expose Weakness
++1 to Expose Weakness (All Classes)
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+- Skewer
+50% chance to Impale
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+
+## Ascendance
+
+- Aftershock
++3 to all attributes
+- Might
++3 to all attributes
+- Wide Arc
++3 to all attributes
+- Demonbane
++3 to all attributes
+- Deflection
++3 to all attributes
+- Constitution
++3 to all attributes
+- Recovery
++3 to all attributes
+- Insight
++3 to all attributes
+- Spellcraft
++3 to all attributes
+- Shockwave
++50% Melee splash damage
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+- Exorcist
+300% Damage to demons
+300% Damage to undead
+Cost: 1 point
+Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
+Other learned node bonuses remain active.
+- Tempo
++20% Cooldown recovery rate
 Cost: 1 point
 Keystone slots unlock at character levels 30 / 60 / 90 (max 3)
 Other learned node bonuses remain active.

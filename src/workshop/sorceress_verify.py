@@ -99,9 +99,21 @@ print('PASS: Conflagration nova and burn damage tripled, with both 5% hard-point
 for folder in ('data/global/excel','data/global/excel/base'):
  _,rows=read(root/folder/'skills.txt');skills={int(r['*Id']):r for r in rows if r['*Id'].isdigit()}
  for sid,key in ((36,'FireProc'),(39,'ColdProc'),(43,'LightningProc')):
-  expected='('+'+'.join("skill('"+skills[other]['skill']+"'.blvl)" for other in (36,39,43) if other!=sid)+')*5'
+  expected='('+'+'.join("skill('"+skills[other]['skill']+"'.blvl)" for other in (36,39,43) if other!=sid)+')*8'
   assert skills[sid]['EDmgSymPerCalc']==skills[b[key]]['EDmgSymPerCalc']==expected
-print('PASS: forms and their Storms receive 5% damage per hard point in each other form.')
+ _,rows=read(root/folder/'skilldesc.txt');descs={r['skilldesc']:r for r in rows}
+ strings=json.loads((root/'data/local/lng/strings/skills.json').read_text(encoding='utf-8-sig'))
+ labels={r['Key']:r for r in strings}
+ storm=skills[49];desc=descs[storm['skilldesc']]
+ assert not storm['EType'] and storm['calc4']=="(skill('Fire Bolt'.blvl)+skill('Ice Bolt'.blvl)+skill('Telekinesis'.blvl))*5"
+ assert desc['desccalca3']=='5*lvl*(100+clc4)/100' and desc['desccalca4']=='5*(lvl+1)*(100+clc4)/100'
+ for sid in (36,39,43,49):
+  d=descs[skills[sid]['skilldesc']]
+  for i,other in enumerate((n for n in (36,39,43) if n!=sid),1):
+   assert d[f'dsc3line{i}']=='36' and d[f'dsc3calca{i}']==('5' if sid==49 else '8')
+   label=labels[d[f'dsc3texta{i}']];name=labels[descs[skills[other]['skilldesc']]['str name']]
+   assert all(label[lang]==name[lang]+': +%d%% damage per base level' for lang in name if lang not in ('Key','id'))
+print('PASS: form and proc cross-synergies 8%, Coming Storm pulses 5% per form, matching tooltips.')
 
 for folder in ('data/global/excel','data/global/excel/base'):
  _,rows=read(root/folder/'skills.txt');ss={int(r['*Id']):r for r in rows if r['*Id'].isdigit()}

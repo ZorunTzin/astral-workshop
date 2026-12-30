@@ -28,8 +28,15 @@ int __fastcall BurnHit(void*,void* missile,void*,int){if(missile==&eruptionMissi
 void* __fastcall SorcRecord(unsigned char version,int skill){
  void* row=Record(version,skill);if(skill==36||skill==39||skill==43){int lo=10001,hi=10002;std::memcpy(static_cast<unsigned char*>(row)+0x190,&lo,4);std::memcpy(static_cast<unsigned char*>(row)+0x194,&hi,4);}return row;
 }
+std::map<int,int> invested;
 int __fastcall SorcEvaluate(unsigned char version,void* unit,int formula,int skill,int level){
- if(formula==10001||formula==10002){int lo=skill==43?3+level:25+5*level,hi=skill==43?60+10*level:50+10*level;return (formula==10001?lo:hi)*(100+GetUnit(unit,329,0))/100;}
+ if(skill==49&&formula==49)return 5*(invested[36]+invested[39]+invested[43]);
+ if(formula==10001||formula==10002){
+  int base=formula==10001?(skill==43?level:5+5*level):(skill==43?13:10)+10*level;
+  int bonus=0;for(int other:{36,39,43})if(other!=skill)bonus+=8*invested[other];
+  int mastery=skill==36?329:skill==39?331:330;
+  return base*(100+bonus)*(100+GetUnit(unit,mastery,0))/10000;
+ }
  return Evaluate(version,unit,formula,skill,level);
 }
 int main(){
@@ -63,8 +70,8 @@ Frame(1000);player.lists.clear();player.stats.clear();player.stats[6]=player.sta
  Curses::X=[](void* p)->int{return static_cast<Unit*>(p)->x;};Curses::Y=[](void* p)->int{return static_cast<Unit*>(p)->y;};
  AuraBuffs::Players={};AuraBuffs::FeaturePulse=Sorceress::Pulse;AuraBuffs::FeatureDisable=Sorceress::Disable;
  for(int skill:{36,39,43}){player.levels[skill]=20;assert(AuraBuffs::Toggle(game,&player,skill,20)==1);}
- assert(GetUnit(&player,171,0)==230&&GetUnit(&player,119,0)==300);assert(GetUnit(&player,54,0)==125&&GetUnit(&player,55,0)==250);
- assert(GetUnit(&player,105,0)==80&&GetUnit(&player,48,0)==125&&GetUnit(&player,76,0)==85);
+ assert(GetUnit(&player,171,0)==230&&GetUnit(&player,119,0)==300);assert(GetUnit(&player,54,0)==105&&GetUnit(&player,55,0)==210);
+ assert(GetUnit(&player,105,0)==80&&GetUnit(&player,48,0)==105&&GetUnit(&player,76,0)==85);
  assert(AuraBuffs::Reservation(game,&player)==675*256); // All three forms use the Frozen Queen reservation.
  const int reserved=AuraBuffs::Reservation(game,&player),mana=GetUnit(&player,8,0);
  for(unsigned t=1005;t<=1500;t+=5){Frame(t);AuraBuffs::OnFrame(game);}
@@ -87,7 +94,10 @@ Frame(1000);player.lists.clear();player.stats.clear();player.stats[6]=player.sta
  Frame(1527);Sorceress::Hit(game,&pet,&target,damage);assert(sorcCasts==3);
  Sorceress::Depth=1;Sorceress::Hit(game,&pet,&target,damage);Sorceress::Depth=0;assert(sorcCasts==3);
  *reinterpret_cast<unsigned short*>(damage+4)=0;Sorceress::Hit(game,&pet,&target,damage);assert(sorcCasts==3);
- player.stats[329]=50;assert(Sorceress::AddedDamage(game,&player,36,20,false)==187);player.stats[329]=0;
+ invested={{36,20},{39,10},{43,15}};
+ assert(Sorceress::AddedDamage(game,&player,36,20,false)==315);
+ player.stats[329]=50;assert(Sorceress::AddedDamage(game,&player,36,20,false)==472);
+ invested.clear();player.stats[329]=0;
  assert(morphOn==1&&morphOff==0);assert(AuraBuffs::Toggle(game,&player,36,20)==1);assert(morphOff==1&&!GetList(&player,Sorceress::AvatarState));
  Frame(1504);assert(AuraBuffs::Toggle(game,&player,36,20)==1);assert(morphOn==2);
  unsigned beforeFire=stormCreates;for(int i=0;i<100;++i)Sorceress::Event(game,7,&player,&target,36,20);
@@ -131,6 +141,20 @@ Frame(1000);player.lists.clear();player.stats.clear();player.stats[6]=player.sta
  for(int st:{48,50,54})assert(GetUnit(&eruptionMissile,st,0)==110*256);
  for(int st:{49,51,55})assert(GetUnit(&eruptionMissile,st,0)==115*256);
  assert(!Sorceress::EruptionDispatch&&!Sorceress::EruptionProcWindow);
+ // The test player already has +levels above. Only hard points affect the pulse.
+ for(int sid:{36,39,43}){
+  invested={{sid,1}};
+  eruptionMissile.stats.clear();Sorceress::Projectile(game,&ep,&eruptionMissile);
+  for(int st:{48,50,54})assert(GetUnit(&eruptionMissile,st,0)==105*256);
+  for(int st:{49,51,55})assert(GetUnit(&eruptionMissile,st,0)==105*256*105/100);
+ }
+ invested={{36,10},{39,4},{43,6}};player.stats[329]=50;
+ for(int st:{21,48,50,54})eruptionMissile.stats[st]=100*256;
+ Sorceress::EruptionPower=3;Sorceress::Projectile(game,&ep,&eruptionMissile);Sorceress::EruptionPower=1;
+ assert(GetUnit(&eruptionMissile,21,0)==30*256);
+ assert(GetUnit(&eruptionMissile,48,0)==930*256);
+ for(int st:{50,54})assert(GetUnit(&eruptionMissile,st,0)==630*256);
+ invested.clear();player.stats[329]=0;
  // Delayed Storm missiles cannot re-trigger the active forms.
  unsigned stormsBefore=stormCreates;
  for(int i=0;i<1000;++i)for(int form:{36,39,43})Sorceress::Event(game,8,&player,&target,form,20);
